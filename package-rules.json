@@ -1,0 +1,41 @@
+{
+  "$comment": "Which Atelier packages each package may depend on. `only` lists everything allowed; `never` lists what is forbidden (a trailing * matches a prefix). Every package needs an entry. Checked by scripts/check-package-rules.mjs.",
+  "packages": {
+    "@atelier/protocol": {
+      "why": "Rule 1: protocol depends on no other Atelier package.",
+      "only": []
+    },
+    "@atelier/agent-core": {
+      "why": "The adapter interface is shared by the runner and every agent package.",
+      "only": ["@atelier/protocol"]
+    },
+    "@atelier/runner": {
+      "why": "Rule 2: runner depends only on protocol and agent-core. The desktop app hands it the store, the agents and the rest.",
+      "only": ["@atelier/protocol", "@atelier/agent-core"]
+    },
+    "@atelier/server": {
+      "why": "Rule 3: the backend never depends on the runner, an agent package, or the part of crypto that unlocks sessions. This backs the promise that Atelier cannot read a session.",
+      "never": [
+        "@atelier/runner",
+        "@atelier/runner-server",
+        "@atelier/agent-*",
+        "@atelier/crypto-unlock"
+      ]
+    },
+    "@atelier/app": {
+      "why": "Rule 5: the interface reaches the computer only through client-runtime, so the same code runs in a browser.",
+      "never": [
+        "@atelier/runner",
+        "@atelier/runner-server",
+        "@atelier/store-*",
+        "@atelier/git",
+        "@atelier/checkpoints",
+        "@atelier/agent-*"
+      ]
+    },
+    "@atelier/ui": {
+      "why": "Components take plain data and know nothing of the runner.",
+      "only": []
+    }
+  }
+}

@@ -1,0 +1,34 @@
+# Working in this repository
+
+Atelier is a desktop and web workspace where people direct coding agents, alone or together. It is one pnpm repository of small TypeScript packages.
+
+## Commands
+
+- `pnpm check` runs everything CI runs. Run it before you say work is done.
+- `pnpm fmt` formats with Oxfmt. `pnpm lint` lints with Oxlint, with type-aware rules, and warnings fail.
+- `pnpm new:package packages/<name>` creates a package from `templates/package` and adds it to `package-rules.json`.
+- Tests are Vitest files named `*.test.ts`, beside the code they test.
+
+## Conventions
+
+- Packages are named `@atelier/<name>` and are used from source: `exports` points at `src/index.ts`, and there is no build step for a package. Only apps are built.
+- Relative imports end in `.ts`. TypeScript is strict, and syntax that cannot be erased (enums, parameter properties, namespaces) is not allowed, so Node can run the files directly.
+- Dependency versions live in the `catalog` in `pnpm-workspace.yaml`. A package refers to them with `"catalog:"`.
+- A package is created when its first code is written, not before.
+- Data that crosses a boundary (a socket, a file, another process) is checked with a Zod schema from `@atelier/protocol`.
+
+## The six package rules
+
+1. `protocol` depends on no other Atelier package.
+2. `runner` depends only on `protocol` and `agent-core`. The desktop app chooses the store, the agents and the rest, and hands them to it.
+3. `server` never depends on `runner`, an agent package, or the part of crypto that unlocks sessions. This backs the promise that Atelier cannot read a shared session.
+4. Only `agent-claude` mentions Claude Code's own commands, files or messages.
+5. `app` reaches the computer only through `client-runtime`, which is how the same code runs in a browser.
+6. Nothing outside `ui` restyles a shared component or uses a colour, size or corner that is not a design token. A new look becomes a variant in `ui`.
+
+Rules 1, 2, 3 and 5 are checked by `pnpm check:packages` against `package-rules.json`. Every package needs an entry there. Rules 4 and 6 need their own lint rules, which arrive with `agent-claude` and `ui`.
+
+## Words
+
+- The agent is Claude. The installed program is Claude Code. Use "Claude Code" only for the program: its version, settings, installer and sign-in.
+- Archive, never Close, for putting a session away. Summary, never Brief, for what a reviewer reads first.
