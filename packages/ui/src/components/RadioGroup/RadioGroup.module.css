@@ -1,0 +1,43 @@
+/* A 14px circle with an `input` outline; selected fills with `selected` and shows a dot. From shadcn/ui's radio-group. */
+@layer components {
+  .group {
+    display: grid;
+    gap: var(--space-3);
+    width: 100%;
+  }
+  .item {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    /* the spec's 14px circle; not a token */
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-full);
+    background: var(--card);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-instant) var(--ease-out),
+      border-color var(--duration-instant) var(--ease-out);
+  }
+  .item[data-checked] {
+    border-color: var(--selected);
+    background: var(--selected);
+  }
+  .item[data-invalid] {
+    border-color: var(--destructive);
+  }
+  .item[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .indicator {
+    width: var(--space-1-5);
+    height: var(--space-1-5);
+    border-radius: var(--radius-full);
+    background: var(--primary-foreground);
+  }
+  .indicator[data-unchecked] {
+    display: none;
+  }
+}

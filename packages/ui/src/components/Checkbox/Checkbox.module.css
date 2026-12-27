@@ -1,0 +1,34 @@
+/* A 14px box with an `input` outline; checked and mixed fill with `selected`. From shadcn/ui's checkbox. */
+@layer components {
+  .checkbox {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    /* the spec's 14px box and 4px corner; neither is a token */
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--input);
+    border-radius: 4px;
+    background: var(--card);
+    color: var(--primary-foreground);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-instant) var(--ease-out),
+      border-color var(--duration-instant) var(--ease-out);
+  }
+  .checkbox:is([data-checked], [data-indeterminate]) {
+    border-color: var(--selected);
+    background: var(--selected);
+  }
+  .checkbox[data-invalid] {
+    border-color: var(--destructive);
+  }
+  .checkbox[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .indicator {
+    display: grid;
+    place-items: center;
+  }
+}

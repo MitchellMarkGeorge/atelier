@@ -1,10 +1,17 @@
 export * from "./components/Badge/index.ts";
 export * from "./components/Button/index.ts";
+export * from "./components/Checkbox/index.ts";
 export * from "./components/Field/index.ts";
 export * from "./components/Icon/index.ts";
 export * from "./components/Input/index.ts";
 export * from "./components/InputGroup/index.ts";
 export * from "./components/Kbd/index.ts";
+export * from "./components/RadioGroup/index.ts";
+export * from "./components/Select/index.ts";
+export * from "./components/Switch/index.ts";
+export * from "./components/Tabs/index.ts";
+export * from "./components/Textarea/index.ts";
+export * from "./components/ToggleGroup/index.ts";
 export * from "./components/Tooltip/index.ts";
 export { cn, mergeClassName } from "./lib/cn.ts";
 export {

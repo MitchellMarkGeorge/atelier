@@ -1,0 +1,35 @@
+/* A 30 by 18px track with a 14px white thumb. Off is `input`, on is `selected`. From shadcn/ui's switch. */
+@layer components {
+  .switch {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    /* the spec's 30 by 18px track; the width is a control's height, the height is not a token */
+    width: var(--size-control);
+    height: 18px;
+    padding: var(--space-0-5);
+    border-radius: var(--radius-full);
+    background: var(--input);
+    cursor: pointer;
+    transition: background-color var(--duration-instant) var(--ease-out);
+  }
+  .switch[data-checked] {
+    background: var(--selected);
+  }
+  .switch[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* white in both themes; it moves, so the state never rests on colour alone */
+  .thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: var(--radius-full);
+    background: var(--white);
+    box-shadow: var(--shadow-raised);
+    transition: translate var(--duration-instant) var(--ease-out);
+  }
+  .thumb[data-checked] {
+    translate: var(--space-3) 0;
+  }
+}

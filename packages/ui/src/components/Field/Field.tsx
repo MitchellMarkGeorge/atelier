@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { Field as FieldPrimitive } from "@base-ui/react/field";
+import { Fieldset as FieldsetPrimitive } from "@base-ui/react/fieldset";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn, mergeClassName } from "../../lib/cn.ts";
 import { Icon } from "../Icon/index.ts";
@@ -13,13 +14,28 @@ export function Label({ className, ...props }: ComponentProps<"label">) {
   return <label data-slot="label" className={cn(styles.label, className)} {...props} />;
 }
 
-/** Several fields that belong together, under a `FieldLegend`. */
-export function FieldSet({ className, ...props }: ComponentProps<"fieldset">) {
-  return <fieldset data-slot="field-set" className={cn(styles.set, className)} {...props} />;
+/**
+ * Several controls that belong together, named by a `FieldLegend`. For a radio group, draw the
+ * group as the set, so the legend names it: `<FieldSet render={<RadioGroup />}>`.
+ */
+export function FieldSet({ className, ...props }: FieldsetPrimitive.Root.Props) {
+  return (
+    <FieldsetPrimitive.Root
+      data-slot="field-set"
+      className={mergeClassName(styles.set, className)}
+      {...props}
+    />
+  );
 }
 
-export function FieldLegend({ className, ...props }: ComponentProps<"legend">) {
-  return <legend data-slot="field-legend" className={cn(styles.legend, className)} {...props} />;
+export function FieldLegend({ className, ...props }: FieldsetPrimitive.Legend.Props) {
+  return (
+    <FieldsetPrimitive.Legend
+      data-slot="field-legend"
+      className={mergeClassName(styles.legend, className)}
+      {...props}
+    />
+  );
 }
 
 /** A column of fields, 16px apart. */
@@ -58,6 +74,28 @@ export function Field({ className, orientation = "vertical", ...props }: FieldPr
       data-slot="field"
       data-orientation={orientation}
       className={mergeClassName(fieldVariants({ orientation }), className)}
+      {...props}
+    />
+  );
+}
+
+/**
+ * The label and description of a control that sits beside them: a checkbox, a radio or a
+ * switch in a `horizontal` field.
+ */
+export function FieldContent({ className, ...props }: ComponentProps<"div">) {
+  return <div data-slot="field-content" className={cn(styles.content, className)} {...props} />;
+}
+
+/**
+ * One choice of several under one `Field`: a radio of a group, or a checkbox of a list, with
+ * its own label and description.
+ */
+export function FieldItem({ className, ...props }: FieldPrimitive.Item.Props) {
+  return (
+    <FieldPrimitive.Item
+      data-slot="field-item"
+      className={mergeClassName(styles.item, className)}
       {...props}
     />
   );

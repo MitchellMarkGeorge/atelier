@@ -1,0 +1,49 @@
+/* A track on half-strength `muted`; the chosen segment is a raised pill on `background`. */
+@layer components {
+  .group {
+    display: inline-flex;
+    /* the spec's 3px, between the 2px and 4px spacing tokens */
+    gap: 3px;
+    padding: 3px;
+    border-radius: var(--radius-md);
+    background: color-mix(in oklab, var(--muted) 50%, var(--background));
+  }
+  .item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    /* the spec's 22px segment: with the track's padding the control is 28px, a tab's height */
+    min-width: 22px;
+    height: 22px;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--muted-foreground);
+    font: var(--font-weight-medium) var(--text-caption) / var(--text-caption-leading)
+      var(--font-display);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--duration-instant) var(--ease-out),
+      color var(--duration-instant) var(--ease-out);
+  }
+  .item svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+  }
+  .item:hover:not([data-disabled]) {
+    color: var(--foreground);
+  }
+  .item[data-checked] {
+    background: var(--background);
+    box-shadow: var(--shadow-raised);
+    color: var(--foreground);
+  }
+  .item[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
