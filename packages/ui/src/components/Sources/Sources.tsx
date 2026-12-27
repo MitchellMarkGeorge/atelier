@@ -1,6 +1,7 @@
 import type { ComponentProps, MouseEvent } from "react";
 import { cn } from "../../lib/cn.ts";
 import { Icon } from "../Icon/index.ts";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "../Popover/index.ts";
 import {
   Changes,
   Comments,
@@ -25,6 +26,8 @@ export interface SourceData {
   where?: string;
   /** its anchor: an event, a file and line, or a URL */
   href: string;
+  /** a line or two of the evidence itself, for the card a citation shows on hover */
+  excerpt?: string;
 }
 
 const KIND_ICON: Record<SourceKind, IconComponent> = {
@@ -50,27 +53,38 @@ export interface CitationProps extends Omit<ComponentProps<"a">, "href" | "child
 
 /**
  * A small numbered pill after the sentence it supports. It is a link named by its target
- * ("Source 1: EmptyCart.tsx, turn 1"), not by the bare number.
+ * ("Source 1: EmptyCart.tsx, turn 1"), not by the bare number. Hover or focus shows a card
+ * with what the source is and where it lives; the same is in the Sources list beneath.
  */
 export function Citation({ source, onOpen, className, onClick, ...props }: CitationProps) {
   return (
-    <a
-      data-slot="citation"
-      href={source.href}
-      className={cn(styles.citation, className)}
-      onClick={(event) => {
-        onClick?.(event);
-        open(event, source, onOpen);
-      }}
-      {...props}
-    >
-      <span className={styles.srOnly}>Source </span>
-      {source.number}
-      <span className={styles.srOnly}>
-        : {source.name}
-        {source.where !== undefined && `, ${source.where}`}
-      </span>
-    </a>
+    <HoverCard>
+      <HoverCardTrigger
+        data-slot="citation"
+        href={source.href}
+        className={cn(styles.citation, className)}
+        onClick={(event) => {
+          onClick?.(event);
+          open(event, source, onOpen);
+        }}
+        {...props}
+      >
+        <span className={styles.srOnly}>Source </span>
+        {source.number}
+        <span className={styles.srOnly}>
+          : {source.name}
+          {source.where !== undefined && `, ${source.where}`}
+        </span>
+      </HoverCardTrigger>
+      <HoverCardContent className={styles.card}>
+        <span className={styles.cardHead}>
+          <Icon icon={KIND_ICON[source.kind]} size={14} />
+          <span className={styles.cardName}>{source.name}</span>
+        </span>
+        {source.where !== undefined && <span className={styles.cardWhere}>{source.where}</span>}
+        {source.excerpt !== undefined && <span className={styles.excerpt}>{source.excerpt}</span>}
+      </HoverCardContent>
+    </HoverCard>
   );
 }
 
