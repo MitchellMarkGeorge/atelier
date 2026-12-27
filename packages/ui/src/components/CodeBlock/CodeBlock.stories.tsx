@@ -19,7 +19,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Code or structured output: in agent prose, in a step body, in the file viewer. An `input` outline with a faint fill, `radius-lg` alone and `radius-md` inside a card; code in Geist Mono 11px on a 17px line. Syntax colour is deliberately limited: keywords are medium weight and comments are `muted-foreground`, so colour keeps meaning state. `CodeSnippet` is the whole thing from a string; the `CodeBlock` parts under it are shadcn/ui's, for Terminal, StackTrace and anything else that frames code.",
+          "Code or structured output: in agent prose, in a step body, in the file viewer. An `input` outline with a faint fill, `radius-lg` alone and `radius-md` inside a card; code in Geist Mono 11px on a 17px line. Syntax colour is limited to two, `code-keyword` and `code-string`, with comments in `muted-foreground`. `CodeSnippet` is the whole thing from a string; the `CodeBlock` parts under it are shadcn/ui's, for Terminal, StackTrace and anything else that frames code.",
       },
     },
   },
@@ -50,10 +50,10 @@ const long = Array.from(
   (_, index) => `export const step${index + 1} = ${index + 1};`,
 ).join("\n");
 
-// The language loads the first time it is used; a keyword turning heavier says it has.
-const highlighted = async (canvasElement: HTMLElement) => {
+// The language loads the first time it is used; a token taking its colour says it has.
+const highlighted = async (canvasElement: HTMLElement, kind = "keyword") => {
   await waitFor(() =>
-    expect(canvasElement.querySelector('[data-token="keyword"]')).toBeInTheDocument(),
+    expect(canvasElement.querySelector(`[data-token="${kind}"]`)).toBeInTheDocument(),
   );
 };
 
@@ -75,7 +75,12 @@ export const WithHeader: Story = {
 };
 
 /** In a step, with no header. Copy shows on hover or focus. */
-export const Plain: Story = { args: { code: manifest, language: "json", label: "package.json" } };
+export const Plain: Story = {
+  args: { code: manifest, language: "json", label: "package.json" },
+  play: async ({ canvasElement }) => {
+    await highlighted(canvasElement, "string");
+  },
+};
 
 /** Tab reaches the copy button, which then shows, and on to the code so it can be scrolled. */
 export const Focus: Story = {

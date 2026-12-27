@@ -139,7 +139,10 @@
   }
 
   .keyword {
-    font-weight: var(--font-weight-medium);
+    color: var(--code-keyword);
+  }
+  .string {
+    color: var(--code-string);
   }
   .comment {
     color: var(--muted-foreground);

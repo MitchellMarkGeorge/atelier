@@ -2,13 +2,12 @@ import { createHighlighterCore, type GrammarState, type HighlighterCore } from "
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 
 /**
- * A run of code that is drawn one way. Syntax colour is deliberately limited: a keyword is
- * heavier, a comment is quieter, and everything else is plain ink, so colour keeps meaning
- * state everywhere in the app.
+ * A run of code that is drawn one way. Syntax colour is limited to two: one for keywords and
+ * one for strings. A comment is quieter, and everything else is plain ink.
  */
 export interface CodeToken {
   text: string;
-  kind?: "keyword" | "comment";
+  kind?: "keyword" | "string" | "comment";
 }
 
 // Add the languages you need. Each one loads the first time it is used.
@@ -41,11 +40,12 @@ const aliases: Record<string, Language> = {
   zsh: "bash",
 };
 
-// The theme only sorts tokens into three kinds. Its colours are never drawn: they are markers
+// The theme only sorts tokens into four kinds. Its colours are never drawn: they are markers
 // that `kindOf` reads back, and the stylesheet decides how each kind looks.
 const INK = "#000001";
 const KEYWORD = "#000002";
 const COMMENT = "#000003";
+const STRING = "#000004";
 const THEME = "atelier";
 
 let highlighter: Promise<HighlighterCore> | undefined;
@@ -73,6 +73,7 @@ function getHighlighter(): Promise<HighlighterCore> {
             ],
             settings: { foreground: KEYWORD },
           },
+          { scope: ["string", "punctuation.definition.string"], settings: { foreground: STRING } },
           {
             scope: ["comment", "punctuation.definition.comment"],
             settings: { foreground: COMMENT },
@@ -99,6 +100,7 @@ function kindOf(color: string | undefined): CodeToken["kind"] {
   const marker = color?.toLowerCase();
   if (marker === KEYWORD) return "keyword";
   if (marker === COMMENT) return "comment";
+  if (marker === STRING) return "string";
   return undefined;
 }
 

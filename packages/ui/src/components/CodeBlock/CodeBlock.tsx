@@ -169,7 +169,7 @@ export function CodeBlockLine({
   );
 }
 
-/** A line's tokens: a keyword is heavier and a comment is quieter. */
+/** A line's tokens: keywords in one colour, strings in another, comments quieter. */
 export function CodeBlockTokens({ tokens }: { tokens: readonly CodeToken[] }) {
   return tokens.map((token, index) =>
     token.kind ? (
