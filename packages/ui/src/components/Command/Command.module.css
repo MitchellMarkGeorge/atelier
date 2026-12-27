@@ -1,0 +1,154 @@
+/* A searchable list: a 40px search row, grouped results, a footer of key hints. From shadcn/ui's command. */
+@layer components {
+  .command {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background: var(--popover);
+    color: var(--popover-foreground);
+  }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: var(--overlay);
+    transition: opacity var(--duration-quick) var(--ease-out);
+  }
+  .overlay[data-starting-style],
+  .overlay[data-ending-style] {
+    opacity: 0;
+  }
+  /* the palette: 480px, a fifth of the way down the window */
+  .dialog {
+    position: fixed;
+    top: 20vh;
+    left: 50%;
+    z-index: 40;
+    width: 480px;
+    max-width: calc(100vw - 2 * var(--space-4));
+    border-radius: var(--radius-xl);
+    box-shadow:
+      0 0 0 1px var(--border),
+      var(--shadow-dialog);
+    translate: -50% 0;
+    transition: opacity var(--duration-quick) var(--ease-out);
+  }
+  .dialog[data-starting-style],
+  .dialog[data-ending-style] {
+    opacity: 0;
+  }
+  .inputRow {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-2);
+    /* the spec's 40px search row */
+    height: 40px;
+    padding: 0 var(--space-3);
+    border-bottom: 1px solid var(--border);
+  }
+  .inputRow > svg {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    background: none;
+    color: inherit;
+    font: var(--type-body);
+  }
+  .input::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  /* the row is the field: the caret shows where typing goes */
+  .input:focus-visible {
+    outline: none;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: var(--space-1);
+  }
+  .list:empty {
+    display: none;
+  }
+  /* results are what people and agents named, so they are in the text face */
+  .item {
+    font: var(--type-body);
+  }
+  .context {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    text-overflow: ellipsis;
+  }
+  .empty,
+  .error {
+    padding: var(--space-4);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    text-align: center;
+  }
+  .empty:empty {
+    display: none;
+  }
+  .error {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    color: var(--danger);
+  }
+  .loading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+  .bar {
+    height: var(--space-3);
+    border-radius: var(--radius-xs);
+    background: var(--muted);
+  }
+  .bar:first-child {
+    width: 70%;
+  }
+  .bar:last-child {
+    width: 50%;
+  }
+  .footer {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-4);
+    padding: var(--space-1-5) var(--space-3);
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .hint {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+  /* read out, not shown */
+  .status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

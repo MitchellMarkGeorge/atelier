@@ -13,3 +13,8 @@ export function Column({ children, width }: { children: ReactNode; width?: "fiel
     </div>
   );
 }
+
+/** Room for a story whose subject opens over the page: a dialog, a sheet, a menu, a toast. */
+export function Stage({ children }: { children: ReactNode }) {
+  return <div className={styles.stage}>{children}</div>;
+}
