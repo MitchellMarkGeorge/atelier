@@ -156,6 +156,7 @@ export function AgentPicker({
                 key={option.id}
                 value={option.id}
                 disabled={option.unavailable !== undefined}
+                className={styles.agent}
               >
                 <AgentMark
                   name={option.name}
@@ -163,7 +164,9 @@ export function AgentPicker({
                   {...(option.mark === undefined ? {} : { mark: option.mark })}
                 />
                 {option.name}
-                <DropdownMenuShortcut>{option.unavailable ?? option.account}</DropdownMenuShortcut>
+                <DropdownMenuShortcut className={styles.account}>
+                  {option.unavailable ?? option.account}
+                </DropdownMenuShortcut>
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>
