@@ -1,0 +1,49 @@
+/* The input's outline and fill, three to eight lines tall. From shadcn/ui's textarea. */
+@layer components {
+  .textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    /* three lines to eight, plus the padding and the outline; it grows with what is written */
+    min-height: calc(3 * var(--text-body-leading) + 2 * var(--space-1-5) + 2px);
+    max-height: calc(8 * var(--text-body-leading) + 2 * var(--space-1-5) + 2px);
+    field-sizing: content;
+    padding: var(--space-1-5) var(--space-3);
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    background: var(--card);
+    color: var(--foreground);
+    font: var(--type-body);
+    resize: none;
+    transition: border-color var(--duration-instant) var(--ease-out);
+  }
+  .textarea::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  .textarea:focus-visible {
+    border-color: var(--ring);
+    outline: 2px solid var(--ring);
+    outline-offset: -1px;
+  }
+  .textarea:is([data-invalid], [aria-invalid="true"]) {
+    border-color: var(--destructive);
+  }
+  .textarea:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .count {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  /* read out, not shown */
+  .announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

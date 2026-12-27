@@ -1,0 +1,156 @@
+/* A trigger that looks like an input, and a list in a popover. From shadcn/ui's select. */
+@layer components {
+  .trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    color: var(--foreground);
+    font: var(--type-body);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--duration-instant) var(--ease-out),
+      border-color var(--duration-instant) var(--ease-out);
+  }
+  .trigger svg {
+    flex: none;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+  .trigger[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .field {
+    width: 100%;
+    height: var(--size-control);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    background: var(--card);
+  }
+  .field:focus-visible,
+  .field[data-popup-open] {
+    border-color: var(--ring);
+    outline: 2px solid var(--ring);
+    outline-offset: -1px;
+  }
+  .field[data-invalid] {
+    border-color: var(--destructive);
+  }
+  /* in a toolbar: no outline, a tab's height, in the interface's typeface */
+  .inline {
+    gap: var(--space-1-5);
+    height: var(--size-tab);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    font: var(--type-control);
+  }
+  .inline:hover:not([data-disabled]),
+  .inline[data-popup-open] {
+    background: var(--muted);
+  }
+  .value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .value[data-placeholder] {
+    color: var(--muted-foreground);
+  }
+  .chevrons {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .positioner {
+    z-index: 50;
+  }
+  /* `radius-lg`, a hairline ring and `shadow-overlay` */
+  .content {
+    min-width: max(var(--anchor-width), 220px);
+    max-height: var(--available-height);
+    overflow-y: auto;
+    /* the menus' 5px, between the 4px and 6px spacing tokens */
+    padding: 5px;
+    border-radius: var(--radius-lg);
+    background: var(--popover);
+    box-shadow:
+      0 0 0 1px var(--border),
+      var(--shadow-overlay);
+    color: var(--popover-foreground);
+    transform-origin: var(--transform-origin);
+    transition: opacity var(--duration-quick) var(--ease-out);
+  }
+  .content[data-starting-style],
+  .content[data-ending-style] {
+    opacity: 0;
+  }
+  .list,
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .label {
+    padding: var(--space-1-5) var(--space-2) var(--space-1);
+    color: var(--muted-foreground);
+    font: var(--font-weight-medium) var(--text-code-sm) / var(--text-code-sm-leading)
+      var(--font-display);
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--size-control);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    font: var(--type-body);
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+  }
+  .item[data-highlighted] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .item[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .itemText {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-2);
+    white-space: nowrap;
+  }
+  .itemText svg {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .description {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* the check of the chosen option, at the right */
+  .indicator {
+    display: inline-flex;
+    flex: none;
+    margin-left: auto;
+  }
+  .separator {
+    height: 1px;
+    margin: var(--space-1) calc(-1 * 5px);
+    background: var(--border);
+  }
+}

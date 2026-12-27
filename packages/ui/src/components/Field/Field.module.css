@@ -3,13 +3,12 @@
   .set {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-3);
     min-width: 0;
     padding: 0;
     border: none;
   }
   .legend {
-    margin-bottom: var(--space-2);
     padding: 0;
     font: var(--type-name);
   }
@@ -29,10 +28,38 @@
   .vertical {
     flex-direction: column;
   }
-  .horizontal {
+
+  /*
+   * A control beside its words. The row is at least the smallest target tall, and its label
+   * is what people press. The control sits level with the first line.
+   */
+  .horizontal,
+  .item {
+    display: flex;
     flex-direction: row;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--space-2);
+    min-height: var(--size-hit);
+  }
+  .horizontal > :is([role="checkbox"], [role="radio"]),
+  .item > :is([role="checkbox"], [role="radio"]) {
+    /* centres a 14px control on the label's 20px line */
+    margin-top: 3px;
+  }
+  .content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+  }
+  /* beside a control the label is what the person reads, so it is body text, not a caption */
+  .content > .label {
+    font: var(--type-body);
+    cursor: pointer;
+  }
+  /* disabled, the label dims and the description stays readable: it says why */
+  :is(.field, .item)[data-disabled] .content > .label {
+    cursor: not-allowed;
   }
 
   /* 12px medium, in the interface's typeface */
@@ -45,7 +72,7 @@
       var(--font-display);
     user-select: none;
   }
-  .field[data-disabled] .label {
+  :is(.field, .item)[data-disabled] .label {
     opacity: 0.5;
   }
   .description {

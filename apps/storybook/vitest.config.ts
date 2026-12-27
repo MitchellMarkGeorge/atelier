@@ -3,6 +3,7 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
+const stories = fileURLToPath(new URL("../../packages/ui/src/**/*.stories.tsx", import.meta.url));
 const configDir = fileURLToPath(new URL(".storybook", import.meta.url));
 
 // CI installs the Chromium that matches Playwright. Set this to use one already on the machine.
@@ -27,8 +28,9 @@ const theme = (name: "light" | "dark") => ({
 });
 
 export default defineConfig({
-  // Vite finds every dependency of the stories before the first test, not in the middle of
-  // the run, where finding a new one reloads the page and fails whatever was running.
-  optimizeDeps: { entries: ["../../packages/ui/src/**/*.stories.tsx"] },
+  // Vite finds every dependency of the stories before the first test, on every run, not in
+  // the middle of one, where finding a new dependency reloads the page and fails whatever was
+  // running. Without `force` it trusts its cache and skips the search.
+  optimizeDeps: { entries: [stories], force: true },
   test: { projects: [theme("light"), theme("dark")] },
 });
