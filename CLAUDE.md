@@ -6,7 +6,7 @@ Atelier is a desktop and web workspace where people direct coding agents, alone 
 
 - `pnpm check` runs everything CI runs. Run it before you say work is done.
 - `pnpm fmt` formats with Oxfmt. `pnpm lint` lints with Oxlint, with type-aware rules, and warnings fail.
-- `pnpm new:package packages/<name>` creates a package from `templates/package` and adds it to `package-rules.json`.
+- `pnpm new:package` creates a package or app with Turborepo's generator, from `turbo/generators/templates/package`, and adds it to `package-rules.json`. Pass answers to skip the questions: `pnpm new:package --args packages <name>`.
 - Tests are Vitest files named `*.test.ts`, beside the code they test.
 
 ## Conventions

@@ -10,10 +10,11 @@
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "check:packages": "node scripts/check-package-rules.mjs",
-    "new:package": "node scripts/new-package.mjs",
+    "new:package": "turbo gen package",
     "check": "pnpm fmt:check && pnpm lint && pnpm check:packages && pnpm typecheck && pnpm test"
   },
   "devDependencies": {
+    "@turbo/gen": "catalog:",
     "@types/node": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
