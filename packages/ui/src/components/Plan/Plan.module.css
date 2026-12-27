@@ -1,0 +1,191 @@
+/* The agent's plan: a line above the composer, a checklist, and a proposal card. */
+@layer components {
+  .checklist {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    border-radius: var(--radius-xs);
+    font: var(--type-body);
+  }
+  .item[data-status="done"] {
+    color: var(--muted-foreground);
+  }
+  .item[data-status="current"] .text {
+    font-weight: var(--font-weight-medium);
+  }
+  /* a row the agent changed mid-turn flashes once */
+  .item[data-changed] {
+    animation: flash 1200ms var(--ease-out) 1;
+  }
+  @keyframes flash {
+    from {
+      background: var(--agent-subtle);
+      box-shadow: 0 0 0 var(--space-1) var(--agent-subtle);
+    }
+  }
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--space-4);
+    height: var(--space-4);
+    color: var(--muted-foreground);
+  }
+  .text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .plan {
+    min-width: 0;
+    border-radius: var(--radius-lg);
+    background: var(--muted);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-width: 0;
+    /* the spec's line: a little taller than a control */
+    height: 36px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-lg);
+    font: var(--type-caption);
+    text-align: left;
+    cursor: pointer;
+  }
+  .strong {
+    flex: none;
+    font-weight: var(--font-weight-medium);
+  }
+  .current {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* open, the checklist shows the current step, so the line does not repeat it */
+  .bar[data-panel-open] .current {
+    visibility: hidden;
+  }
+  .chevron {
+    display: inline-flex;
+    flex: none;
+    color: var(--muted-foreground);
+    transition: rotate var(--duration-quick) var(--ease-out);
+  }
+  .bar[data-panel-open] .chevron {
+    rotate: 180deg;
+  }
+  .panel {
+    height: var(--collapsible-panel-height);
+    overflow: hidden;
+    transition: height var(--duration-quick) var(--ease-out);
+  }
+  .panel:is([data-starting-style], [data-ending-style]) {
+    height: 0;
+  }
+  .inBar {
+    padding: 0 var(--space-3) var(--space-3);
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding-left: var(--space-4);
+    font: var(--type-body);
+    list-style: decimal;
+  }
+  .file {
+    display: block;
+    color: var(--muted-foreground);
+    overflow-wrap: anywhere;
+  }
+
+  .proposal {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    box-shadow: var(--shadow-lifted);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-2);
+    min-height: var(--size-control);
+    padding: var(--space-1-5) var(--space-1-5) 0 var(--space-3);
+  }
+  .title {
+    flex: 1;
+    min-width: 0;
+    font: var(--type-control);
+  }
+  .count {
+    margin-left: var(--space-2);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .body {
+    min-height: 0;
+    padding: var(--space-2) var(--space-3) var(--space-3);
+  }
+  .proposal[data-long] .body {
+    max-height: var(--plan-proposal-max, 210px);
+    overflow-y: auto;
+  }
+  .body:focus-visible {
+    outline-offset: -2px;
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    flex: none;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0 var(--space-3) var(--space-3);
+  }
+  .proposal[data-long] .foot {
+    padding-top: var(--space-2);
+    border-top: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .then {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-left: auto;
+  }
+  .thenLabel {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

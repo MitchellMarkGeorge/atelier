@@ -1,0 +1,68 @@
+/* A pill in the composer bar that opens the agents and their models. */
+@layer components {
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    max-width: 100%;
+    height: var(--size-tab);
+    padding: 0 var(--space-1-5);
+    border-radius: var(--radius-md);
+    color: var(--foreground);
+    font: var(--type-control);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption-leading);
+    white-space: nowrap;
+  }
+  .trigger {
+    cursor: pointer;
+  }
+  .trigger:is(:hover, [data-popup-open]) {
+    background: var(--muted);
+  }
+  .model,
+  .chevron {
+    color: var(--muted-foreground);
+  }
+  .model {
+    font-weight: var(--font-weight-regular);
+  }
+  .chevron {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    /* the agent's square: 24px, and 18px in a pill or a menu row */
+    width: 24px;
+    height: 24px;
+    overflow: hidden;
+    border-radius: var(--radius-xs);
+    background: var(--background);
+    box-shadow: inset 0 0 0 1px var(--border);
+    color: var(--agent);
+    font: var(--type-label);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .mark[data-size="sm"] {
+    width: 18px;
+    height: 18px;
+    border-radius: var(--space-1);
+    font-size: 8px;
+  }
+  /* the maker's mark fills two thirds of the tile */
+  .mark :is(svg, img) {
+    width: 66%;
+    height: 66%;
+  }
+}
+
+@layer overrides {
+  .menu {
+    min-width: 280px;
+  }
+}

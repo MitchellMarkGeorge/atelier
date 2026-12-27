@@ -1,0 +1,111 @@
+/* A tree of files: 24px rows, indented 14px a level. */
+@layer components {
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+  .stale {
+    padding: 0 var(--space-2);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .tree {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font: var(--type-body);
+  }
+  .tree[data-stale] {
+    color: var(--muted-foreground);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-1-5);
+    min-width: 0;
+    height: var(--size-hit);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    user-select: none;
+  }
+  .row:hover {
+    background: color-mix(in oklab, var(--muted) 60%, transparent);
+  }
+  .row[aria-selected="true"] {
+    background: var(--muted);
+  }
+  /* the ring sits inside the row, so the rows above and below do not cover it */
+  .row:focus-visible {
+    outline-offset: -2px;
+  }
+  .row > svg {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .chevron {
+    display: inline-flex;
+    flex: none;
+    margin-right: calc(-1 * var(--space-0-5));
+    color: var(--muted-foreground);
+    rotate: -90deg;
+    transition: rotate var(--duration-quick) var(--ease-out);
+  }
+  .chevron[data-open] {
+    rotate: 0deg;
+  }
+  .name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .file {
+    font: var(--type-code-sm);
+  }
+  .row[data-deleted] .name {
+    color: var(--muted-foreground);
+    text-decoration: line-through;
+  }
+  .trailing {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-2);
+    margin-left: auto;
+  }
+  .stat {
+    display: inline-flex;
+    gap: var(--space-1);
+    font: var(--type-caption);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .added {
+    color: var(--diff-add);
+  }
+  .removed {
+    color: var(--diff-remove);
+  }
+  .spin {
+    display: inline-flex;
+    color: var(--muted-foreground);
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

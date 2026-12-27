@@ -5,6 +5,7 @@ import { formatClock, formatDuration, formatNumber } from "../../lib/time.ts";
 import { Badge, type BadgeVariant } from "../Badge/index.ts";
 import { Icon } from "../Icon/index.ts";
 import { Check, Close, Expand, type IconComponent } from "../Icon/icons.ts";
+import { StatusDot } from "../StatusDot/index.ts";
 import styles from "./TestResults.module.css";
 
 /**
@@ -64,7 +65,7 @@ export function TestRun({ run, tailLines = 12, className, ...props }: TestRunPro
           <span className={styles.command}>{run.command}</span>
           <span className={styles.srOnly}>, </span>
           <span className={styles.running}>
-            <span className={styles.dot} aria-hidden />
+            <StatusDot state="working" />
             Running · {duration}
           </span>
         </div>

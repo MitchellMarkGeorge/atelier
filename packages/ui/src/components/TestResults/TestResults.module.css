@@ -70,12 +70,6 @@
     align-items: center;
     gap: var(--space-1-5);
   }
-  .dot {
-    width: var(--space-2);
-    height: var(--space-2);
-    border-radius: var(--radius-full);
-    background: var(--working);
-  }
 
   .note {
     padding: var(--space-2) var(--space-3);

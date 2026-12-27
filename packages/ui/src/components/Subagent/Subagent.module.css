@@ -1,0 +1,114 @@
+/* A group line for the agent's subagents, and a 28px row for each. */
+@layer components {
+  .root {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    width: fit-content;
+    max-width: 100%;
+    min-height: var(--size-row);
+    padding: 0 var(--space-2) 0 var(--space-1);
+    border-radius: var(--radius-sm);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    text-align: left;
+    cursor: pointer;
+  }
+  .summary:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  .chevron {
+    display: inline-flex;
+    flex: none;
+    transition: rotate var(--duration-quick) var(--ease-out);
+  }
+  .summary[aria-expanded="true"] .chevron {
+    rotate: 90deg;
+  }
+  .summaryText {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* the rows hang from a rule under the group line's chevron */
+  .rows {
+    display: flex;
+    flex-direction: column;
+    margin: 0 0 0 calc(var(--space-2) + var(--space-0-5));
+    padding: 0 0 0 var(--space-1);
+    border-left: 1px solid var(--border);
+    list-style: none;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-width: 0;
+    height: var(--size-tab);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    font: var(--type-caption);
+    text-align: left;
+  }
+  button.row {
+    cursor: pointer;
+  }
+  button.row:hover {
+    background: var(--muted);
+  }
+  .task {
+    flex: none;
+    max-width: 50%;
+    overflow: hidden;
+    font-weight: var(--font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .detail {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .time,
+  .open {
+    flex: none;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .open {
+    display: inline-flex;
+  }
+  .more {
+    height: var(--size-tab);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    cursor: pointer;
+  }
+  .more:hover {
+    background: var(--muted);
+    color: var(--foreground);
+  }
+
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

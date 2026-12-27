@@ -1,0 +1,22 @@
+/* the body of the output pane's Plan tab */
+.tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+}
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.title {
+  flex: 1;
+  font: var(--type-title);
+}
+.meta {
+  color: var(--muted-foreground);
+  font: var(--type-caption);
+}
