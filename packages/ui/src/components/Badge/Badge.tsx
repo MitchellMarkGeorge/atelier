@@ -1,17 +1,16 @@
-import type { ComponentProps } from "react";
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "../../lib/cn.ts";
-import { renderIcon, type IconSource } from "../Icon/index.ts";
 import styles from "./Badge.module.css";
 
 export const badgeVariants = cva(styles.badge, {
   variants: {
     /**
-     * `neutral` and `outline` for kind and count; `success`, `warning`, `danger` and `agent` for
-     * state; `ask`, `edit`, `run` and `risky` for the four trust classes.
+     * `secondary` and `outline` for kind and count; `success`, `warning`, `danger` and `agent`
+     * for state; `ask`, `edit`, `run` and `risky` for the four trust classes.
      */
     variant: {
-      neutral: styles.neutral,
+      secondary: styles.secondary,
       outline: styles.outline,
       success: styles.success,
       warning: styles.warning,
@@ -23,32 +22,26 @@ export const badgeVariants = cva(styles.badge, {
       risky: styles.risky,
     },
   },
-  defaultVariants: { variant: "neutral" },
+  defaultVariants: { variant: "secondary" },
 });
 
 export type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
 
-export interface BadgeProps extends ComponentProps<"span">, VariantProps<typeof badgeVariants> {
-  /** a 12px icon before the words. A state badge always has an icon or a word, never colour alone */
-  icon?: IconSource;
-}
+export type BadgeProps = useRender.ComponentProps<"span"> & VariantProps<typeof badgeVariants>;
 
 /**
- * A short, static label for state, kind or count: one or two words. It is not clickable.
- * A badge that changes sits inside a `role="status"` region its parent owns.
+ * A short, static label for state, kind or count: one or two words, with an optional icon
+ * before them. It is not clickable. A state badge always has an icon or a word, never colour
+ * alone, and one that changes sits inside a `role="status"` region its parent owns.
  */
-export function Badge({ variant, icon, className, children, ...props }: BadgeProps) {
-  return (
-    <span
-      data-slot="badge"
-      data-variant={variant ?? "neutral"}
-      className={cn(badgeVariants({ variant }), className)}
-      {...props}
-    >
-      {renderIcon(icon, 12)}
-      {children}
-    </span>
-  );
+export function Badge({ className, variant = "secondary", render, ...props }: BadgeProps) {
+  return useRender({
+    defaultTagName: "span",
+    render,
+    props: mergeProps<"span">({ className: badgeVariants({ variant, className }) }, props),
+    // becomes data-slot and data-variant on the element
+    state: { slot: "badge", variant },
+  });
 }
 
 /** A count as a badge shows it: above 99 it reads "99+". */

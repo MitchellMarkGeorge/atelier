@@ -1,0 +1,67 @@
+/* A label, a control and a line under it. From shadcn/ui's field and label. */
+@layer components {
+  .set {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+    padding: 0;
+    border: none;
+  }
+  .legend {
+    margin-bottom: var(--space-2);
+    padding: 0;
+    font: var(--type-name);
+  }
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: 100%;
+  }
+
+  .field {
+    display: flex;
+    gap: var(--space-1-5);
+    width: 100%;
+    min-width: 0;
+  }
+  .vertical {
+    flex-direction: column;
+  }
+  .horizontal {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* 12px medium, in the interface's typeface */
+  .label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: fit-content;
+    font: var(--font-weight-medium) var(--text-caption) / var(--text-caption-leading)
+      var(--font-display);
+    user-select: none;
+  }
+  .field[data-disabled] .label {
+    opacity: 0.5;
+  }
+  .description {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1);
+    color: var(--danger);
+    font: var(--type-caption);
+  }
+  .error > svg {
+    flex: none;
+    /* centres the 14px icon on the 18px line */
+    margin-top: var(--space-0-5);
+  }
+}

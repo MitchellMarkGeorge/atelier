@@ -27,5 +27,8 @@ const theme = (name: "light" | "dark") => ({
 });
 
 export default defineConfig({
+  // Vite finds every dependency of the stories before the first test, not in the middle of
+  // the run, where finding a new one reloads the page and fails whatever was running.
+  optimizeDeps: { entries: ["../../packages/ui/src/**/*.stories.tsx"] },
   test: { projects: [theme("light"), theme("dark")] },
 });

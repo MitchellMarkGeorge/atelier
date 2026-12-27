@@ -2,7 +2,6 @@ export {
   Button,
   IconButton,
   buttonVariants,
-  iconButtonVariants,
   type ButtonProps,
   type ButtonSize,
   type ButtonVariant,

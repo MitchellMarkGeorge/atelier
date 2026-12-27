@@ -1,0 +1,90 @@
+/* An input's outline around an input and its addons. From shadcn/ui's input-group. */
+@layer components {
+  .group {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    height: var(--size-control);
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    background: var(--card);
+    transition: border-color var(--duration-instant) var(--ease-out);
+  }
+  .group:has([data-slot="input-group-control"]:focus-visible) {
+    border-color: var(--ring);
+    outline: 2px solid var(--ring);
+    outline-offset: -1px;
+  }
+  .group:has([data-slot="input-group-control"]:is([data-invalid], [aria-invalid="true"])) {
+    border-color: var(--destructive);
+  }
+  .group:has([data-slot="input-group-control"]:disabled) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .group:has([data-slot="input-group-control"]:read-only:not(:disabled)) {
+    background: color-mix(in oklab, var(--muted) 50%, var(--card));
+  }
+
+  .addon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    cursor: text;
+    user-select: none;
+  }
+  .inlineStart {
+    order: -1;
+    padding-left: var(--space-3);
+  }
+  .inlineEnd {
+    order: 1;
+    padding-right: var(--space-3);
+  }
+  /* a button or a key sits closer to the outline than text does */
+  .inlineStart:has(> button, > kbd) {
+    padding-left: var(--space-1);
+  }
+  .inlineEnd:has(> button, > kbd) {
+    padding-right: var(--space-1);
+  }
+  .text {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--muted-foreground);
+  }
+}
+
+@layer overrides {
+  /* the input inside: no outline of its own, and none of its states' fills */
+  .control,
+  .control:focus-visible,
+  .control:read-only:not(:disabled),
+  .control:disabled {
+    flex: 1 1 auto;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    background: none;
+    opacity: 1;
+    outline: none;
+  }
+  .inlineStart ~ .control,
+  .group:has(> .inlineStart) > .control {
+    padding-left: var(--space-2);
+  }
+  .group:has(> .inlineEnd) > .control {
+    padding-right: var(--space-2);
+  }
+  /* an icon button inside is the smallest target, 24px */
+  .button {
+    height: var(--size-hit);
+    border-radius: var(--radius-xs);
+  }
+}

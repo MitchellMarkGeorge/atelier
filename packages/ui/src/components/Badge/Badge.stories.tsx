@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Icon } from "../Icon/index.ts";
 import {
   Branch,
   Failed,
@@ -31,7 +32,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** On `secondary`: kind and count. */
-export const Neutral: Story = {
+export const Secondary: Story = {
   render: () => (
     <Row>
       <Badge>Draft</Badge>
@@ -43,7 +44,8 @@ export const Neutral: Story = {
 export const Outline: Story = {
   render: () => (
     <Row>
-      <Badge variant="outline" icon={Branch}>
+      <Badge variant="outline">
+        <Icon icon={Branch} />
         feat/empty-cart
       </Badge>
       <Badge variant="outline">Owner</Badge>
@@ -51,13 +53,32 @@ export const Outline: Story = {
   ),
 };
 
-export const Success: Story = { args: { variant: "success", icon: Ready, children: "Ready" } };
-
-export const Warning: Story = {
-  args: { variant: "warning", icon: Waiting, children: "Waits for Sam" },
+export const Success: Story = {
+  render: () => (
+    <Badge variant="success">
+      <Icon icon={Ready} />
+      Ready
+    </Badge>
+  ),
 };
 
-export const Danger: Story = { args: { variant: "danger", icon: Failed, children: "Failed" } };
+export const Warning: Story = {
+  render: () => (
+    <Badge variant="warning">
+      <Icon icon={Waiting} />
+      Waits for Sam
+    </Badge>
+  ),
+};
+
+export const Danger: Story = {
+  render: () => (
+    <Badge variant="danger">
+      <Icon icon={Failed} />
+      Failed
+    </Badge>
+  ),
+};
 
 /** The agent's own state, in the agent's neutral. */
 export const Agent: Story = { args: { variant: "agent", children: "Working" } };
@@ -66,16 +87,20 @@ export const Agent: Story = { args: { variant: "agent", children: "Working" } };
 export const TrustClasses: Story = {
   render: () => (
     <Row>
-      <Badge variant="ask" icon={TrustAsk}>
+      <Badge variant="ask">
+        <Icon icon={TrustAsk} />
         Ask
       </Badge>
-      <Badge variant="edit" icon={TrustEdit}>
+      <Badge variant="edit">
+        <Icon icon={TrustEdit} />
         Edit
       </Badge>
-      <Badge variant="run" icon={TrustRun}>
+      <Badge variant="run">
+        <Icon icon={TrustRun} />
         Run
       </Badge>
-      <Badge variant="risky" icon={TrustRisky}>
+      <Badge variant="risky">
+        <Icon icon={TrustRisky} />
         Risky
       </Badge>
     </Row>

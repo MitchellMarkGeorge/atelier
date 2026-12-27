@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Row } from "../../storybook/layout.tsx";
-import { Kbd } from "./Kbd.tsx";
+import { Kbd, KbdGroup } from "./Kbd.tsx";
 
 const meta = {
   title: "Controls/Kbd",
@@ -45,5 +45,15 @@ export const OnLinux: Story = {
       <Kbd>⌘⇧P</Kbd>
       <Kbd>⇧Tab</Kbd>
     </Row>
+  ),
+};
+
+/** Keys pressed one after another sit in a group, 4px apart. */
+export const Group: Story = {
+  render: () => (
+    <KbdGroup>
+      <Kbd>G</Kbd>
+      <Kbd>T</Kbd>
+    </KbdGroup>
   ),
 };

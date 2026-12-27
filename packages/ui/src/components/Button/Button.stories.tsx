@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
+import { Icon } from "../Icon/index.ts";
 import { Check, Close, RollBack, Search, Send, Settings, Share, Stop } from "../Icon/icons.ts";
+import { Kbd } from "../Kbd/index.ts";
 import { Row } from "../../storybook/layout.tsx";
 import { Button, IconButton } from "./Button.tsx";
 
@@ -8,13 +10,13 @@ const meta = {
   title: "Controls/Button",
   component: Button,
   tags: ["autodocs"],
-  args: { children: "Share" },
+  args: { variant: "outline", children: "Share" },
   argTypes: {
     variant: {
       control: "select",
-      options: ["primary", "outline", "secondary", "ghost", "destructive", "link"],
+      options: ["default", "outline", "secondary", "ghost", "destructive", "link"],
     },
-    size: { control: "select", options: ["lg", "default", "sm"] },
+    size: { control: "select", options: ["lg", "default", "sm", "icon-lg", "icon", "icon-sm"] },
     busy: { control: "boolean" },
     disabled: { control: "boolean" },
   },
@@ -31,24 +33,28 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The one main action of a view, on `primary`, at weight 600. */
+/** `default`: the primary button, the one main action of a view, on `primary` at weight 600. */
 export const Primary: Story = {
   render: () => (
     <Row>
-      <Button variant="primary">Create session</Button>
-      <Button variant="primary" icon={Check}>
+      <Button>Create session</Button>
+      <Button>
+        <Icon icon={Check} />
         Approve once
       </Button>
     </Row>
   ),
 };
 
-/** The default: an `input` outline on `card`. */
+/** An `input` outline on `card`: most buttons. */
 export const Outline: Story = {
   render: () => (
     <Row>
-      <Button icon={Share}>Share</Button>
-      <Button>Refuse</Button>
+      <Button variant="outline">
+        <Icon icon={Share} />
+        Share
+      </Button>
+      <Button variant="outline">Refuse</Button>
     </Row>
   ),
 };
@@ -59,7 +65,8 @@ export const Secondary: Story = { args: { variant: "secondary", children: "Reply
 export const Ghost: Story = {
   render: () => (
     <Row>
-      <Button variant="ghost" icon={Check}>
+      <Button variant="ghost">
+        <Icon icon={Check} />
         Resolve
       </Button>
       <IconButton icon={Settings} label="Settings" />
@@ -69,7 +76,12 @@ export const Ghost: Story = {
 
 /** Only for rolling back and removing a person. */
 export const Destructive: Story = {
-  args: { variant: "destructive", icon: RollBack, children: "Roll back" },
+  render: () => (
+    <Button variant="destructive">
+      <Icon icon={RollBack} />
+      Roll back
+    </Button>
+  ),
 };
 
 export const Link: Story = { args: { variant: "link", children: "View on GitHub" } };
@@ -78,13 +90,9 @@ export const Link: Story = { args: { variant: "link", children: "View on GitHub"
 export const Sizes: Story = {
   render: () => (
     <Row>
-      <Button variant="primary" size="lg">
-        Continue
-      </Button>
-      <Button variant="primary">Continue</Button>
-      <Button variant="primary" size="sm">
-        Continue
-      </Button>
+      <Button size="lg">Continue</Button>
+      <Button>Continue</Button>
+      <Button size="sm">Continue</Button>
     </Row>
   ),
 };
@@ -104,7 +112,7 @@ export const IconButtons: Story = {
 export const SendAndStop: Story = {
   render: () => (
     <Row>
-      <IconButton variant="primary" size="lg" icon={Send} label="Send" />
+      <IconButton variant="default" size="lg" icon={Send} label="Send" />
       <IconButton variant="secondary" size="lg" icon={Stop} label="Stop" />
     </Row>
   ),
@@ -117,9 +125,9 @@ export const SendAndStop: Story = {
 export const HoverAndPressed: Story = {
   render: () => (
     <Row>
-      <Button>Share</Button>
+      <Button variant="outline">Share</Button>
       <Button variant="ghost">Resolve</Button>
-      <Button variant="primary">Create session</Button>
+      <Button>Create session</Button>
     </Row>
   ),
 };
@@ -134,7 +142,7 @@ export const Focus: Story = {
 
 /** At 50%, and out of the tab order. */
 export const Disabled: Story = {
-  args: { variant: "primary", disabled: true, children: "Mark ready" },
+  args: { variant: "default", disabled: true, children: "Mark ready" },
   play: async ({ canvasElement }) => {
     await userEvent.tab();
     await expect(within(canvasElement).getByRole("button")).not.toHaveFocus();
@@ -146,7 +154,13 @@ export const Disabled: Story = {
  * but stays in the tab order so its label is announced.
  */
 export const Busy: Story = {
-  args: { variant: "primary", busy: true, icon: Check, children: "Opening pull request" },
+  args: { variant: "default", busy: true },
+  render: (args) => (
+    <Button {...args}>
+      <Icon icon={Check} />
+      Opening pull request
+    </Button>
+  ),
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole("button", { name: "Opening pull request" });
     await expect(button).toHaveAttribute("aria-busy", "true");
@@ -156,4 +170,10 @@ export const Busy: Story = {
 };
 
 /** The shortcut follows the label, in the platform's own words. */
-export const WithShortcut: Story = { args: { children: "New session", keys: "⌘N" } };
+export const WithShortcut: Story = {
+  render: () => (
+    <Button variant="outline">
+      New session <Kbd>⌘N</Kbd>
+    </Button>
+  ),
+};

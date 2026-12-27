@@ -1,10 +1,10 @@
-/* An inverted surface: `foreground` fill, `background` text, 11px medium. No arrow. */
+/* An inverted surface: `foreground` fill, `background` text, 11px medium. From shadcn/ui's tooltip, without its arrow. */
 @layer components {
   .positioner {
     /* above the page and any dialog or menu the trigger sits in */
     z-index: 50;
   }
-  .popup {
+  .content {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1-5);
@@ -18,20 +18,12 @@
     transform-origin: var(--transform-origin);
     transition: opacity var(--duration-quick) var(--ease-out);
   }
-  .popup[data-starting-style],
-  .popup[data-ending-style] {
+  .content[data-starting-style],
+  .content[data-ending-style] {
     opacity: 0;
   }
   /* moving between neighbours, it is there at once */
-  .popup[data-instant] {
+  .content[data-instant] {
     transition: none;
-  }
-}
-
-@layer overrides {
-  /* the key on the inverted surface */
-  .keys {
-    background: color-mix(in oklab, var(--background) 20%, transparent);
-    color: inherit;
   }
 }

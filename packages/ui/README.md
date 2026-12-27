@@ -33,11 +33,12 @@ components/Button/
   index.ts            what it exports
 ```
 
+- **A component that shadcn/ui has starts from shadcn's.** Take its source in the Base UI flavour of the Mira style, keep its parts, props, `data-slot` names and markup, and rewrite its Tailwind classes as the component's CSS Module on the tokens. Nothing of shadcn's is installed, so its later changes are merged by hand. Where Atelier's spec differs (sizes, type, the focus ring, an added variant or prop), the spec wins and a comment says so.
 - **Behaviour comes from Base UI** (`@base-ui/react`): focus, keyboard, menus, dialogs, tooltips. State is styled from its data attributes (`[data-disabled]`, `[data-invalid]`, `[data-popup-open]`), not from extra classes.
 - **Variants use `cva`,** mapping each to a class of the module. The `*Variants` function is exported so another component can borrow the look.
 - **`render` draws a component as another element:** `<Button render={<a href="…" />} nativeButton={false}>`.
-- **Icons come from `components/Icon/icons.ts`,** under Atelier's names, never from the icon set directly.
-- **Keys are written as on the Mac** (`⌘K`) and read in words on Linux (`Ctrl+K`). `Kbd`, and the `keys` prop of a button or tooltip, do this.
+- **Icons come from `components/Icon/icons.ts`,** under Atelier's names, never from the icon set directly. An icon is a child: `<Button><Icon icon={Check} />Approve once</Button>`. Buttons and badges size their icons themselves.
+- **Keys are written as on the Mac** (`⌘K`) and read in words on Linux (`Ctrl+K`). `Kbd` does this.
 
 ## Stories
 

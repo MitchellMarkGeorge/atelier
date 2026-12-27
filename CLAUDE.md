@@ -22,7 +22,7 @@ Atelier is a desktop and web workspace where people direct coding agents, alone 
 
 - Components live in `packages/ui`, each in its own folder with its styles and its stories. `packages/ui/README.md` has the rules.
 - Styles are CSS Modules on the custom properties in `packages/ui/src/styles/tokens.css`. There is no Tailwind. A component's rules sit in `@layer components`.
-- Behaviour (focus, menus, dialogs, tooltips) comes from Base UI. A variant is a class chosen with `cva`.
+- A component that shadcn/ui has keeps shadcn's parts and props, with its Tailwind classes rewritten as a CSS Module. Behaviour (focus, menus, dialogs, tooltips) comes from Base UI. A variant is a class chosen with `cva`.
 - Every state a component can be in has a story, and every story passes the accessibility check in both themes.
 
 ## The six package rules

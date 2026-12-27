@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { IconButton } from "../Button/index.ts";
 import { Sidebar } from "../Icon/icons.ts";
-import { Tooltip } from "./Tooltip.tsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./Tooltip.tsx";
 import styles from "./Tooltip.stories.module.css";
 
 const meta = {
@@ -19,7 +19,7 @@ const meta = {
       },
     },
   },
-  args: { content: "Collapse sidebar", defaultOpen: true, children: <span /> },
+  args: { defaultOpen: true },
 } satisfies Meta<typeof Tooltip>;
 
 export default meta;
@@ -37,25 +37,33 @@ export const OnAnIconButton: Story = {
 
 /** Text that was cut short, in full. The trigger takes keyboard focus so the rest can be read. */
 export const OnTruncatedText: Story = {
-  args: { content: "Checkout: retry failed payment after 3DS timeout" },
   render: (args) => (
     <Tooltip {...args}>
-      <span className={styles.truncated} tabIndex={0}>
-        Checkout: retry failed payment after 3DS timeout
-      </span>
+      <TooltipTrigger
+        render={
+          <span className={styles.truncated} tabIndex={0}>
+            Checkout: retry failed payment after 3DS timeout
+          </span>
+        }
+      />
+      <TooltipContent>Checkout: retry failed payment after 3DS timeout</TooltipContent>
     </Tooltip>
   ),
 };
 
 /** A state mark as a sentence. The word beside the mark is the state's name. */
 export const OnAStateMark: Story = {
-  args: { content: "Waiting for Sam to approve a push · 40s" },
   render: (args) => (
     <Tooltip {...args}>
-      <span className={styles.status} tabIndex={0}>
-        <span className={styles.dot} aria-hidden />
-        Waiting
-      </span>
+      <TooltipTrigger
+        render={
+          <span className={styles.status} tabIndex={0}>
+            <span className={styles.dot} aria-hidden />
+            Waiting
+          </span>
+        }
+      />
+      <TooltipContent>Waiting for Sam to approve a push · 40s</TooltipContent>
     </Tooltip>
   ),
 };

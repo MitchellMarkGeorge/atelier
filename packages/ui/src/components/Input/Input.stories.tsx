@@ -1,11 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { IconButton } from "../Button/index.ts";
-import { Icon } from "../Icon/index.ts";
-import { Hide, Search } from "../Icon/icons.ts";
-import { Kbd } from "../Kbd/index.ts";
+import { Field, FieldDescription, FieldError, FieldLabel } from "../Field/index.ts";
 import { Column } from "../../storybook/layout.tsx";
-import { Field, Input, InputGroup } from "./Input.tsx";
+import { Input } from "./Input.tsx";
 
 const meta = {
   title: "Forms/Input",
@@ -22,7 +19,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "A single line of text: names, emails, search, keys. A `Field` puts a visible label above it and a hint below, which an error replaces. The outline alone is too faint to identify a field, so the label and the `card` fill do. An `InputGroup` adds an icon or text before, and icon buttons after, inside the same outline.",
+          "A single line of text: names, emails, search, keys. A `Field` puts a visible label above it and a description below, which an error replaces. The outline alone is too faint to identify a field, so the label and the `card` fill do. An `InputGroup` adds an icon or text before, and buttons after, inside the same outline.",
       },
     },
   },
@@ -34,15 +31,18 @@ type Story = StoryObj<typeof meta>;
 /** The placeholder is in `muted-foreground`. */
 export const Empty: Story = {
   render: () => (
-    <Field label="Invite by email" hint="They join with Edit trust unless you change it.">
+    <Field>
+      <FieldLabel>Invite by email</FieldLabel>
       <Input type="email" placeholder="name@company.com" />
+      <FieldDescription>They join with Edit trust unless you change it.</FieldDescription>
     </Field>
   ),
 };
 
 export const Filled: Story = {
   render: () => (
-    <Field label="Session name">
+    <Field>
+      <FieldLabel>Session name</FieldLabel>
       <Input defaultValue="Empty cart state" />
     </Field>
   ),
@@ -51,7 +51,8 @@ export const Filled: Story = {
 /** The outline turns to `ring`. */
 export const Focus: Story = {
   render: () => (
-    <Field label="Invite by email">
+    <Field>
+      <FieldLabel>Invite by email</FieldLabel>
       <Input type="email" defaultValue="maya@acme.example" />
     </Field>
   ),
@@ -61,15 +62,13 @@ export const Focus: Story = {
   },
 };
 
-/** A `destructive` outline, and a message that says how to fix it in place of the hint. */
+/** A `destructive` outline, and a message that says how to fix it in place of the description. */
 export const Invalid: Story = {
   render: () => (
-    <Field
-      label="Invite by email"
-      hint="They join with Edit trust unless you change it."
-      error="Add the part after the @, like acme.example."
-    >
+    <Field invalid>
+      <FieldLabel>Invite by email</FieldLabel>
       <Input type="email" defaultValue="maya@acme" />
+      <FieldError>Add the part after the @, like acme.example.</FieldError>
     </Field>
   ),
   play: async ({ canvasElement }) => {
@@ -83,7 +82,8 @@ export const Invalid: Story = {
 
 export const Disabled: Story = {
   render: () => (
-    <Field label="Session name" disabled>
+    <Field disabled>
+      <FieldLabel>Session name</FieldLabel>
       <Input defaultValue="Empty cart state" />
     </Field>
   ),
@@ -92,33 +92,10 @@ export const Disabled: Story = {
 /** It can be focused and copied, and its fill says it will not take typing. */
 export const ReadOnly: Story = {
   render: () => (
-    <Field label="Branch" hint="Set when the session started.">
+    <Field>
+      <FieldLabel>Branch</FieldLabel>
       <Input readOnly defaultValue="feat/empty-cart" />
-    </Field>
-  ),
-};
-
-/** A search field shows its shortcut. */
-export const SearchField: Story = {
-  render: () => (
-    <Field label="Search sessions">
-      <InputGroup leading={<Icon icon={Search} />} trailing={<Kbd>⌘K</Kbd>}>
-        <Input type="search" placeholder="Title, branch or person" />
-      </InputGroup>
-    </Field>
-  ),
-};
-
-/**
- * A key is always masked, with its last four characters shown. The button that reveals it
- * works only for the key's owner.
- */
-export const ApiKey: Story = {
-  render: () => (
-    <Field label="API key" hint="Kept in this computer's keychain.">
-      <InputGroup trailing={<IconButton size="sm" icon={Hide} label="Show key" />}>
-        <Input readOnly defaultValue="••••••••••••4f2a" />
-      </InputGroup>
+      <FieldDescription>Set when the session started.</FieldDescription>
     </Field>
   ),
 };
