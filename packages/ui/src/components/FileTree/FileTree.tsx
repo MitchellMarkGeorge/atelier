@@ -50,7 +50,6 @@ const TREE_CSS = `
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  [data-item-type="file"] [data-item-section="content"] { font: var(--type-code-sm); }
   /* a folder being read shows a spinner; the word is in the row's name */
   [data-item-section="load-label"] { display: none; }
   [data-item-load-state="loading"]::after {
