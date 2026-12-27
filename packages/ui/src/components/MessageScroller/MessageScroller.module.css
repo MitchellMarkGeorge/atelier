@@ -1,0 +1,78 @@
+/* The scrolling thread: a centred column and a pill to jump to the latest. From shadcn/ui's message-scroller. */
+@layer components {
+  .root {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .viewport {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: var(--space-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+  }
+  /* inside the region, where its own edge cannot clip the ring */
+  .viewport:focus-visible {
+    outline-offset: -2px;
+  }
+  /* hidden for the one frame before it is placed at its opening position */
+  .viewport[data-pending-scroll] {
+    visibility: hidden;
+  }
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: 100%;
+    max-width: var(--size-thread-max);
+    height: max-content;
+    min-height: 100%;
+    margin: 0 auto;
+  }
+  .item {
+    flex: none;
+    min-width: 0;
+  }
+}
+
+/* The pill is a small outline button with a pill's corner and a popover's lift. */
+@layer overrides {
+  .button {
+    position: absolute;
+    bottom: var(--space-3);
+    left: 50%;
+    translate: -50% 0;
+    border-color: transparent;
+    border-radius: var(--radius-full);
+    background: var(--popover);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent),
+      var(--shadow-overlay);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption-leading);
+    transition:
+      opacity var(--duration-quick) var(--ease-out),
+      translate var(--duration-quick) var(--ease-out);
+  }
+  .button[data-direction="start"] {
+    top: var(--space-3);
+    bottom: auto;
+  }
+  .button[data-direction="start"] svg {
+    rotate: 180deg;
+  }
+  .button[data-active="false"] {
+    opacity: 0;
+    translate: -50% var(--space-2);
+    pointer-events: none;
+  }
+}

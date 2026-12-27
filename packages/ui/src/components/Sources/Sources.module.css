@@ -1,0 +1,81 @@
+/* A numbered pill in the text, and the list of what the numbers point at. */
+@layer components {
+  .citation,
+  .number {
+    display: inline-grid;
+    place-items: center;
+    /* the pill is 16px: smaller than a badge, since it sits inside a line of prose */
+    min-width: 16px;
+    height: 16px;
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-full);
+    background: var(--muted);
+    color: var(--foreground);
+    font: var(--type-label);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .citation {
+    vertical-align: 1px;
+    text-decoration: none;
+  }
+  .citation:hover {
+    background: var(--accent);
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    height: var(--size-control);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-md);
+    color: inherit;
+    font: var(--type-body);
+    text-decoration: none;
+  }
+  .item:hover {
+    background: var(--muted);
+  }
+  .item:hover .number {
+    background: var(--accent);
+  }
+  .item svg {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .number {
+    flex: none;
+  }
+  .name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .where {
+    flex: none;
+    margin-left: auto;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    white-space: nowrap;
+  }
+
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

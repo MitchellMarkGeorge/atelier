@@ -9,6 +9,7 @@ catalog:
   "@fontsource-variable/bricolage-grotesque": ^6.0.0
   "@fontsource-variable/geist-mono": ^6.0.0
   "@fontsource-variable/inter": ^6.0.0
+  "@shadcn/react": ^0.3.1
   "@storybook/addon-a11y": ^11.1.0
   "@storybook/addon-docs": ^11.1.0
   "@storybook/addon-vitest": ^11.1.0
@@ -29,6 +30,8 @@ catalog:
   playwright: ^1.66.1
   react: ^19.3.1
   react-dom: ^19.3.1
+  react-markdown: ^10.1.0
+  remark-gfm: ^4.0.1
   shiki: ^4.8.2
   storybook: ^11.1.0
   turbo: ^2.11.17

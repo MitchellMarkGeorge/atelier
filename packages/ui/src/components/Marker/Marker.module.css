@@ -1,0 +1,54 @@
+/* A centred caption between messages. From shadcn/ui's marker. */
+@layer components {
+  .marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1-5);
+    width: 100%;
+    min-width: 0;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .marker a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .marker a:hover {
+    color: var(--foreground);
+  }
+  .strong {
+    color: var(--foreground);
+  }
+  .separator::before,
+  .separator::after {
+    content: "";
+    flex: 1;
+    min-width: 0;
+    height: 1px;
+    background: var(--border);
+  }
+  .separator::before {
+    margin-right: var(--space-1);
+  }
+  .separator::after {
+    margin-left: var(--space-1);
+  }
+  .border {
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--border);
+  }
+  .icon {
+    display: inline-flex;
+    flex: none;
+  }
+  .icon svg {
+    width: 14px;
+    height: 14px;
+  }
+  .content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
