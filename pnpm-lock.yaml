@@ -18,6 +18,9 @@ catalogs:
     '@fontsource-variable/inter':
       specifier: ^6.0.0
       version: 6.0.1
+    '@pierre/diffs':
+      specifier: ^1.7.3
+      version: 1.7.3
     '@pierre/trees':
       specifier: ^1.5.0
       version: 1.5.0
@@ -90,9 +93,6 @@ catalogs:
     remark-gfm:
       specifier: ^4.0.1
       version: 4.0.1
-    shiki:
-      specifier: ^4.8.2
-      version: 4.8.2
     storybook:
       specifier: ^11.1.0
       version: 11.1.0
@@ -226,9 +226,12 @@ importers:
       '@fontsource-variable/inter':
         specifier: 'catalog:'
         version: 6.0.1
+      '@pierre/diffs':
+        specifier: 'catalog:'
+        version: 1.7.3(@shikijs/themes@4.8.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@pierre/trees':
         specifier: 'catalog:'
-        version: 1.5.0(@shikijs/themes@4.8.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)
+        version: 1.5.0(@pierre/theme@2.1.0)(@shikijs/themes@4.8.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)
       '@shadcn/react':
         specifier: 'catalog:'
         version: 0.3.1(@types/react@19.3.4)(react@19.3.1)
@@ -247,9 +250,6 @@ importers:
       remark-gfm:
         specifier: 'catalog:'
         version: 4.0.1
-      shiki:
-        specifier: 'catalog:'
-        version: 4.8.2
     devDependencies:
       '@storybook/react-vite':
         specifier: 'catalog:'
@@ -1138,6 +1138,27 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@pierre/diffs@1.7.3':
+    resolution: {integrity: sha512-hWrOIKrfivPdzGsimfV5aCNXvaIH6OkI9LKUbSKEf9jNCb89zL5OI2NOOEEaHnZH2CzwtlEXgjPs1QGn4Oy3fQ==}
+    peerDependencies:
+      react: ^18.3.1 || ^19.0.0
+      react-dom: ^18.3.1 || ^19.0.0
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
+
+  '@pierre/highlights@0.7.0':
+    resolution: {integrity: sha512-ALiK8nPxIRwgJbQonY4xNxIpakVidT9WYsYZ55JQVlI9jGGdpWB/tvllzseU1TMQTxfmJhOT2UISFz2agL2fEw==}
+
+  '@pierre/patches@0.0.1':
+    resolution: {integrity: sha512-NycJQVQNuqmBdr7u1LsUcmkiIz1fRm9xhWZyRbm21oJYd0MVVCa45t9Lsuj5IKrTMBonxOuh4LMv+R3BpL4bmQ==}
+
+  '@pierre/theme@2.1.0':
+    resolution: {integrity: sha512-GIE3AD8eqUlZN2sFrMmp9gt+rNZsT+EhrdwB0KmLcwkqunrp2jU2j14SeAb64Ol/srWo4rHyNaWf20+bPzFbvg==}
+    engines: {vscode: ^1.0.0}
+
   '@pierre/theming@1.0.2':
     resolution: {integrity: sha512-RmXLLqtx31UGcR8kZyO5hGAQ1EXz6loT1Cu0BFAGsbnBboIxp2BlomkLfWyvdT4WZXnBGyu25onL1gKpFQuSUw==}
     peerDependencies:
@@ -1753,6 +1774,10 @@ packages:
   devlop@1.1.0:
     resolution: {integrity: sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==}
 
+  diff@9.0.0:
+    resolution: {integrity: sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==}
+    engines: {node: '>=0.3.1'}
+
   emoji-regex@8.0.0:
     resolution: {integrity: sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A==}
 
@@ -1800,6 +1825,9 @@ packages:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
+
+  hast-util-to-html@9.0.5:
+    resolution: {integrity: sha512-OguPdidb+fbHQSU4Q4ZiLKnzWo8Wwsf5bZfbvu7//a9oTYoqD/fWpe96NuHkoS9h0ccGOTe0C4NGXdtS0iObOw==}
 
   hast-util-to-html@9.0.7:
     resolution: {integrity: sha512-HYNDA3qdnzUPitY/LcQm1nWs8z0cWFNH1Nz09jdI/tXifAqF7h3+jrLl4S/b9Mi4VSjn0Dsn54ctuTV6zhBthA==}
@@ -1915,6 +1943,9 @@ packages:
 
   longest-streak@3.1.0:
     resolution: {integrity: sha512-9Ri+o0JYgehTaVBBDoMqIl8GXtbWg711O3srftcHhZ0dqnETqLaoIK0x17fUw9rFSlK/0NlsKe0Ahhyl5pXE2g==}
+
+  lru_map@0.4.1:
+    resolution: {integrity: sha512-I+lBvqMMFfqaV8CJCISjI3wbjmwVu/VyOoU7+qtu9d7ioW5klMgsTTiUOUp+DJvfTTzKXoPbyC6YfgkNcyPSOg==}
 
   lucide-react@1.96.0:
     resolution: {integrity: sha512-ctA7nWIg+xWPGZZDZbvoQuwelmaE0jFLu4NDujKRCLvIH49gV7K/IC0ed+B45YeKo3Gxkd7cEnbups/9k07hhw==}
@@ -3028,16 +3059,39 @@ snapshots:
   '@oxlint/binding-win32-x64-msvc@1.99.0':
     optional: true
 
-  '@pierre/theming@1.0.2(@shikijs/themes@4.8.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)':
+  '@pierre/diffs@1.7.3(@shikijs/themes@4.8.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@pierre/highlights': 0.7.0
+      '@pierre/patches': 0.0.1
+      '@pierre/theme': 2.1.0
+      '@pierre/theming': 1.0.2(@pierre/theme@2.1.0)(@shikijs/themes@4.8.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)
+      diff: 9.0.0
+      hast-util-to-html: 9.0.5
+      lru_map: 0.4.1
+      shiki: 4.8.2
     optionalDependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+    transitivePeerDependencies:
+      - '@shikijs/themes'
+
+  '@pierre/highlights@0.7.0': {}
+
+  '@pierre/patches@0.0.1': {}
+
+  '@pierre/theme@2.1.0': {}
+
+  '@pierre/theming@1.0.2(@pierre/theme@2.1.0)(@shikijs/themes@4.8.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)':
+    optionalDependencies:
+      '@pierre/theme': 2.1.0
       '@shikijs/themes': 4.8.2
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       shiki: 4.8.2
 
-  '@pierre/trees@1.5.0(@shikijs/themes@4.8.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)':
+  '@pierre/trees@1.5.0(@pierre/theme@2.1.0)(@shikijs/themes@4.8.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)':
     dependencies:
-      '@pierre/theming': 1.0.2(@shikijs/themes@4.8.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)
+      '@pierre/theming': 1.0.2(@pierre/theme@2.1.0)(@shikijs/themes@4.8.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(shiki@4.8.2)
       preact: 11.0.0-beta.0
       preact-render-to-string: 6.6.5(preact@11.0.0-beta.0)
     optionalDependencies:
@@ -3477,6 +3531,8 @@ snapshots:
     dependencies:
       dequal: 2.0.3
 
+  diff@9.0.0: {}
+
   emoji-regex@8.0.0: {}
 
   es-module-lexer@2.3.2: {}
@@ -3532,6 +3588,20 @@ snapshots:
 
   fsevents@2.3.3:
     optional: true
+
+  hast-util-to-html@9.0.5:
+    dependencies:
+      '@types/hast': 3.0.5
+      '@types/unist': 3.0.3
+      ccount: 2.0.1
+      comma-separated-tokens: 2.0.3
+      hast-util-whitespace: 3.0.0
+      html-void-elements: 3.0.0
+      mdast-util-to-hast: 13.2.2
+      property-information: 7.2.0
+      space-separated-tokens: 2.0.2
+      stringify-entities: 4.0.5
+      zwitch: 2.0.4
 
   hast-util-to-html@9.0.7:
     dependencies:
@@ -3646,6 +3716,8 @@ snapshots:
       lightningcss-win32-x64-msvc: 1.33.0
 
   longest-streak@3.1.0: {}
+
+  lru_map@0.4.1: {}
 
   lucide-react@1.96.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:

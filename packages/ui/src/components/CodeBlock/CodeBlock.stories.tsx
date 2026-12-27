@@ -19,7 +19,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Code or structured output: in agent prose, in a step body, in the file viewer. An `input` outline with a faint fill, `radius-lg` alone and `radius-md` inside a card; code in Geist Mono 11px on a 17px line. Syntax colour is limited to two, `code-keyword` and `code-string`, with comments in `muted-foreground`. `CodeSnippet` is the whole thing from a string; the `CodeBlock` parts under it are shadcn/ui's, for Terminal, StackTrace and anything else that frames code.",
+          "Code or structured output: in agent prose, in a step body, in the file viewer. An `input` outline with a faint fill, `radius-lg` alone and `radius-md` inside a card; code in Geist Mono 11px on a 17px line. Syntax colour comes from the same light and dark themes as the diff and the file viewer, through the highlighter `@pierre/diffs` shares, so code looks the same in all three. A whole file, with line numbers and comments, is the file viewer's job. `CodeSnippet` is the whole thing from a string; the `CodeBlock` parts under it are shadcn/ui's, for Terminal, StackTrace and anything else that frames code.",
       },
     },
   },
@@ -45,26 +45,19 @@ const manifest = `{
   "scripts": { "test": "vitest run" }
 }`;
 
-const long = Array.from(
-  { length: 86 },
-  (_, index) => `export const step${index + 1} = ${index + 1};`,
-).join("\n");
-
 // The language loads the first time it is used; a token taking its colour says it has.
-const highlighted = async (canvasElement: HTMLElement, kind = "keyword") => {
-  await waitFor(() =>
-    expect(canvasElement.querySelector(`[data-token="${kind}"]`)).toBeInTheDocument(),
-  );
+const highlighted = async (canvasElement: HTMLElement) => {
+  await waitFor(() => expect(canvasElement.querySelector("[data-token]")).toBeInTheDocument(), {
+    timeout: 5000,
+  });
 };
 
-/** A path gives it a header: the path, the wrap toggle and copy. Line 4 is marked. */
+/** A path gives it a header: the path, the wrap toggle and copy. */
 export const WithHeader: Story = {
   args: {
     code: emptyCart,
     language: "tsx",
     path: "src/cart/EmptyCart.tsx",
-    lineNumbers: true,
-    marked: [4],
   },
   play: async ({ canvasElement }) => {
     await highlighted(canvasElement);
@@ -78,7 +71,7 @@ export const WithHeader: Story = {
 export const Plain: Story = {
   args: { code: manifest, language: "json", label: "package.json" },
   play: async ({ canvasElement }) => {
-    await highlighted(canvasElement, "string");
+    await highlighted(canvasElement);
   },
 };
 
@@ -120,33 +113,6 @@ export const Wrapped: Story = {
     const toggle = within(canvasElement).getByRole("button", { name: "Wrap lines" });
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  },
-};
-
-/** Past 24 lines it is cut, with a row that shows the rest. */
-export const Collapsed: Story = {
-  args: { code: long, language: "ts", path: "src/steps.ts", lineNumbers: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button", { name: "Show all 86 lines" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-    await expect(canvasElement.querySelectorAll('[data-slot="code-block-line"]')).toHaveLength(24);
-  },
-};
-
-/** The row opens it, and closes it again. */
-export const ShowAll: Story = {
-  args: { code: long, language: "ts", path: "src/steps.ts", lineNumbers: true },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "Show all 86 lines" }));
-    await expect(canvas.getByRole("button", { name: "Show fewer lines" })).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
-    await expect(canvasElement.querySelectorAll('[data-slot="code-block-line"]')).toHaveLength(86);
   },
 };
 

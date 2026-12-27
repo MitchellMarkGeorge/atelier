@@ -105,47 +105,23 @@
   .code:not(:has(> .line)) {
     padding: 0 var(--space-3);
   }
-  .content[data-numbered] .code {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
   .line {
     display: block;
     min-width: 0;
     min-height: 1lh;
     padding: 0 var(--space-3);
   }
-  .lineContent {
-    min-width: 0;
+  /* a token takes its light colour, or its dark one when the theme is dark */
+  .token {
+    color: var(--code-light);
   }
-  .content[data-numbered] .line {
-    display: grid;
-    grid-column: span 2;
-    grid-template-columns: subgrid;
-    column-gap: var(--space-3);
-    counter-increment: line;
+  :root[data-theme="dark"] .token {
+    color: var(--code-dark);
   }
-  .content[data-numbered] .line::before {
-    /* the empty alternative keeps a screen reader from reading the number */
-    content: counter(line) / "";
-    min-width: 2ch;
-    color: var(--muted-foreground);
-    text-align: end;
-    user-select: none;
-  }
-  .highlighted {
-    background: color-mix(in oklab, var(--muted) 50%, transparent);
-    box-shadow: inset 2px 0 0 var(--ring);
-  }
-
-  .keyword {
-    color: var(--code-keyword);
-  }
-  .string {
-    color: var(--code-string);
-  }
-  .comment {
-    color: var(--muted-foreground);
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .token {
+      color: var(--code-dark);
+    }
   }
 
   .footer {
