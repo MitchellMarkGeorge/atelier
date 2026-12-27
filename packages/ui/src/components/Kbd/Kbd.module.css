@@ -1,0 +1,19 @@
+/* A key: 20px tall, 10px medium text on `muted`. */
+@layer components {
+  .kbd {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    /* 20px, the height a badge has too; there is no size token for it */
+    min-width: 20px;
+    height: 20px;
+    padding: 0 var(--space-1);
+    /* the spec's 2px corner, squarer than any radius token, so a key does not read as a badge */
+    border-radius: 2px;
+    background: var(--muted);
+    color: var(--foreground);
+    font: var(--type-label);
+    line-height: 1;
+    white-space: nowrap;
+  }
+}

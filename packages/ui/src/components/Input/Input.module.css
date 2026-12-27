@@ -1,0 +1,104 @@
+/* A field: 30px tall, an `input` outline on `card`, 12px of side padding. */
+@layer components {
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    min-width: 0;
+  }
+  /* 12px medium, in the interface's typeface */
+  .label {
+    font: var(--font-weight-medium) var(--text-caption) / var(--text-caption-leading)
+      var(--font-display);
+  }
+  .field[data-disabled] .label {
+    opacity: 0.5;
+  }
+  .hint {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .error {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1);
+    color: var(--danger);
+    font: var(--type-caption);
+  }
+  .error > svg {
+    flex: none;
+    /* centres the 14px icon on the 18px line */
+    margin-top: var(--space-0-5);
+  }
+
+  /* the outline, shared by a bare input and a group */
+  .control {
+    width: 100%;
+    min-width: 0;
+    height: var(--size-control);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    background: var(--card);
+    color: var(--foreground);
+    font: var(--type-body);
+    transition: border-color var(--duration-instant) var(--ease-out);
+  }
+  .input::placeholder,
+  .group ::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+
+  /* focus: the outline turns to `ring`, 2px, drawn over the border */
+  .input:focus-visible,
+  .group:focus-within {
+    border-color: var(--ring);
+    outline: 2px solid var(--ring);
+    outline-offset: -1px;
+  }
+  .input[data-invalid],
+  .group:has([data-invalid]) {
+    border-color: var(--destructive);
+  }
+  .input[data-disabled],
+  .group:has([data-disabled]) {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  /* read-only: it can be focused and copied, but its fill says it will not take typing */
+  .input:read-only:not([data-disabled]),
+  .group:has(:read-only:not([data-disabled])) {
+    background: color-mix(in oklab, var(--muted) 50%, var(--card));
+  }
+
+  /* a group carries the outline, and the input inside it has none */
+  .group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .group .input {
+    flex: 1 1 auto;
+    height: 100%;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    outline: none;
+  }
+  .addon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    color: var(--muted-foreground);
+  }
+  /* buttons at the end sit 4px from the outline */
+  .trailing {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-0-5);
+    margin-right: calc(var(--space-2) * -1);
+  }
+}

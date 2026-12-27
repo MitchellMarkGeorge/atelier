@@ -1,0 +1,24 @@
+/* Stand-ins for a truncated title and a state mark, which arrive with their own components. */
+.truncated {
+  display: block;
+  max-width: 150px;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  border-radius: var(--radius-xs);
+  color: var(--warning);
+  font: var(--font-weight-medium) var(--text-caption) / var(--text-caption-leading)
+    var(--font-display);
+}
+.dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--warning);
+}

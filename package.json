@@ -6,6 +6,8 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:stories": "turbo run test:stories",
+    "storybook": "pnpm --filter @atelier/storybook dev",
     "lint": "oxlint --type-aware --deny-warnings",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",

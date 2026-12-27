@@ -1,0 +1,8 @@
+/*
+ * The three typefaces, bundled so the desktop app needs no network: Bricolage Grotesque for the
+ * interface, Inter for what people and agents write, Geist Mono for code. Each is a variable
+ * font, split by unicode-range so only the scripts a page shows are loaded.
+ */
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";

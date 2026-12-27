@@ -18,13 +18,15 @@ pnpm check
 
 `pnpm check` runs everything CI runs: the format check, the linter, the type check and the tests.
 
-| Command            | What it does                                                           |
-| ------------------ | ---------------------------------------------------------------------- |
-| `pnpm fmt`         | Formats every file with Oxfmt                                          |
-| `pnpm lint`        | Lints with Oxlint, including rules that need type information          |
-| `pnpm typecheck`   | Type-checks each package                                               |
-| `pnpm test`        | Runs each package's tests with Vitest                                  |
-| `pnpm new:package` | Creates a package or app from the template, with Turborepo's generator |
+| Command             | What it does                                                           |
+| ------------------- | ---------------------------------------------------------------------- |
+| `pnpm fmt`          | Formats every file with Oxfmt                                          |
+| `pnpm lint`         | Lints with Oxlint, including rules that need type information          |
+| `pnpm typecheck`    | Type-checks each package                                               |
+| `pnpm test`         | Runs each package's tests with Vitest                                  |
+| `pnpm storybook`    | Opens the design system in Storybook                                   |
+| `pnpm test:stories` | Runs every story as a test in Chromium, in both themes                 |
+| `pnpm new:package`  | Creates a package or app from the template, with Turborepo's generator |
 
 ## Layout
 

@@ -10,6 +10,9 @@
     },
     "test": {
       "dependsOn": ["^typecheck"]
+    },
+    "test:stories": {
+      "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH", "PLAYWRIGHT_CHROMIUM_PATH"]
     }
   }
 }
