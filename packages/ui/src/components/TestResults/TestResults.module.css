@@ -90,9 +90,7 @@
     padding: var(--space-2) var(--space-3);
     overflow-x: auto;
     border-top: 1px solid var(--border);
-    font: var(--type-code-sm);
-    /* the spec gives code a 17px line, one more than `code-sm` */
-    line-height: 17px;
+    font: var(--type-code);
     white-space: pre;
   }
   .output:focus-visible {

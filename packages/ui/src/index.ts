@@ -49,4 +49,5 @@ export {
   usePlatform,
   type Platform,
 } from "./lib/platform.tsx";
+export { useThemeType, type ThemeType } from "./lib/theme.ts";
 export { formatClock, formatDuration, formatNumber } from "./lib/time.ts";

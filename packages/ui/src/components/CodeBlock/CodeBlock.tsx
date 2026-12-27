@@ -1,17 +1,12 @@
-import {
-  useEffect,
-  useState,
-  type ComponentProps,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { File } from "@pierre/diffs/react";
 import { cn } from "../../lib/cn.ts";
+import { useThemeType } from "../../lib/theme.ts";
 import { formatNumber } from "../../lib/time.ts";
 import { IconButton, type IconButtonProps } from "../Button/index.ts";
 import { Icon } from "../Icon/index.ts";
 import { Check, CodeFile, Copy, Expand, Wrap } from "../Icon/icons.ts";
-import type { CodeToken } from "./highlighter.ts";
-import { useHighlightedCode } from "./useHighlightedCode.ts";
+import { CODE_THEMES } from "./theme.ts";
 import styles from "./CodeBlock.module.css";
 
 /**
@@ -141,27 +136,6 @@ export function CodeBlockLine({ className, children, ...props }: ComponentProps<
   );
 }
 
-// A token's two colours travel as custom properties, and the stylesheet picks one by theme.
-function tokenColours(token: CodeToken): CSSProperties {
-  const style: CSSProperties = {};
-  Object.assign(style, { "--code-light": token.light, "--code-dark": token.dark });
-  return style;
-}
-
-/** A line's tokens, each in its colour from the syntax theme. */
-export function CodeBlockTokens({ tokens }: { tokens: readonly CodeToken[] }) {
-  return tokens.map((token, index) =>
-    token.light === undefined && token.dark === undefined ? (
-      token.text
-    ) : (
-      // oxlint-disable-next-line react/no-array-index-key -- tokens have no identity but their place
-      <span key={index} data-token className={styles.token} style={tokenColours(token)}>
-        {token.text}
-      </span>
-    ),
-  );
-}
-
 /** The strip below the code: how a command ended, or a way to see the rest. */
 export function CodeBlockFooter({ className, ...props }: ComponentProps<"div">) {
   return <div data-slot="code-block-footer" className={cn(styles.footer, className)} {...props} />;
@@ -201,23 +175,34 @@ export function CodeBlockMore({
 
 export interface CodeSnippetProps extends Omit<ComponentProps<"div">, "children"> {
   code: string;
-  /** "tsx", "json", "bash". A language that is not known is drawn plain */
+  /** the file's extension or its language's usual one: "tsx", "json", "sh" */
   language?: string;
-  /** the file the code is from. It becomes a header with wrap and copy, and names the region */
+  /** the file the code is from. It becomes a header with wrap and copy, and names the block */
   path?: string;
-  /** the region's name when there is no path */
+  /** the block's name when there is no path */
   label?: string;
 }
 
+// The code is drawn by @pierre/diffs inside its own shadow root, where a CSS Module cannot
+// reach. The frame around it is ours, so the view itself has no fill of its own.
+// It also leaves the sideways scroll to the frame, which the keyboard can reach.
+const FILE_CSS = `
+  :host, pre, [data-code], [data-line], [data-column-content] { background: transparent !important; }
+  pre, [data-code] { overflow: visible !important; }
+`;
+
 /**
- * Code as a message and a step show it, in the colours of the syntax theme. With a `path` it
- * has a header; without one, copy shows on hover. It scrolls sideways, or wraps when toggled.
- * A whole file, with line numbers and comments, is the file viewer's job, not this one's.
+ * Code as a message and a step show it. The code itself is the `File` view of
+ * `@pierre/diffs`, the same one the file viewer and the diff are built on, so all three share
+ * one highlighter, theme and type. With a `path` it has a header; without one, copy shows on
+ * hover. It scrolls sideways, or wraps when toggled.
  */
 export function CodeSnippet({ code, language, path, label, ...props }: CodeSnippetProps) {
   const [wrap, setWrap] = useState(false);
-  const lines = useHighlightedCode(code, language);
+  const themeType = useThemeType();
   const copy = <CodeBlockCopyButton value={code} />;
+  // the view works out the language from the file's name
+  const name = path ?? (language === undefined ? "code.txt" : `code.${language}`);
 
   return (
     <CodeBlock {...props}>
@@ -241,14 +226,28 @@ export function CodeSnippet({ code, language, path, label, ...props }: CodeSnipp
           </CodeBlockActions>
         </CodeBlockHeader>
       )}
-      <CodeBlockContent label={path ?? label ?? "Code"} wrap={wrap}>
-        {lines.map((tokens, index) => (
-          // oxlint-disable-next-line react/no-array-index-key -- a line is its number
-          <CodeBlockLine key={index}>
-            <CodeBlockTokens tokens={tokens} />
-          </CodeBlockLine>
-        ))}
-      </CodeBlockContent>
+      <div
+        role="group"
+        aria-label={path ?? label ?? "Code"}
+        // a long line scrolls sideways here, so the keyboard must be able to reach it
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        data-wrap={wrap || undefined}
+        className={styles.fileFrame}
+      >
+        <File
+          file={{ name, contents: code.endsWith("\n") ? code.slice(0, -1) : code }}
+          className={cn(styles.file)}
+          options={{
+            theme: CODE_THEMES,
+            themeType,
+            disableFileHeader: true,
+            disableLineNumbers: true,
+            overflow: wrap ? "wrap" : "scroll",
+            unsafeCSS: FILE_CSS,
+          }}
+        />
+      </div>
     </CodeBlock>
   );
 }

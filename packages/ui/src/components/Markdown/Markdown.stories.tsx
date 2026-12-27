@@ -82,7 +82,7 @@ export const Streaming: Story = {
       expect(canvasElement.querySelector('[data-slot="stream-caret"]')).toBeInTheDocument(),
     );
     await expect(
-      within(canvasElement).getByRole("region", { name: "src/cart/MiniCart.tsx" }),
+      within(canvasElement).getByRole("group", { name: "src/cart/MiniCart.tsx" }),
     ).toBeVisible();
   },
 };
@@ -95,7 +95,7 @@ export const StreamingOpenFence: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.queryByRole("region")).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("group")).not.toBeInTheDocument();
     await expect(canvas.getByText(/```tsx/)).toBeVisible();
   },
 };

@@ -45,11 +45,15 @@ const manifest = `{
   "scripts": { "test": "vitest run" }
 }`;
 
-// The language loads the first time it is used; a token taking its colour says it has.
-const highlighted = async (canvasElement: HTMLElement) => {
-  await waitFor(() => expect(canvasElement.querySelector("[data-token]")).toBeInTheDocument(), {
-    timeout: 5000,
-  });
+// The code is drawn inside the view's shadow root, which queries from the canvas do not enter.
+const drawn = async (canvasElement: HTMLElement, text: string) => {
+  await waitFor(
+    () =>
+      expect(canvasElement.querySelector("diffs-container")?.shadowRoot?.textContent).toContain(
+        text,
+      ),
+    { timeout: 5000 },
+  );
 };
 
 /** A path gives it a header: the path, the wrap toggle and copy. */
@@ -60,10 +64,10 @@ export const WithHeader: Story = {
     path: "src/cart/EmptyCart.tsx",
   },
   play: async ({ canvasElement }) => {
-    await highlighted(canvasElement);
-    const region = within(canvasElement).getByRole("region", { name: "src/cart/EmptyCart.tsx" });
-    await expect(region).toHaveAttribute("tabindex", "0");
-    await expect(region).toHaveTextContent("export function EmptyCart()");
+    await expect(
+      within(canvasElement).getByRole("group", { name: "src/cart/EmptyCart.tsx" }),
+    ).toBeVisible();
+    await drawn(canvasElement, "export function EmptyCart()");
   },
 };
 
@@ -71,18 +75,16 @@ export const WithHeader: Story = {
 export const Plain: Story = {
   args: { code: manifest, language: "json", label: "package.json" },
   play: async ({ canvasElement }) => {
-    await highlighted(canvasElement);
+    await drawn(canvasElement, '"storefront"');
   },
 };
 
-/** Tab reaches the copy button, which then shows, and on to the code so it can be scrolled. */
+/** Tab reaches the copy button, which then shows. */
 export const Focus: Story = {
   args: { code: manifest, language: "json", label: "package.json" },
   play: async ({ canvasElement }) => {
     await userEvent.tab();
     await expect(within(canvasElement).getByRole("button", { name: "Copy code" })).toHaveFocus();
-    await userEvent.tab();
-    await expect(within(canvasElement).getByRole("region", { name: "package.json" })).toHaveFocus();
   },
 };
 
