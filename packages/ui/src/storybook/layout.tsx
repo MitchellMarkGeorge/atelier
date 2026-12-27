@@ -6,7 +6,13 @@ export function Row({ children }: { children: ReactNode }) {
   return <div className={styles.row}>{children}</div>;
 }
 
-export function Column({ children, width }: { children: ReactNode; width?: "field" | "card" }) {
+export function Column({
+  children,
+  width,
+}: {
+  children: ReactNode;
+  width?: "field" | "card" | "wide";
+}) {
   return (
     <div className={styles.column} data-width={width}>
       {children}

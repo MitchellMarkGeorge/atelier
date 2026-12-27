@@ -1,0 +1,156 @@
+/* A test run: a header on `muted`, then its output in the small code face. */
+@layer components {
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .empty {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+
+  .run {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--background);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-width: 0;
+    /* the spec's header height: taller than a control, since it leads a card */
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    background: var(--muted);
+    font: var(--type-caption);
+    text-align: left;
+  }
+  .trigger {
+    cursor: pointer;
+  }
+  /* inside the card's edge, which would clip a ring drawn outside it */
+  .trigger:focus-visible {
+    outline-offset: -2px;
+    border-radius: var(--radius-lg);
+  }
+  .chevron {
+    display: inline-flex;
+    flex: none;
+    color: var(--muted-foreground);
+    rotate: -90deg;
+    transition: rotate var(--duration-quick) var(--ease-out);
+  }
+  .trigger[data-panel-open] .chevron {
+    rotate: 0deg;
+  }
+  .command {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* drawn last, read second */
+  .result {
+    order: 2;
+  }
+  .meta,
+  .running {
+    flex: none;
+    order: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .running {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+  }
+  .dot {
+    width: var(--space-2);
+    height: var(--space-2);
+    border-radius: var(--radius-full);
+    background: var(--working);
+  }
+
+  .note {
+    padding: var(--space-2) var(--space-3);
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font: var(--type-body);
+  }
+  .panel {
+    height: var(--collapsible-panel-height);
+    overflow: hidden;
+    transition: height var(--duration-quick) var(--ease-out);
+  }
+  .panel:is([data-starting-style], [data-ending-style]) {
+    height: 0;
+  }
+  .output {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    overflow-x: auto;
+    border-top: 1px solid var(--border);
+    font: var(--type-code-sm);
+    /* the spec gives code a 17px line, one more than `code-sm` */
+    line-height: 17px;
+    white-space: pre;
+  }
+  .output:focus-visible {
+    outline-offset: -2px;
+  }
+  .more {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font: var(--type-body);
+    text-align: left;
+    cursor: pointer;
+  }
+  .more:hover {
+    color: var(--foreground);
+  }
+  .more:focus-visible {
+    outline-offset: -2px;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+  .moreChevron {
+    display: inline-flex;
+    flex: none;
+    transition: rotate var(--duration-quick) var(--ease-out);
+  }
+  .more[aria-expanded="true"] .moreChevron {
+    rotate: 180deg;
+  }
+
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/*
+ * A state chip's tint is see-through, and over this header's `muted` its words lose contrast
+ * in dark. Here the tint is laid over `background`, as it is everywhere else.
+ */
+@layer overrides {
+  .result[data-variant="success"] {
+    background: linear-gradient(var(--success-subtle), var(--success-subtle)) var(--background);
+  }
+  .result[data-variant="danger"] {
+    background: linear-gradient(var(--danger-subtle), var(--danger-subtle)) var(--background);
+  }
+}
