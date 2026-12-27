@@ -1,239 +1,198 @@
-import { useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
+import { useEffect, useRef, type ComponentProps } from "react";
+import type { FileTreeRowDecoration } from "@pierre/trees";
+import { FileTree as TreePrimitive, useFileTree } from "@pierre/trees/react";
 import { cn } from "../../lib/cn.ts";
-import { Badge } from "../Badge/index.ts";
-import { Icon } from "../Icon/index.ts";
-import { Busy, Directory, DirectoryOpen, Expand, File } from "../Icon/icons.ts";
-import { StatusDot } from "../StatusDot/index.ts";
 import styles from "./FileTree.module.css";
 
 export interface FileChange {
+  /** a file, or a folder (ending in "/") for the sum of what is inside it */
+  path: string;
   status: "new" | "modified" | "deleted";
   added?: number;
   removed?: number;
 }
 
-export interface FileTreeNode {
-  /** the whole path from the repository's root: what selecting it reports */
-  path: string;
-  name: string;
-  /** present on a folder, even when empty or not yet loaded */
-  children?: readonly FileTreeNode[];
-  /** what changed in the session: on a file, or summed on a folder */
-  change?: FileChange;
-  /** the folder's contents are being read from the runner */
-  loading?: boolean;
-}
-
-interface Row {
-  node: FileTreeNode;
-  level: number;
-  parent: string | undefined;
-  position: number;
-  size: number;
-}
-
-// A folder whose only child is a folder becomes one row: "src/cart".
-function compact(node: FileTreeNode): FileTreeNode {
-  const only = node.children?.length === 1 ? node.children[0] : undefined;
-  if (!only?.children) return node;
-  return compact({
-    ...only,
-    name: `${node.name}/${only.name}`,
-    ...pick(node.change ?? only.change),
-  });
-}
-
-function pick(change: FileChange | undefined): { change?: FileChange } {
-  return change ? { change } : {};
-}
-
-function rowsOf(
-  nodes: readonly FileTreeNode[],
-  expanded: ReadonlySet<string>,
-  level = 1,
-  parent?: string,
-): Row[] {
-  return nodes
-    .map(compact)
-    .flatMap((node, index, all) => [
-      { node, level, parent, position: index + 1, size: all.length },
-      ...(node.children && expanded.has(node.path)
-        ? rowsOf(node.children, expanded, level + 1, node.path)
-        : []),
-    ]);
-}
-
-function changeWords(change: FileChange): string {
-  if (change.status === "new") return "new file";
-  const lines = [
-    change.added !== undefined && `${change.added} added`,
-    change.removed !== undefined && `${change.removed} removed`,
-  ].filter(Boolean);
-  return [change.status === "deleted" && "deleted", ...lines].filter(Boolean).join(", ");
-}
-
 export interface FileTreeProps extends Omit<ComponentProps<"div">, "children" | "onSelect"> {
-  nodes: readonly FileTreeNode[];
+  /** every file's path from the repository's root. An empty folder ends in "/" */
+  paths: readonly string[];
   /** the tree's name: "Changed files", "Files" */
   label: string;
+  /** what changed in the session. Each row shows its `+N −M`, or "New" */
+  changes?: readonly FileChange[];
   /** the path of the file that is open */
   selected?: string;
   onSelect?: (path: string) => void;
-  /** the folders that start open */
-  defaultExpanded?: readonly string[];
-  /** called when a folder opens, so its contents can be read from the runner */
-  onExpand?: (path: string) => void;
+  /** the folders that start open, or "open" for all of them */
+  defaultExpanded?: readonly string[] | "open";
   /** the path of the file the agent is in now */
   editing?: string;
   /** the runner is offline: the tree stays as last seen, and says so */
   stale?: boolean;
+  /** folders (ending in "/") whose contents are read from the runner when they open */
+  unloaded?: readonly string[];
+  /** reads a folder's direct children from the runner, as full paths */
+  loadChildren?: (directory: string) => Promise<readonly string[]>;
+}
+
+// What the tree draws inside its own shadow root, where the package's stylesheet cannot be
+// reached by a CSS Module. The tokens still apply there: custom properties cross the boundary.
+const TREE_CSS = `
+  /* a deleted file's name is struck through; its stats are not */
+  [data-deleted] [data-item-section="content"] > [data-truncate-container] {
+    color: var(--muted-foreground);
+    text-decoration: line-through;
+  }
+  [data-item-section="content"] { flex: 1 1 auto; }
+  [data-item-section="decoration"] {
+    flex: 0 0 auto;
+    margin-left: auto;
+    font: var(--type-caption);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  [data-item-type="file"] [data-item-section="content"] { font: var(--type-code-sm); }
+  /* a folder being read shows a spinner; the word is in the row's name */
+  [data-item-section="load-label"] { display: none; }
+  [data-item-load-state="loading"]::after {
+    content: "";
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid var(--muted-foreground);
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: file-tree-spin 1s linear infinite;
+  }
+  @keyframes file-tree-spin { to { rotate: 360deg; } }
+  @media (prefers-reduced-motion: reduce) {
+    [data-item-load-state="loading"]::after { animation: none; }
+  }
+`;
+
+function decorationOf(
+  change: FileChange | undefined,
+  editing: boolean,
+): FileTreeRowDecoration | null {
+  const parts: { text: string; color?: string }[] = [];
+  const words: string[] = [];
+  if (editing) {
+    parts.push({ text: "●", color: "var(--working)" });
+    words.push("The agent is editing this file");
+  }
+  if (change?.status === "new") {
+    parts.push({ text: "New", color: "var(--success)" });
+    words.push("new file");
+  } else if (change) {
+    if (change.status === "deleted") words.push("deleted");
+    if (change.added !== undefined) {
+      parts.push({ text: `+${change.added}`, color: "var(--diff-add)" });
+      words.push(`${change.added} added`);
+    }
+    if (change.removed !== undefined) {
+      parts.push({ text: `−${change.removed}`, color: "var(--diff-remove)" });
+      words.push(`${change.removed} removed`);
+    }
+  }
+  if (parts.length === 0) return null;
+  // the tree lays parts out as flex items, which would swallow a plain space between them
+  const spaced = parts.flatMap((part, index) =>
+    index === 0 ? [part] : [{ text: "\u00A0" }, part],
+  );
+  return { text: parts.map((part) => part.text).join(" "), title: words.join(", "), parts: spaced };
 }
 
 /**
  * The files of the session's working tree, or only the ones that changed. A changed file shows
- * `+N −M`, a new one a "New" badge, and a deleted one is struck through. Arrow keys move as
- * in any tree: up and down between rows, right to open or step in, left to close or step out.
+ * `+N −M`, a new one "New", and a deleted one is struck through. Folders with one child folder
+ * collapse into a single row ("src/cart"). The tree itself is `@pierre/trees`: it draws only
+ * the rows in view, so a whole repository stays fast, and arrow keys follow the tree pattern.
+ * Give it a height; it scrolls inside it.
  */
 export function FileTree({
-  nodes,
+  paths,
   label,
+  changes,
   selected,
   onSelect,
-  defaultExpanded = [],
-  onExpand,
+  defaultExpanded,
   editing,
   stale = false,
+  unloaded,
+  loadChildren,
   className,
   ...props
 }: FileTreeProps) {
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set(defaultExpanded));
-  const [active, setActive] = useState<string>();
-  const items = useRef(new Map<string, HTMLElement>());
-  const rows = rowsOf(nodes, expanded);
-  // one row is in the tab order: the last one focused, else the open file, else the first
-  const tabStop =
-    rows.find((row) => row.node.path === active)?.node.path ??
-    rows.find((row) => row.node.path === selected)?.node.path ??
-    rows[0]?.node.path;
+  // the tree keeps the callbacks it is first given, so they read what changes through a ref
+  const live = useRef({ changes, editing, onSelect, selected });
+  live.current = { changes, editing, onSelect, selected };
 
-  const toggle = (path: string, open: boolean) => {
-    const next = new Set(expanded);
-    if (open) next.add(path);
-    else next.delete(path);
-    setExpanded(next);
-    if (open) onExpand?.(path);
-  };
-  const focus = (path: string | undefined) => {
-    if (path !== undefined) items.current.get(path)?.focus();
-  };
-  const activate = ({ node }: Row) => {
-    if (node.children) toggle(node.path, !expanded.has(node.path));
-    else onSelect?.(node.path);
-  };
+  const { model } = useFileTree({
+    paths,
+    flattenEmptyDirectories: true,
+    density: "compact",
+    icons: "minimal",
+    ...(defaultExpanded === "open"
+      ? { initialExpansion: "open" as const }
+      : { initialExpandedPaths: defaultExpanded ?? [] }),
+    ...(selected === undefined ? {} : { initialSelectedPaths: [selected] }),
+    ...(unloaded ? { unloadedDirectories: unloaded } : {}),
+    unsafeCSS: TREE_CSS,
+    getRowAttributes: (row) =>
+      live.current.changes?.some(
+        (change) => change.path === row.path && change.status === "deleted",
+      )
+        ? { "data-deleted": "" }
+        : undefined,
+    renderRowDecoration: ({ row }) =>
+      decorationOf(
+        live.current.changes?.find((change) => change.path === row.path),
+        row.path === live.current.editing,
+      ),
+    onSelectionChange: (selection) => {
+      const path = selection.at(-1);
+      if (path === undefined || path.endsWith("/") || path === live.current.selected) return;
+      live.current.onSelect?.(path);
+    },
+  });
 
-  const onKeyDown = (event: KeyboardEvent, row: Row, index: number) => {
-    const { node } = row;
-    const open = node.children !== undefined && expanded.has(node.path);
-    const move: Record<string, () => void> = {
-      ArrowDown: () => focus(rows[index + 1]?.node.path),
-      ArrowUp: () => focus(rows[index - 1]?.node.path),
-      Home: () => focus(rows[0]?.node.path),
-      End: () => focus(rows.at(-1)?.node.path),
-      ArrowRight: () => {
-        if (!node.children) return;
-        if (open)
-          focus(rows[index + 1]?.level === row.level + 1 ? rows[index + 1]?.node.path : undefined);
-        else toggle(node.path, true);
-      },
-      ArrowLeft: () => {
-        if (open) toggle(node.path, false);
-        else focus(row.parent);
-      },
-      Enter: () => activate(row),
-      " ": () => activate(row),
-    };
-    const action = move[event.key];
-    if (!action) return;
-    event.preventDefault();
-    action();
-  };
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) return;
+    model.resetPaths(paths);
+  }, [model, paths]);
+  useEffect(() => {
+    if (first.current) return;
+    model.render({});
+  }, [model, changes, editing]);
+  useEffect(() => {
+    if (first.current) return;
+    if (selected === undefined) model.restoreSelection([], null);
+    else model.getItem(selected)?.select();
+  }, [model, selected]);
+  useEffect(() => {
+    first.current = false;
+  }, []);
+
+  useEffect(() => {
+    if (!loadChildren) return undefined;
+    const connection = model.loadOnExpand(async (directory) => ({
+      paths: [...(await loadChildren(directory))],
+    }));
+    return () => connection.dispose();
+  }, [model, loadChildren]);
 
   return (
-    <div data-slot="file-tree" className={cn(styles.root, className)} {...props}>
+    <div
+      data-slot="file-tree"
+      data-stale={stale || undefined}
+      className={cn(styles.root, className)}
+      {...props}
+    >
       {stale && (
         <p className={styles.stale}>The runner is offline. This is the tree as last seen.</p>
       )}
-      <div role="tree" aria-label={label} data-stale={stale || undefined} className={styles.tree}>
-        {rows.map((row, index) => {
-          const { node } = row;
-          const folder = node.children !== undefined;
-          const open = folder && expanded.has(node.path);
-          const { change } = node;
-          return (
-            <div
-              key={node.path}
-              ref={(element) => {
-                if (element) items.current.set(node.path, element);
-                else items.current.delete(node.path);
-              }}
-              role="treeitem"
-              aria-level={row.level}
-              aria-posinset={row.position}
-              aria-setsize={row.size}
-              aria-expanded={folder ? open : undefined}
-              aria-selected={folder ? undefined : node.path === selected}
-              aria-busy={node.loading || undefined}
-              tabIndex={node.path === tabStop ? 0 : -1}
-              data-deleted={change?.status === "deleted" || undefined}
-              className={styles.row}
-              // the spec's indent: 14px for each level
-              style={{ paddingLeft: `calc(var(--space-2) + ${row.level - 1} * 14px)` }}
-              onClick={() => activate(row)}
-              onFocus={() => setActive(node.path)}
-              onKeyDown={(event) => onKeyDown(event, row, index)}
-            >
-              {folder ? (
-                <>
-                  <span className={styles.chevron} data-open={open || undefined}>
-                    <Icon icon={Expand} size={12} />
-                  </span>
-                  <Icon icon={open ? DirectoryOpen : Directory} size={14} />
-                </>
-              ) : (
-                <Icon icon={File} size={14} />
-              )}
-              <span className={cn(styles.name, !folder && styles.file)}>{node.name}</span>
-              {change && <span className={styles.srOnly}>, {changeWords(change)}</span>}
-              <span className={styles.trailing}>
-                {node.loading && (
-                  <span className={styles.spin}>
-                    <Icon icon={Busy} size={14} />
-                  </span>
-                )}
-                {node.path === editing && (
-                  <StatusDot state="working" label="The agent is editing this file" />
-                )}
-                {change?.status === "new" ? (
-                  <Badge variant="success" aria-hidden>
-                    New
-                  </Badge>
-                ) : (
-                  change && (
-                    <span className={styles.stat} aria-hidden>
-                      {change.added !== undefined && (
-                        <span className={styles.added}>+{change.added}</span>
-                      )}
-                      {change.removed !== undefined && (
-                        <span className={styles.removed}>−{change.removed}</span>
-                      )}
-                    </span>
-                  )
-                )}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+      {/* the tree inside takes no name of its own, so the group around it carries one */}
+      <TreePrimitive model={model} role="group" aria-label={label} className={styles.tree} />
     </div>
   );
 }

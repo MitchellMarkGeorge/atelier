@@ -1,1 +1,1 @@
-export { FileTree, type FileChange, type FileTreeNode, type FileTreeProps } from "./FileTree.tsx";
+export { FileTree, type FileChange, type FileTreeProps } from "./FileTree.tsx";

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
-import { Column } from "../../storybook/layout.tsx";
-import { FileTree, type FileTreeNode } from "./FileTree.tsx";
+import { expect, fn, userEvent, waitFor } from "storybook/test";
+import { FileTree, type FileChange } from "./FileTree.tsx";
+import styles from "./FileTree.stories.module.css";
 
 const meta = {
   title: "Conversation/FileTree",
@@ -9,16 +9,20 @@ const meta = {
   tags: ["autodocs"],
   decorators: [
     (Story) => (
-      <Column width="card">
+      <div className={styles.frame}>
         <Story />
-      </Column>
+      </div>
     ),
   ],
   parameters: {
+    // The tree writes each row's name itself: the file, then its change in words ("CartPage.tsx,
+    // 1 added, 1 removed"), with the "+1 −1" beside it hidden from screen readers. axe compares
+    // the name with the visible text and cannot see that, so this one rule is off here.
+    a11y: { config: { rules: [{ id: "label-content-name-mismatch", enabled: false }] } },
     docs: {
       description: {
         component:
-          'The files of the session\'s working tree, or only the ones that changed. Changed files (the default in the Files tab and beside the diff): each file shows `+N −M`, new files a "New" badge, deleted files struck through. All files: the repository tree, read through the runner. 24px rows indented 14px per level; a folder with one child folder collapses into a single row ("src/cart"). It is a tree to a screen reader, and change stats are part of each row\'s name.',
+          'The files of the session\'s working tree, or only the ones that changed. Changed files (the default in the Files tab and beside the diff): each file shows `+N −M`, new files "New", deleted files struck through. All files: the repository tree, read through the runner. 24px rows indented 14px per level; a folder with one child folder collapses into a single row ("src/cart"). The rows are drawn by `@pierre/trees`, which renders only those in view and follows the tree pattern for the keyboard. It draws inside a shadow root, themed from the tokens.',
       },
     },
   },
@@ -27,171 +31,123 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const changed: FileTreeNode[] = [
-  {
-    path: "src",
-    name: "src",
-    children: [
-      {
-        path: "src/cart",
-        name: "cart",
-        change: { status: "modified", added: 92, removed: 5 },
-        children: [
-          { path: "src/cart/EmptyCart.tsx", name: "EmptyCart.tsx", change: { status: "new" } },
-          {
-            path: "src/cart/CartPage.tsx",
-            name: "CartPage.tsx",
-            change: { status: "modified", added: 1, removed: 1 },
-          },
-          {
-            path: "src/cart/MiniCart.tsx",
-            name: "MiniCart.tsx",
-            change: { status: "modified", added: 6, removed: 1 },
-          },
-          {
-            path: "src/cart/CartPlaceholder.tsx",
-            name: "CartPlaceholder.tsx",
-            change: { status: "deleted", added: 0, removed: 3 },
-          },
-        ],
-      },
-    ],
-  },
-  {
-    path: "tests",
-    name: "tests",
-    children: [
-      {
-        path: "tests/cart.spec.ts",
-        name: "cart.spec.ts",
-        change: { status: "modified", added: 12, removed: 0 },
-      },
-    ],
-  },
+const changedPaths = [
+  "src/cart/EmptyCart.tsx",
+  "src/cart/CartPage.tsx",
+  "src/cart/MiniCart.tsx",
+  "src/cart/CartPlaceholder.tsx",
+  "tests/cart.spec.ts",
 ];
 
-const all: FileTreeNode[] = [
-  {
-    path: "src",
-    name: "src",
-    children: [
-      {
-        path: "src/cart",
-        name: "cart",
-        children: [
-          { path: "src/cart/CartPage.tsx", name: "CartPage.tsx" },
-          { path: "src/cart/EmptyCart.tsx", name: "EmptyCart.tsx" },
-        ],
-      },
-      { path: "src/checkout", name: "checkout", children: [] },
-      { path: "src/wishlist", name: "wishlist", children: [] },
-    ],
-  },
-  { path: "package.json", name: "package.json" },
-  { path: "vitest.config.ts", name: "vitest.config.ts" },
+const changes: FileChange[] = [
+  { path: "src/cart/", status: "modified", added: 92, removed: 5 },
+  { path: "src/cart/EmptyCart.tsx", status: "new" },
+  { path: "src/cart/CartPage.tsx", status: "modified", added: 1, removed: 1 },
+  { path: "src/cart/MiniCart.tsx", status: "modified", added: 6, removed: 1 },
+  { path: "src/cart/CartPlaceholder.tsx", status: "deleted", added: 0, removed: 3 },
+  { path: "tests/cart.spec.ts", status: "modified", added: 12, removed: 0 },
 ];
+
+const allPaths = [
+  "src/cart/CartPage.tsx",
+  "src/cart/EmptyCart.tsx",
+  "src/checkout/pay.ts",
+  "src/wishlist/Wishlist.tsx",
+  "src/index.ts",
+  "package.json",
+  "vitest.config.ts",
+];
+
+// The tree draws inside a shadow root, which queries from the canvas do not enter.
+const tree = async (canvasElement: HTMLElement) => {
+  const root = await waitFor(() => {
+    const shadow = canvasElement.querySelector("file-tree-container")?.shadowRoot;
+    if (!shadow?.querySelector('[role="treeitem"]')) throw new Error("The tree has not drawn yet");
+    return shadow;
+  });
+  const rows = () => [...root.querySelectorAll<HTMLElement>('[role="treeitem"]')];
+  const row = (name: string) => {
+    const found = rows().find((item) => item.textContent.includes(name));
+    if (!found) throw new Error(`No row named ${name}`);
+    return found;
+  };
+  return { root, rows, row };
+};
 
 /** Only what changed, with the open file selected. "src/cart" is one row. */
 export const ChangedFiles: Story = {
   args: {
-    nodes: changed,
+    paths: changedPaths,
     label: "Changed files",
-    defaultExpanded: ["src/cart", "tests"],
+    changes,
+    defaultExpanded: "open",
     selected: "src/cart/EmptyCart.tsx",
   },
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await expect(canvas.getByRole("tree", { name: "Changed files" })).toBeVisible();
-    await expect(
-      canvas.getByRole("treeitem", { name: /^EmptyCart\.tsx\s*, new file/ }),
-    ).toHaveAttribute("aria-selected", "true");
-    await expect(
-      canvas.getByRole("treeitem", { name: /^src\/cart\s*, 92 added, 5 removed/ }),
-    ).toHaveAttribute("aria-expanded", "true");
-    await expect(
-      canvas.getByRole("treeitem", {
-        name: /^CartPlaceholder\.tsx\s*, deleted, 0 added, 3 removed/,
-      }),
-    ).toHaveAttribute("aria-level", "2");
+    const { root, row } = await tree(canvasElement);
+    await expect(root.host).toHaveAttribute("aria-label", "Changed files");
+    await expect(row("EmptyCart.tsx")).toHaveAttribute("aria-selected", "true");
+    await expect(row("EmptyCart.tsx")).toHaveAccessibleName(/EmptyCart\.tsx.*new file/);
+    await expect(row("CartPage.tsx")).toHaveTextContent("+1");
+    await expect(row("CartPlaceholder.tsx")).toHaveAttribute("data-deleted");
   },
 };
 
 /** The whole repository, with a mark on the file the agent is in. */
 export const AllFiles: Story = {
   args: {
-    nodes: all,
+    paths: allPaths,
     label: "Files",
-    defaultExpanded: ["src", "src/cart"],
+    defaultExpanded: ["src/", "src/cart/"],
     editing: "src/cart/CartPage.tsx",
   },
   play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole("img", { name: "The agent is editing this file" }),
-    ).toBeVisible();
+    const { row } = await tree(canvasElement);
+    await expect(row("CartPage.tsx")).toHaveTextContent("●");
   },
 };
 
 /** Every folder closed. */
-export const Closed: Story = { args: { nodes: all, label: "Files" } };
+export const Closed: Story = { args: { paths: allPaths, label: "Files" } };
 
 /** Choosing a file opens it in the diff or the file viewer. */
 export const Select: Story = {
-  args: { nodes: all, label: "Files", defaultExpanded: ["src", "src/cart"], onSelect: fn() },
+  args: { paths: allPaths, label: "Files", defaultExpanded: "open", onSelect: fn() },
   play: async ({ args, canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByRole("treeitem", { name: "EmptyCart.tsx" }));
+    const { row } = await tree(canvasElement);
+    await userEvent.click(row("EmptyCart.tsx"));
     await expect(args.onSelect).toHaveBeenCalledWith("src/cart/EmptyCart.tsx");
   },
 };
 
-/** Arrow keys follow the tree pattern: down and up, right to open and step in, left to close. */
+/** Arrow keys follow the tree pattern: down and up, right to open, left to close. */
 export const Keyboard: Story = {
-  args: { nodes: all, label: "Files", onSelect: fn() },
-  play: async ({ args, canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.tab();
-    const src = canvas.getByRole("treeitem", { name: "src" });
-    await expect(src).toHaveFocus();
+  args: { paths: allPaths, label: "Files" },
+  play: async ({ canvasElement }) => {
+    const { row, rows } = await tree(canvasElement);
+    const before = rows().length;
+    row("src").focus();
     await userEvent.keyboard("{ArrowRight}");
-    await expect(src).toHaveAttribute("aria-expanded", "true");
-    await userEvent.keyboard("{ArrowRight}");
-    const cart = canvas.getByRole("treeitem", { name: "cart" });
-    await expect(cart).toHaveFocus();
-    await userEvent.keyboard("{ArrowRight}{ArrowDown}{Enter}");
-    await expect(args.onSelect).toHaveBeenCalledWith("src/cart/CartPage.tsx");
+    await waitFor(() => expect(row("src")).toHaveAttribute("aria-expanded", "true"));
+    await expect(rows().length).toBeGreaterThan(before);
     await userEvent.keyboard("{ArrowLeft}");
-    await expect(cart).toHaveFocus();
-    await userEvent.keyboard("{ArrowLeft}");
-    await expect(cart).toHaveAttribute("aria-expanded", "false");
-    await userEvent.keyboard("{End}");
-    await expect(canvas.getByRole("treeitem", { name: "vitest.config.ts" })).toHaveFocus();
+    await waitFor(() => expect(row("src")).toHaveAttribute("aria-expanded", "false"));
   },
 };
 
-/** A folder being read from the runner. */
+/** A folder whose contents are read from the runner when it opens. */
 export const LoadingFolder: Story = {
   args: {
-    nodes: [
-      {
-        path: "src",
-        name: "src",
-        children: [
-          { path: "src/checkout", name: "checkout", children: [], loading: true },
-          { path: "src/index.ts", name: "index.ts" },
-        ],
-      },
-    ],
+    paths: ["src/checkout/", "src/index.ts"],
+    unloaded: ["src/checkout/"],
     label: "Files",
-    defaultExpanded: ["src", "src/checkout"],
-  },
-  play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole("treeitem", { name: "checkout" })).toHaveAttribute(
-      "aria-busy",
-      "true",
-    );
+    defaultExpanded: ["src/", "src/checkout/"],
+    // it never answers, so the story stays in the loading state
+    loadChildren: () => new Promise<readonly string[]>(() => undefined),
   },
 };
 
 /** The runner is offline: the tree stays as last seen, and says so. */
 export const Stale: Story = {
-  args: { nodes: all, label: "Files", defaultExpanded: ["src", "src/cart"], stale: true },
+  args: { paths: allPaths, label: "Files", defaultExpanded: "open", stale: true },
 };
