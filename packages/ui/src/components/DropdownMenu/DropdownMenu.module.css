@@ -1,0 +1,92 @@
+/* A menu: `popover`, `radius-lg`, ring and shadow, 5px padding, 30px items. From shadcn/ui's dropdown-menu. */
+@layer components {
+  .positioner {
+    z-index: 50;
+  }
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: max(var(--anchor-width, 0px), 220px);
+    max-height: var(--available-height);
+    overflow-y: auto;
+    /* the spec's 5px, between the 4px and 6px spacing tokens */
+    padding: 5px;
+    border-radius: var(--radius-lg);
+    background: var(--popover);
+    box-shadow:
+      0 0 0 1px var(--border),
+      var(--shadow-overlay);
+    color: var(--popover-foreground);
+    outline: none;
+    transform-origin: var(--transform-origin);
+    transition: opacity var(--duration-quick) var(--ease-out);
+  }
+  .content[data-starting-style],
+  .content[data-ending-style] {
+    opacity: 0;
+  }
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .label {
+    padding: var(--space-1-5) var(--space-2) var(--space-1);
+    color: var(--muted-foreground);
+    font: var(--font-weight-medium) var(--text-code-sm) / var(--text-code-sm-leading)
+      var(--font-display);
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-2);
+    min-height: var(--size-control);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    font: var(--type-control);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+  }
+  .item svg {
+    flex: none;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+  .item:is([data-highlighted], [data-popup-open]) {
+    background: var(--muted);
+  }
+  /* the keyboard's place in the menu is the fill; the ring would double it */
+  .item:focus-visible {
+    outline: none;
+  }
+  .item[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .destructive,
+  .destructive svg {
+    color: var(--destructive);
+  }
+  /* a check, a submenu's chevron or a shortcut, at the right */
+  .trailing,
+  .shortcut {
+    display: inline-flex;
+    flex: none;
+    margin-left: auto;
+    padding-left: var(--space-4);
+  }
+  .shortcut {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .separator {
+    flex: none;
+    height: 1px;
+    margin: var(--space-1) calc(-1 * 5px);
+    background: var(--border);
+  }
+}

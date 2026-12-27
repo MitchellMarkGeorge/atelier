@@ -1,0 +1,40 @@
+/* A floating panel: `popover`, `radius-lg`, a hairline ring and `shadow-overlay`. From shadcn/ui's popover and hover-card. */
+@layer components {
+  .positioner {
+    z-index: 50;
+  }
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    /* the spec's 240 to 320px */
+    width: 280px;
+    min-width: 240px;
+    max-width: min(320px, var(--available-width));
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    background: var(--popover);
+    box-shadow:
+      0 0 0 1px var(--border),
+      var(--shadow-overlay);
+    color: var(--popover-foreground);
+    font: var(--type-body);
+    transform-origin: var(--transform-origin);
+    transition: opacity var(--duration-quick) var(--ease-out);
+  }
+  .content[data-starting-style],
+  .content[data-ending-style] {
+    opacity: 0;
+  }
+  .header {
+    display: flex;
+    flex-direction: column;
+  }
+  .title {
+    font: var(--type-name);
+  }
+  .description {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+}

@@ -1,0 +1,73 @@
+/* A panel on a scrim: 420px, `radius-xl`, a hairline ring, no shadow. From shadcn/ui's dialog and alert-dialog. */
+@layer components {
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: var(--overlay);
+    transition: opacity var(--duration-quick) var(--ease-out);
+  }
+  .overlay[data-starting-style],
+  .overlay[data-ending-style] {
+    opacity: 0;
+  }
+  .content {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    /* the spec's 420px panel, with 16px left around it in a small window */
+    width: 420px;
+    max-width: calc(100vw - 2 * var(--space-4));
+    max-height: calc(100vh - 2 * var(--space-4));
+    overflow-y: auto;
+    padding: var(--space-4);
+    border-radius: var(--radius-xl);
+    background: var(--popover);
+    box-shadow: 0 0 0 1px var(--border);
+    color: var(--popover-foreground);
+    translate: -50% -50%;
+    /* opens with a fade and a 4px rise */
+    transition:
+      opacity var(--duration-quick) var(--ease-out),
+      translate var(--duration-quick) var(--ease-out);
+  }
+  .content[data-starting-style],
+  .content[data-ending-style] {
+    opacity: 0;
+    translate: -50% calc(-50% + var(--space-1));
+  }
+  .header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  /* leaves room for the close button beside it */
+  .content:has(> .close) .header {
+    padding-right: var(--space-8);
+  }
+  .title {
+    font: var(--type-title);
+  }
+  .description {
+    color: var(--muted-foreground);
+    font: var(--type-body);
+  }
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+}
+
+@layer overrides {
+  .close {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+  }
+}

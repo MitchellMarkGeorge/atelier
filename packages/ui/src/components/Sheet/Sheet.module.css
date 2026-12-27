@@ -1,0 +1,90 @@
+/* A panel at an edge, on `popover` with a `border` edge and `shadow-dialog`. From shadcn/ui's sheet. */
+@layer components {
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: var(--overlay);
+    transition: opacity var(--duration-settle) var(--ease-out);
+  }
+  .overlay[data-starting-style],
+  .overlay[data-ending-style] {
+    opacity: 0;
+  }
+  .content {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    /* the spec's 340px, or nine tenths of a small window */
+    width: 340px;
+    max-width: 90vw;
+    background: var(--popover);
+    box-shadow: var(--shadow-dialog);
+    color: var(--popover-foreground);
+    /* it slides in; with reduced motion the durations are 0ms and it is simply there */
+    transition:
+      translate var(--duration-settle) var(--ease-out),
+      opacity var(--duration-settle) var(--ease-out);
+  }
+  .right {
+    right: 0;
+    border-left: 1px solid var(--border);
+  }
+  .left {
+    left: 0;
+    border-right: 1px solid var(--border);
+  }
+  .right:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    translate: 100% 0;
+  }
+  .left:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    translate: -100% 0;
+  }
+  .header {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--size-topbar);
+    padding: var(--space-2) var(--space-12) var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+  .title {
+    font: var(--type-title);
+  }
+  .description {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--space-4);
+  }
+  .footer {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+}
+
+@layer overrides {
+  /* centred in the 44px strip */
+  .close {
+    position: absolute;
+    top: calc((var(--size-topbar) - var(--size-row)) / 2);
+    right: var(--space-3);
+  }
+}

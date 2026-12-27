@@ -1,0 +1,18 @@
+/* A stand-in for the palette's dialog: its width, ring and shadow. */
+.frame {
+  width: 480px;
+  max-width: 100%;
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--shadow-dialog);
+}
+/* a stand-in for a session's state dot, which arrives with StatusIndicators */
+.dot {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  margin: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--working);
+}
