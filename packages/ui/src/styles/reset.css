@@ -1,0 +1,121 @@
+/*
+ * The global reset (Josh Comeau's custom CSS reset, https://www.joshwcomeau.com/css/custom-css-reset/)
+ * and the page's own styles: the theme's colours, the one 13px text size and the focus ring.
+ * In the reset layer, beneath every component whatever its selectors.
+ */
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  /* a dialog keeps its margin: auto, which centres it */
+  *:not(dialog) {
+    margin: 0;
+  }
+
+  /* lets height and width animate to and from auto */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      interpolate-size: allow-keywords;
+    }
+  }
+
+  /* the design system's text, 13px on 20px, in place of the reset's line-height: 1.5 */
+  html,
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font: var(--type-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  img,
+  picture,
+  video,
+  canvas,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  input,
+  button,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    border: none;
+    background: none;
+    padding: 0;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  ul,
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  p,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font: inherit;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* the focus ring: 2px of `ring`, 2px away, on everything that takes keyboard focus */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* an app's root is its own stacking context, so popups portalled outside it sit above it */
+  #root {
+    isolation: isolate;
+  }
+
+  /*
+   * Reduced motion, from the system or pinned with data-motion="reduce": nothing animates.
+   * The duration tokens are already 0ms there (tokens.css); this also stops keyframes.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  :root[data-motion="reduce"] :is(*, ::before, ::after) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

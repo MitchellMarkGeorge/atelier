@@ -1,0 +1,146 @@
+/* A button: 30px tall, 13px Bricolage Grotesque at 500, `radius-md`. From shadcn/ui's button. */
+@layer components {
+  /* A variant sets the fill, the edge and the ink; hover and press step the fill. */
+  .button {
+    --button-fill: transparent;
+    --button-edge: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    gap: var(--space-1-5);
+    height: var(--size-control);
+    /* 13px each side: 12px of padding and the 1px edge */
+    padding: 0 var(--space-3);
+    border: 1px solid var(--button-edge);
+    border-radius: var(--radius-md);
+    background: var(--button-fill);
+    color: var(--foreground);
+    font: var(--type-control);
+    /* drawn as a link (render={<a />}), it looks the same */
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--duration-instant) var(--ease-out),
+      border-color var(--duration-instant) var(--ease-out);
+  }
+  /* icons are 16px, and 14px in a small button */
+  .button svg {
+    flex: none;
+    width: var(--space-4);
+    height: var(--space-4);
+    pointer-events: none;
+  }
+  /* while busy, the spinner stands in for the icon that leads the label */
+  .spinner + svg {
+    display: none;
+  }
+  /* disabled, and busy, which Base UI marks the same way while keeping it focusable */
+  .button[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .spinner {
+    display: inline-flex;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  /* ---------- variants ---------- */
+  .default {
+    --button-fill: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: var(--font-weight-semibold);
+  }
+  .default:hover:not([data-disabled]) {
+    --button-fill: color-mix(in oklab, var(--primary) 90%, var(--foreground));
+  }
+  .default:active:not([data-disabled]) {
+    --button-fill: color-mix(in oklab, var(--primary) 80%, var(--foreground));
+  }
+
+  .outline {
+    --button-fill: var(--card);
+    --button-edge: var(--input);
+  }
+  .outline:hover:not([data-disabled]),
+  .ghost:hover:not([data-disabled]),
+  .outline[data-popup-open],
+  .ghost[data-popup-open] {
+    --button-fill: var(--muted);
+  }
+  .outline:active:not([data-disabled]),
+  .ghost:active:not([data-disabled]) {
+    --button-fill: var(--accent);
+  }
+
+  .secondary {
+    --button-fill: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+  .secondary:hover:not([data-disabled]) {
+    --button-fill: color-mix(in oklab, var(--secondary) 80%, var(--foreground) 6%);
+  }
+  .secondary:active:not([data-disabled]) {
+    --button-fill: var(--accent);
+  }
+
+  .destructive {
+    --button-fill: var(--destructive);
+    color: var(--destructive-foreground);
+  }
+  .destructive:hover:not([data-disabled]) {
+    --button-fill: color-mix(in oklab, var(--destructive) 90%, var(--foreground));
+  }
+  .destructive:active:not([data-disabled]) {
+    --button-fill: color-mix(in oklab, var(--destructive) 80%, var(--foreground));
+  }
+
+  /* text alone, underlined: it keeps the line's height at every size */
+  .link,
+  .link.sizeLg,
+  .link.sizeSm {
+    height: auto;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-xs);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ---------- sizes ---------- */
+  .sizeLg,
+  .sizeIconLg {
+    height: var(--space-8);
+  }
+  .sizeSm,
+  .sizeIconSm {
+    height: var(--size-row);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+  }
+  .sizeSm svg,
+  .sizeIconSm svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* an icon alone: a square of the button's height */
+  .sizeIcon,
+  .sizeIconSm,
+  .sizeIconLg {
+    aspect-ratio: 1;
+    padding: 0;
+  }
+  /* Send and Stop keep the corner of a full-size button */
+  .sizeIconSm {
+    border-radius: var(--radius-sm);
+  }
+}

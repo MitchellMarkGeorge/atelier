@@ -8,6 +8,7 @@ Atelier is a desktop and web workspace where people direct coding agents, alone 
 - `pnpm fmt` formats with Oxfmt. `pnpm lint` lints with Oxlint, with type-aware rules, and warnings fail.
 - `pnpm new:package` creates a package or app with Turborepo's generator, from `turbo/generators/templates/package`. Pass answers to skip the questions: `pnpm new:package --args packages <name>`.
 - Tests are Vitest files named `*.test.ts`, beside the code they test.
+- `pnpm storybook` opens the design system. `pnpm test:stories` runs every story as a test in Chromium, in light and in dark, with an accessibility check. It needs `playwright install chromium` once, and CI runs it in its own job.
 
 ## Conventions
 
@@ -16,6 +17,13 @@ Atelier is a desktop and web workspace where people direct coding agents, alone 
 - Dependency versions live in the `catalog` in `pnpm-workspace.yaml`. A package refers to them with `"catalog:"`.
 - A package is created when its first code is written, not before.
 - Data that crosses a boundary (a socket, a file, another process) is checked with a Zod schema from `@atelier/protocol`.
+
+## The interface
+
+- Components live in `packages/ui`, each in its own folder with its styles and its stories. `packages/ui/README.md` has the rules.
+- Styles are CSS Modules on the custom properties in `packages/ui/src/styles/tokens.css`. There is no Tailwind. A component's rules sit in `@layer components`.
+- A component that shadcn/ui has keeps shadcn's parts and props, with its Tailwind classes rewritten as a CSS Module. Behaviour (focus, menus, dialogs, tooltips) comes from Base UI. A variant is a class chosen with `cva`.
+- Every state a component can be in has a story, and every story passes the accessibility check in both themes.
 
 ## The six package rules
 

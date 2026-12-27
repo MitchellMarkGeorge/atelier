@@ -1,0 +1,8 @@
+<!--
+  The cascade layers' order, before any stylesheet. @atelier/ui's styles declare it too, but a
+  static build can emit a component's stylesheet ahead of them, and the first mention of a
+  layer fixes its place.
+-->
+<style>
+  @layer reset, vendor, components, overrides;
+</style>

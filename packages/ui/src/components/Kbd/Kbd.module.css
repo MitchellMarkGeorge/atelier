@@ -1,0 +1,35 @@
+/* A key: 20px tall, 10px medium text on `muted`. From shadcn/ui's kbd. */
+@layer components {
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    gap: var(--space-1);
+    /* 20px, the height a badge has too; there is no size token for it */
+    min-width: 20px;
+    height: 20px;
+    padding: 0 var(--space-1);
+    /* the spec's 2px corner, squarer than any radius token, so a key does not read as a badge */
+    border-radius: 2px;
+    background: var(--muted);
+    color: var(--foreground);
+    font: var(--type-label);
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+  /* on a tooltip's inverted surface, and on a filled button */
+  [data-slot="tooltip-content"] .kbd,
+  [data-slot="button"]:is([data-variant="default"], [data-variant="destructive"]) .kbd {
+    background: color-mix(in oklab, currentcolor 20%, transparent);
+    color: inherit;
+  }
+  .group {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font: inherit;
+  }
+}

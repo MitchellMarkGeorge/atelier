@@ -1,0 +1,4 @@
+/* Stories sit on the theme's page colour (the reset paints html and body). */
+.sb-show-main.sb-main-padded {
+  padding: var(--space-6);
+}

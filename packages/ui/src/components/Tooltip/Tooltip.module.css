@@ -1,0 +1,29 @@
+/* An inverted surface: `foreground` fill, `background` text, 11px medium. From shadcn/ui's tooltip, without its arrow. */
+@layer components {
+  .positioner {
+    /* above the page and any dialog or menu the trigger sits in */
+    z-index: 50;
+  }
+  .content {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    max-width: 320px;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
+    background: var(--foreground);
+    color: var(--background);
+    font: var(--font-weight-medium) var(--text-code-sm) / var(--text-code-sm-leading)
+      var(--font-display);
+    transform-origin: var(--transform-origin);
+    transition: opacity var(--duration-quick) var(--ease-out);
+  }
+  .content[data-starting-style],
+  .content[data-ending-style] {
+    opacity: 0;
+  }
+  /* moving between neighbours, it is there at once */
+  .content[data-instant] {
+    transition: none;
+  }
+}

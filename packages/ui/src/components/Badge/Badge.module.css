@@ -1,0 +1,65 @@
+/* A fully round label, 20px tall, 10px medium text. From shadcn/ui's badge, with Atelier's variants. */
+@layer components {
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-1);
+    /* 20px, as a key is; there is no size token for it */
+    height: 20px;
+    padding: 0 var(--space-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-full);
+    font: var(--type-label);
+    white-space: nowrap;
+  }
+  /* a 12px icon before the words */
+  .badge > svg {
+    flex: none;
+    width: var(--space-3);
+    height: var(--space-3);
+    pointer-events: none;
+  }
+
+  .secondary {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+  .outline {
+    border-color: var(--border);
+    color: var(--foreground);
+  }
+  .success {
+    background: var(--success-subtle);
+    color: var(--success);
+  }
+  .warning {
+    background: var(--warning-subtle);
+    color: var(--warning);
+  }
+  .danger {
+    background: var(--danger-subtle);
+    color: var(--danger);
+  }
+  .agent {
+    border-color: var(--agent-border);
+    background: var(--agent-subtle);
+    color: var(--agent);
+  }
+  .ask {
+    background: var(--trust-ask-subtle);
+    color: var(--trust-ask);
+  }
+  .edit {
+    background: var(--trust-edit-subtle);
+    color: var(--trust-edit);
+  }
+  .run {
+    background: var(--trust-run-subtle);
+    color: var(--trust-run);
+  }
+  .risky {
+    background: var(--trust-risky-subtle);
+    color: var(--trust-risky);
+  }
+}

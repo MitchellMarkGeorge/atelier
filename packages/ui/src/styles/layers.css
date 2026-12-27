@@ -1,0 +1,13 @@
+/*
+ * The order of the cascade layers, declared before any stylesheet uses one: the first mention of
+ * a layer fixes its place, so this file is loaded first. Later layers win, and rules outside a
+ * layer beat every layer.
+ *
+ * - reset: the global reset and the page's own styles (reset.css).
+ * - vendor: styles a library brings with it.
+ * - components: each component's own styles.
+ * - overrides: a component's rules for a part of another component.
+ * - outside a layer: an app's own styles, so a screen's plain class beats a component's whatever
+ *   order the stylesheets load in.
+ */
+@layer reset, vendor, components, overrides;
