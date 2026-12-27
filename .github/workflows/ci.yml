@@ -40,9 +40,6 @@ jobs:
       - name: Lint
         run: pnpm lint
 
-      - name: Package rules
-        run: pnpm check:packages
-
       - name: Type check
         run: pnpm typecheck
 

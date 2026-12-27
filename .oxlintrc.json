@@ -15,9 +15,127 @@
   },
   "overrides": [
     {
-      "files": ["scripts/**"],
+      "files": ["packages/protocol/**"],
       "rules": {
-        "no-console": "off"
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@atelier/*"],
+                "message": "Package rule 1: protocol depends on no other Atelier package."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/agent-core/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@atelier/*", "!@atelier/protocol", "!@atelier/protocol/**"],
+                "message": "agent-core is shared by the runner and every agent package, so it depends only on protocol."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/runner/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@atelier/*",
+                  "!@atelier/protocol",
+                  "!@atelier/protocol/**",
+                  "!@atelier/agent-core",
+                  "!@atelier/agent-core/**"
+                ],
+                "message": "Package rule 2: runner depends only on protocol and agent-core. The desktop app hands it the store, the agents and the rest."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/server/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@atelier/runner",
+                  "@atelier/runner/**",
+                  "@atelier/runner-server",
+                  "@atelier/runner-server/**",
+                  "@atelier/agent-*",
+                  "@atelier/agent-*/**",
+                  "@atelier/crypto-unlock",
+                  "@atelier/crypto-unlock/**"
+                ],
+                "message": "Package rule 3: the backend never depends on the runner, an agent package, or the part of crypto that unlocks sessions. This backs the promise that Atelier cannot read a session."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/app/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@atelier/runner",
+                  "@atelier/runner/**",
+                  "@atelier/runner-server",
+                  "@atelier/runner-server/**",
+                  "@atelier/store-*",
+                  "@atelier/store-*/**",
+                  "@atelier/git",
+                  "@atelier/git/**",
+                  "@atelier/checkpoints",
+                  "@atelier/checkpoints/**",
+                  "@atelier/agent-*",
+                  "@atelier/agent-*/**"
+                ],
+                "message": "Package rule 5: the interface reaches the computer only through client-runtime, so the same code runs in a browser."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/ui/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@atelier/*"],
+                "message": "Components take plain data and know nothing of the runner, so ui depends on no other Atelier package."
+              }
+            ]
+          }
+        ]
       }
     }
   ],

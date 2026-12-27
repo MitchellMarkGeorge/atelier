@@ -6,7 +6,7 @@ Atelier is a desktop and web workspace where people direct coding agents, alone 
 
 - `pnpm check` runs everything CI runs. Run it before you say work is done.
 - `pnpm fmt` formats with Oxfmt. `pnpm lint` lints with Oxlint, with type-aware rules, and warnings fail.
-- `pnpm new:package packages/<name>` creates a package from `templates/package` and adds it to `package-rules.json`.
+- `pnpm new:package` creates a package or app with Turborepo's generator, from `turbo/generators/templates/package`. Pass answers to skip the questions: `pnpm new:package --args packages <name>`.
 - Tests are Vitest files named `*.test.ts`, beside the code they test.
 
 ## Conventions
@@ -26,7 +26,7 @@ Atelier is a desktop and web workspace where people direct coding agents, alone 
 5. `app` reaches the computer only through `client-runtime`, which is how the same code runs in a browser.
 6. Nothing outside `ui` restyles a shared component or uses a colour, size or corner that is not a design token. A new look becomes a variant in `ui`.
 
-Rules 1, 2, 3 and 5 are checked by `pnpm check:packages` against `package-rules.json`. Every package needs an entry there. Rules 4 and 6 need their own lint rules, which arrive with `agent-claude` and `ui`.
+Rules 1, 2, 3 and 5 are import restrictions in `.oxlintrc.json`, checked by `pnpm lint`: one `overrides` entry per package, using `no-restricted-imports`. A new package that needs a rule gets an entry there. Rules 4 and 6 need their own lint rules, which arrive with `agent-claude` and `ui`.
 
 ## Words
 
