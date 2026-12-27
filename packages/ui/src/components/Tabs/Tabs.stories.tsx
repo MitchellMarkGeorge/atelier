@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { IconButton } from "../Button/index.ts";
 import { Icon } from "../Icon/index.ts";
 import { Add, Changes, Close, Comments, Plan, Tests, Worklog } from "../Icon/icons.ts";
@@ -94,7 +94,7 @@ export const Focus: Story = {
     const worklog = canvas.getByRole("tab", { name: "Worklog" });
     await expect(worklog).toHaveFocus();
     await expect(worklog).toHaveAttribute("aria-selected", "true");
-    await expect(canvas.getByRole("tabpanel")).toHaveTextContent("Every step, turn by turn.");
+    await waitFor(() => expect(canvas.getByText("Every step, turn by turn.")).toBeVisible());
   },
 };
 
