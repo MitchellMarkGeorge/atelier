@@ -1,0 +1,53 @@
+/* Three ways to say "not yet": a pulsing block, a spinner beside words, a 4px bar. From shadcn/ui's skeleton, spinner and progress. */
+@layer components {
+  .skeleton {
+    border-radius: var(--radius-md);
+    background: var(--muted);
+    /* slow, like the working mark, so it reads as waiting and not as blinking */
+    animation: pulse var(--duration-pulse) var(--ease-in-out) infinite;
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  .spinner {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .spin {
+    display: inline-flex;
+    flex: none;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  .progress {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .track {
+    grid-column: 1 / -1;
+    height: var(--space-1);
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--muted);
+  }
+  .indicator {
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--primary);
+    transition: width var(--duration-settle) var(--ease-out);
+  }
+}

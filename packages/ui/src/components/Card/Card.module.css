@@ -1,0 +1,55 @@
+/* A `card` surface with a 1px ring, `radius-lg`, no shadow. From shadcn/ui's card. */
+@layer components {
+  .card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    /* the ring is `foreground` at 10% */
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
+    color: var(--card-foreground);
+  }
+  .header,
+  .content,
+  .footer {
+    padding: var(--space-3) var(--space-4);
+  }
+  .header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 var(--space-2);
+  }
+  .header + .content,
+  .content + .footer,
+  .header + .footer {
+    border-top: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .title {
+    font: var(--type-title);
+  }
+  .description {
+    grid-column: 1;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .action {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+}
