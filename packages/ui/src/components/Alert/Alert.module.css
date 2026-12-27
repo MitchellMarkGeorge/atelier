@@ -1,0 +1,41 @@
+/* An icon, a title and a sentence on `card` with a ring. From shadcn/ui's alert. */
+@layer components {
+  .alert {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-0-5) var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
+    color: var(--card-foreground);
+    font: var(--type-body);
+  }
+  /* with an icon, everything else is in the second column */
+  .alert:has(> svg) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .alert > svg {
+    grid-row: 1 / span 3;
+    /* centres the 16px icon on the title's 20px line */
+    margin-top: var(--space-0-5);
+    color: var(--muted-foreground);
+  }
+  .alert:has(> svg) > :not(svg) {
+    grid-column: 2;
+  }
+  .title {
+    font-weight: var(--font-weight-medium);
+  }
+  .description {
+    color: var(--muted-foreground);
+  }
+  .action {
+    display: flex;
+    margin-top: var(--space-1-5);
+  }
+  .destructive > svg,
+  .destructive .title {
+    color: var(--destructive);
+  }
+}

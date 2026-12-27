@@ -7,6 +7,7 @@ import { menuStyles } from "../DropdownMenu/index.ts";
 import { Icon } from "../Icon/index.ts";
 import { Problem, Search } from "../Icon/icons.ts";
 import { Kbd } from "../Kbd/index.ts";
+import { Skeleton } from "../Skeleton/index.ts";
 import styles from "./Command.module.css";
 
 export type CommandProps<Item> = Autocomplete.Root.Props<Item> & { className?: string };
@@ -115,8 +116,8 @@ export function CommandLoading({ className, ...props }: ComponentProps<"div">) {
       className={cn(styles.loading, className)}
       {...props}
     >
-      <span className={styles.bar} />
-      <span className={styles.bar} />
+      <Skeleton className={styles.bar} />
+      <Skeleton className={styles.bar} />
     </div>
   );
 }

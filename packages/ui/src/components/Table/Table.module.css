@@ -1,0 +1,60 @@
+/* A 32px header over a `border` line, 36px rows divided by a fainter one. From shadcn/ui's table. */
+@layer components {
+  .container {
+    width: 100%;
+    overflow-x: auto;
+  }
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font: var(--type-body);
+  }
+  .head {
+    /* the spec's 32px header row */
+    height: var(--space-8);
+    padding: 0 var(--space-2);
+    border-bottom: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-weight: var(--font-weight-medium);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .cell {
+    /* the spec's 36px body rows */
+    height: 36px;
+    padding: 0 var(--space-2);
+  }
+  .row + .row > .cell {
+    border-top: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .body > .row:hover > .cell {
+    background: color-mix(in oklab, var(--muted) 50%, transparent);
+  }
+  .row[aria-selected="true"] > .cell {
+    background: color-mix(in oklab, var(--muted) 50%, var(--background));
+  }
+  .end {
+    text-align: right;
+  }
+  /* figures are right-aligned, in the code face */
+  .head.number {
+    text-align: right;
+  }
+  .cell.number {
+    font: var(--type-code-sm);
+    text-align: right;
+  }
+  .empty {
+    color: var(--muted-foreground);
+    text-align: center;
+  }
+  /* read out, not shown */
+  .caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

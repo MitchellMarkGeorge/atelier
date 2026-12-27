@@ -1,0 +1,67 @@
+/* A trigger row with a chevron, and a panel whose height moves. From shadcn/ui's collapsible and accordion. */
+@layer components {
+  .trigger,
+  .accordionTrigger {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    width: 100%;
+    min-width: 0;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+  }
+  /* in a list: 28px, the chevron first */
+  .trigger {
+    height: var(--size-tab);
+    padding: 0 var(--space-1-5);
+    border-radius: var(--radius-sm);
+    font: var(--type-body);
+  }
+  .trigger:hover {
+    background: var(--muted);
+  }
+  .chevron {
+    display: inline-flex;
+    flex: none;
+    color: var(--muted-foreground);
+    /* points right when closed, down when open */
+    rotate: -90deg;
+    transition: rotate var(--duration-quick) var(--ease-out);
+  }
+  :is(.trigger, .accordionTrigger)[data-panel-open] .chevron {
+    rotate: 0deg;
+  }
+  /* height only: nothing fades or slides sideways */
+  .panel {
+    height: var(--collapsible-panel-height, var(--accordion-panel-height));
+    overflow: hidden;
+    transition: height var(--duration-quick) var(--ease-out);
+  }
+  .panel:is([data-starting-style], [data-ending-style]) {
+    height: 0;
+  }
+
+  .accordion {
+    display: flex;
+    flex-direction: column;
+  }
+  .item + .item {
+    border-top: 1px solid var(--border);
+  }
+  .heading {
+    font: inherit;
+  }
+  /* in an accordion: a control's height, the chevron last */
+  .accordionTrigger {
+    justify-content: space-between;
+    min-height: var(--size-control);
+    padding: var(--space-1-5) 0;
+    border-radius: var(--radius-xs);
+    font: var(--type-control);
+  }
+  .accordionBody {
+    padding-bottom: var(--space-3);
+    color: var(--muted-foreground);
+  }
+}

@@ -118,8 +118,6 @@
   }
   .bar {
     height: var(--space-3);
-    border-radius: var(--radius-xs);
-    background: var(--muted);
   }
   .bar:first-child {
     width: 70%;

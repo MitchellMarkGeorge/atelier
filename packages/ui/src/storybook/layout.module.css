@@ -16,6 +16,12 @@
   width: 300px;
   max-width: 100%;
 }
+/* a card's usual width */
+.column[data-width="card"] {
+  align-items: stretch;
+  width: 360px;
+  max-width: 100%;
+}
 /* tall enough for an open menu or dialog to show in the docs page and in a screenshot */
 .stage {
   min-height: 420px;

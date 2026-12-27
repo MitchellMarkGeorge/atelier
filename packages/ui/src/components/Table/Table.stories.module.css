@@ -1,0 +1,16 @@
+.frame {
+  width: 480px;
+  max-width: 100%;
+}
+.bar {
+  height: var(--space-3);
+}
+/* a heading for the actions column, read out and not shown */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
