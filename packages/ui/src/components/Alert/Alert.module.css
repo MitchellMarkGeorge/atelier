@@ -34,6 +34,10 @@
     display: flex;
     margin-top: var(--space-1-5);
   }
+  .warning > svg,
+  .warning .title {
+    color: var(--warning);
+  }
   .destructive > svg,
   .destructive .title {
     color: var(--destructive);

@@ -42,6 +42,17 @@ export const Neutral: Story = {
   ),
 };
 
+/** Something to know before going on. */
+export const Warning: Story = {
+  render: () => (
+    <Alert variant="warning">
+      <Icon icon={Problem} />
+      <AlertTitle>Not undone</AlertTitle>
+      <AlertDescription>The push to origin at 10:16.</AlertDescription>
+    </Alert>
+  ),
+};
+
 /** Something failed: what happened, then the next step. In answer to an action it is `role="alert"`. */
 export const Destructive: Story = {
   render: () => (
