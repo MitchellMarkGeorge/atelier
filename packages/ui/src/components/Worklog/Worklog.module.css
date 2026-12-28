@@ -1,0 +1,72 @@
+/* The Worklog tab: a bar with how much to show, then a heading and its steps for each turn. */
+@layer components {
+  .worklog {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: none;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+  }
+  .quiet {
+    flex: none;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    font-variant-numeric: tabular-nums;
+  }
+  .turns {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-height: 0;
+    padding: var(--space-1) var(--space-4) var(--space-4);
+    overflow-y: auto;
+  }
+  .turns:focus-visible {
+    outline-offset: -2px;
+  }
+  .turn {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .heading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--size-row);
+    margin: 0;
+    padding-left: 3px;
+    font: var(--type-name);
+  }
+  .number {
+    flex: none;
+    font: var(--type-body);
+    font-variant-numeric: tabular-nums;
+  }
+  .prompt {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font: inherit;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .go {
+    cursor: pointer;
+  }
+  .go:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

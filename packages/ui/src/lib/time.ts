@@ -28,3 +28,12 @@ const count = new Intl.NumberFormat();
 export function formatNumber(value: number): string {
   return count.format(value);
 }
+
+/** A number of tokens, short: "840", "8.2k", "196k", "1.4M". */
+export function formatTokens(value: number): string {
+  if (value < 1000) return String(Math.round(value));
+  // from 999,500 up, thousands would round to "1000k"
+  const [scaled, unit] = value < 999_500 ? [value / 1000, "k"] : [value / 1_000_000, "M"];
+  const short = scaled < 9.95 ? Math.round(scaled * 10) / 10 : Math.round(scaled);
+  return `${short}${unit}`;
+}

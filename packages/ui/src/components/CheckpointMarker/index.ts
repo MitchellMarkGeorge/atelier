@@ -1,4 +1,5 @@
 export {
+  CheckpointDiamond,
   CheckpointMarker,
   RolledBack,
   type CheckpointMarkerProps,

@@ -83,6 +83,7 @@ export {
   Plus as Add,
   RefreshCw as Regenerate,
   ScrollText as Worklog,
+  FoldVertical as Compact,
   Search,
   Settings,
   Shield as Trust,
