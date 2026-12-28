@@ -118,52 +118,16 @@
     overflow-wrap: anywhere;
   }
 
-  .proposal {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    overflow: hidden;
-    border: 1px solid var(--input);
-    border-radius: var(--radius-lg);
-    background: var(--card);
-    box-shadow: var(--shadow-lifted);
-  }
-  .head {
-    display: flex;
-    align-items: center;
-    flex: none;
-    gap: var(--space-2);
-    min-height: var(--size-control);
-    padding: var(--space-1-5) var(--space-1-5) 0 var(--space-3);
-  }
-  .title {
-    flex: 1;
-    min-width: 0;
-    font: var(--type-control);
-  }
   .count {
     margin-left: var(--space-2);
     color: var(--muted-foreground);
     font: var(--type-caption);
   }
-  .body {
-    min-height: 0;
-    padding: var(--space-2) var(--space-3) var(--space-3);
-  }
   .proposal[data-long] .body {
-    max-height: var(--plan-proposal-max, 210px);
-    overflow-y: auto;
+    max-height: 210px;
   }
   .body:focus-visible {
     outline-offset: -2px;
-  }
-  .foot {
-    display: flex;
-    align-items: center;
-    flex: none;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    padding: 0 var(--space-3) var(--space-3);
   }
   .proposal[data-long] .foot {
     padding-top: var(--space-2);

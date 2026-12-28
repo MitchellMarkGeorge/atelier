@@ -17,6 +17,7 @@ export * from "./components/DropdownMenu/index.ts";
 export * from "./components/Field/index.ts";
 export * from "./components/FileTree/index.ts";
 export * from "./components/FileViewer/index.ts";
+export * from "./components/HeldApproval/index.ts";
 export * from "./components/Icon/index.ts";
 export * from "./components/Input/index.ts";
 export * from "./components/InputGroup/index.ts";

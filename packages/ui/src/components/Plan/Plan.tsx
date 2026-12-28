@@ -1,7 +1,14 @@
-import { useId, type ComponentProps, type ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Collapsible } from "@base-ui/react/collapsible";
 import { cn } from "../../lib/cn.ts";
 import { Button } from "../Button/index.ts";
+import {
+  HeldApproval,
+  HeldApprovalBody,
+  HeldApprovalFooter,
+  HeldApprovalHeader,
+  HeldApprovalTitle,
+} from "../HeldApproval/index.ts";
 import { Icon } from "../Icon/index.ts";
 import { Check, Expand, Rename, Todo } from "../Icon/icons.ts";
 import { StatusDot } from "../StatusDot/index.ts";
@@ -133,8 +140,8 @@ export interface PlanProposalProps extends Omit<ComponentProps<"section">, "chil
 
 /**
  * A plan the agent proposes and waits on, as a card above the composer. A long proposal's
- * title gains the number of steps, and the steps scroll inside the card: set
- * `--plan-proposal-max` to half the height of the thread.
+ * title gains the number of steps, and the steps scroll inside the card. It uses the same
+ * surface as a held approval.
  */
 export function PlanProposal({
   title,
@@ -146,36 +153,35 @@ export function PlanProposal({
   className,
   ...props
 }: PlanProposalProps) {
-  const titleId = useId();
   const long = steps.length > LONG;
   return (
-    <section
+    <HeldApproval
       data-slot="plan-proposal"
       data-long={long || undefined}
-      aria-labelledby={titleId}
+      announce="polite"
       className={cn(styles.proposal, className)}
       {...props}
     >
-      <div className={styles.head}>
-        <h3 id={titleId} className={styles.title}>
+      <HeldApprovalHeader>
+        <HeldApprovalTitle>
           {title}
           {long && <span className={styles.count}>{steps.length} steps</span>}
-        </h3>
+        </HeldApprovalTitle>
         {onEdit && (
           <Button variant="ghost" size="sm" onClick={onEdit}>
             <Icon icon={Rename} />
             Edit
           </Button>
         )}
-      </div>
+      </HeldApprovalHeader>
       {/* a long list scrolls, so the keyboard must be able to reach it */}
-      <div
+      <HeldApprovalBody
         className={styles.body}
         {...(long ? { role: "region", "aria-label": "Steps", tabIndex: 0 } : {})}
       >
         <PlanSteps steps={steps} />
-      </div>
-      <div className={styles.foot}>
+      </HeldApprovalBody>
+      <HeldApprovalFooter className={styles.foot}>
         {onRun && <Button onClick={onRun}>Run this plan</Button>}
         {onRevise && (
           <Button variant="outline" onClick={onRevise}>
@@ -188,8 +194,8 @@ export function PlanProposal({
             {then}
           </span>
         )}
-      </div>
-    </section>
+      </HeldApprovalFooter>
+    </HeldApproval>
   );
 }
 
