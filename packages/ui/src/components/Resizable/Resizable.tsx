@@ -11,7 +11,7 @@ import styles from "./Resizable.module.css";
 
 /**
  * Regions that share a space and can be resized against each other: the conversation and the
- * panel, or the two sheets of a split panel. From shadcn/ui's `resizable`, on
+ * panel, or the two panes of a split panel. From shadcn/ui's `resizable`, on
  * `react-resizable-panels`. Sizes are percentages of the group; a number is pixels.
  */
 export function ResizablePanelGroup({ className, ...props }: GroupProps) {
@@ -26,12 +26,12 @@ export function ResizablePanel({ className, ...props }: PanelProps) {
 }
 
 export interface ResizableHandleProps extends SeparatorProps {
-  /** what it resizes, for a screen reader: "Resize the panel's two sheets" */
+  /** what it resizes, for a screen reader: "Resize the panel's two panes" */
   "aria-label": string;
 }
 
 /**
- * The gap between two sheets, `size-sheet-gap` wide, where the window shows through. It is a
+ * The gap between two panes, `size-pane-gap` wide, where the window shows through. It is a
  * `separator` with a value: it drags, the arrow keys move it, and a double-click returns the
  * two sides to their starting sizes. A line shows in it while it is pointed at, focused or
  * dragged.

@@ -35,7 +35,7 @@ const failing = [
   '  Received: "Payment failed"',
 ].join("\r\n");
 
-/** A sheet as tall as a terminal needs. */
+/** A pane as tall as a terminal needs. */
 function Shell(props: TerminalTabProps & { selectAll?: boolean }) {
   const { selectAll = false, ...rest } = props;
   const terminal = useRef<TerminalTabHandle>(null);
@@ -179,7 +179,7 @@ const sixteen = [
   .map((row) => row.map((code) => `${ESC}[${code}m${code} Atelier${ESC}[0m`).join("  "))
   .join("\r\n");
 
-/** The sixteen terminal colours, each 4.5:1 or better on the sheet in both themes. */
+/** The sixteen terminal colours, each 4.5:1 or better on the pane in both themes. */
 export const Colours: Story = { args: { initialOutput: sixteen } };
 
 function Closing() {

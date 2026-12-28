@@ -25,7 +25,7 @@ export function Stage({ children }: { children: ReactNode }) {
   return <div className={styles.stage}>{children}</div>;
 }
 
-/** A sheet to show a strip or a pane in: `background`, a `border` outline and `radius-xl`. */
+/** A pane to show a strip or a view in: `background`, a `border` outline and `radius-xl`. */
 export function Frame({ children }: { children: ReactNode }) {
   return <div className={styles.frame}>{children}</div>;
 }

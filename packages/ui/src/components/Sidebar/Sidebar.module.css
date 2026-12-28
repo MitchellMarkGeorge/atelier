@@ -36,14 +36,14 @@
     pointer-events: none;
   }
 
-  /* lines up with the strips at the top of the sheets */
+  /* lines up with the strips at the top of the panes */
   .header {
     display: flex;
     align-items: center;
     flex: none;
     gap: var(--space-0-5);
-    height: calc(var(--size-topbar) + var(--size-sheet-gap));
-    padding: var(--size-sheet-gap) var(--space-2) 0;
+    height: calc(var(--size-topbar) + var(--size-pane-gap));
+    padding: var(--size-pane-gap) var(--space-2) 0;
     -webkit-app-region: drag;
   }
   .header > * {

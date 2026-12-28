@@ -97,8 +97,8 @@ const preview: Preview = {
     backgrounds: { disable: true },
     viewport: {
       options: {
-        wide: width("1440: sidebar and both sheets", 1440),
-        sheets: width("1100: sidebar hidden", 1100),
+        wide: width("1440: sidebar and both panes", 1440),
+        panes: width("1100: sidebar hidden", 1100),
         narrow: width("800: panel over the thread", 800),
         smallest: width("320: one column", 320),
       },

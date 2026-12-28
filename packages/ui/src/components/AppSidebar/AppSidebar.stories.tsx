@@ -57,7 +57,7 @@ const shared: SidebarSession[] = [
   },
 ];
 
-/** The window: the sidebar lies on it, with a sheet beside it. */
+/** The window: the sidebar lies on it, with a pane beside it. */
 function Window({ children, open = true }: { children: ReactNode; open?: boolean }) {
   return (
     <SidebarProvider defaultOpen={open}>
@@ -77,7 +77,7 @@ function Window({ children, open = true }: { children: ReactNode; open?: boolean
   );
 }
 
-function Sheet({ lead }: { lead?: ReactNode }) {
+function Pane({ lead }: { lead?: ReactNode }) {
   return (
     <main
       style={{
@@ -107,7 +107,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The one place to find, start and switch sessions, and to tell your own work from other people's. It lies on the window itself, with no edge of its own. A header with the toggle, Back and Forward; New session, Search and Inbox, which do not scroll; then sections in a fixed order: To review (only when someone has asked the viewer), Projects with one collapsible heading per folder, and Shared with you; and an account row at the foot. Hidden means gone: only the toggle is left, at the left of the first sheet's strip, and pointing at it or focusing it brings the sidebar over the page. Built from `Sidebar` parts named after shadcn/ui's. This is a first version: the wordmark for a browser, the Linux account menu and the sidebar as a sheet on narrow screens are not built.",
+          "The one place to find, start and switch sessions, and to tell your own work from other people's. It lies on the window itself, with no edge of its own. A header with the toggle, Back and Forward; New session, Search and Inbox, which do not scroll; then sections in a fixed order: To review (only when someone has asked the viewer), Projects with one collapsible heading per folder, and Shared with you; and an account row at the foot. Hidden means gone: only the toggle is left, at the left of the first pane's strip, and pointing at it or focusing it brings the sidebar over the page. Built from `Sidebar` parts named after shadcn/ui's. This is a first version: the wordmark for a browser, the Linux account menu and the sidebar as a sheet on narrow screens are not built.",
       },
     },
   },
@@ -136,7 +136,7 @@ export const Expanded: Story = {
   render: (args) => (
     <Window>
       <AppSidebar {...args} />
-      <Sheet />
+      <Pane />
     </Window>
   ),
   play: async ({ args, canvasElement }) => {
@@ -165,7 +165,7 @@ export const ProjectFolded: Story = {
   render: (args) => (
     <Window>
       <AppSidebar {...args} />
-      <Sheet />
+      <Pane />
     </Window>
   ),
   play: async ({ canvasElement }) => {
@@ -185,7 +185,7 @@ export const OnlyProjects: Story = {
   render: (args) => (
     <Window>
       <AppSidebar {...args} />
-      <Sheet />
+      <Pane />
     </Window>
   ),
   play: async ({ canvasElement }) => {
@@ -206,7 +206,7 @@ export const RowActions: Story = {
   render: (args) => (
     <Window>
       <AppSidebar {...args} />
-      <Sheet />
+      <Pane />
     </Window>
   ),
 };
@@ -217,7 +217,7 @@ export const InABrowser: Story = {
   render: (args) => (
     <Window>
       <AppSidebar {...args} />
-      <Sheet />
+      <Pane />
     </Window>
   ),
   play: async ({ canvasElement }) => {
@@ -236,7 +236,7 @@ export const SignedOut: Story = {
   render: (args) => (
     <Window>
       <AppSidebar {...args} />
-      <Sheet />
+      <Pane />
     </Window>
   ),
   play: async ({ args, canvasElement }) => {
@@ -245,12 +245,12 @@ export const SignedOut: Story = {
   },
 };
 
-/** Hidden: nothing is left of it but the toggle, at the left of the first sheet's strip. */
+/** Hidden: nothing is left of it but the toggle, at the left of the first pane's strip. */
 export const Hidden: Story = {
   render: (args) => (
     <Window open={false}>
       <AppSidebar {...args} />
-      <Sheet lead={<SidebarTrigger />} />
+      <Pane lead={<SidebarTrigger />} />
     </Window>
   ),
   play: async ({ canvasElement }) => {
@@ -270,7 +270,7 @@ export const HiddenAndNeedsYou: Story = {
   render: (args) => (
     <Window open={false}>
       <AppSidebar {...args} />
-      <Sheet lead={<SidebarTrigger needsYou />} />
+      <Pane lead={<SidebarTrigger needsYou />} />
     </Window>
   ),
   play: async ({ canvasElement }) => {
@@ -280,12 +280,12 @@ export const HiddenAndNeedsYou: Story = {
   },
 };
 
-/** Over the page: focusing the toggle brings the sidebar over the sheet, and Esc sends it away. */
+/** Over the page: focusing the toggle brings the sidebar over the pane, and Esc sends it away. */
 export const OverThePage: Story = {
   render: (args) => (
     <Window open={false}>
       <AppSidebar {...args} />
-      <Sheet lead={<SidebarTrigger />} />
+      <Pane lead={<SidebarTrigger />} />
     </Window>
   ),
   play: async ({ canvasElement }) => {
@@ -294,7 +294,7 @@ export const OverThePage: Story = {
     toggle.focus();
     const nav = await canvas.findByRole("navigation", { name: "Sessions" });
     await expect(nav).toHaveAttribute("data-state", "peek");
-    // the sidebar comes before the sheet, so Shift+Tab goes into it
+    // the sidebar comes before the pane, so Shift+Tab goes into it
     await userEvent.tab({ shift: true });
     await expect(nav.contains(document.activeElement)).toBe(true);
     await userEvent.keyboard("{Escape}");
