@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+
+import { fakeAgent } from "./fake.ts";
+import { ABILITY_NAMES, mismatches, table } from "./report.ts";
+import { tryAbilities } from "./suite.ts";
+
+describe("tryAbilities", () => {
+  it("agrees with an agent that does what it declares", async () => {
+    const report = await tryAbilities({
+      adapter: fakeAgent({
+        declares: ["permissionRequests", "editablePermissionInput", "resume"],
+        asks: true,
+        remembers: true,
+      }),
+      only: ["permissionRequests", "editablePermissionInput", "resume", "tokenUsage", "guard"],
+    });
+
+    expect(mismatches(report)).toEqual([]);
+    expect(report.abilities.resume?.works).toBe(true);
+    expect(report.abilities.tokenUsage?.works).toBe(false);
+  });
+
+  it("catches an ability that is declared and does not work", async () => {
+    const report = await tryAbilities({
+      adapter: fakeAgent({
+        declares: ["permissionRequests", "resume"],
+        asks: true,
+        ignoresAnswers: true,
+      }),
+      only: ["permissionRequests", "resume"],
+    });
+
+    expect(mismatches(report)).toEqual([
+      "resume is declared and does not work",
+      "permissionRequests is declared and does not work",
+    ]);
+  });
+
+  it("finds an ability that works and is not declared", async () => {
+    const report = await tryAbilities({
+      adapter: fakeAgent({ declares: [], remembers: true }),
+      only: ["resume"],
+    });
+
+    expect(mismatches(report)).toEqual(["resume works and is not declared"]);
+  });
+
+  it("takes a refusal by the adapter as a no", async () => {
+    const report = await tryAbilities({ adapter: fakeAgent({ declares: [] }), only: ["guard"] });
+
+    expect(report.abilities.guard).toMatchObject({ declared: false, works: false });
+  });
+
+  it("does not blame the agent for a question the probe could not ask", async () => {
+    const report = await tryAbilities({
+      adapter: fakeAgent({ declares: ["editablePermissionInput"] }),
+      only: ["editablePermissionInput"],
+    });
+
+    expect(report.abilities.editablePermissionInput?.works).toBeUndefined();
+    expect(mismatches(report)).toEqual([]);
+  });
+
+  it("says nothing about an agent whose program stops", async () => {
+    const report = await tryAbilities({
+      adapter: fakeAgent({ declares: ["resume"], dies: true, remembers: true }),
+      only: ["resume"],
+    });
+
+    expect(report.abilities.resume?.works).toBeUndefined();
+  });
+});
+
+describe("table", () => {
+  it("has a row for every ability and a column for every agent", async () => {
+    const one = await tryAbilities({
+      adapter: fakeAgent({ declares: ["resume"], remembers: true }),
+      only: ["resume", "guard"],
+    });
+    const text = table([one, { ...one, program: "Other", abilities: {} }]);
+
+    expect(text).toContain("| Ability | Fake | Other |");
+    expect(text).toContain("| A conversation carries on in a new process | yes | not known |");
+    expect(text.split("\n").filter((line) => line.startsWith("| ")).length).toBe(
+      ABILITY_NAMES.length + 2,
+    );
+  });
+});

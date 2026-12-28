@@ -35,3 +35,10 @@ export function agentEnvironment(
   }
   return { ...environment, ...extra };
 }
+
+/**
+ * Claude Code refuses to skip permissions for the root user unless it is told
+ * it is inside a container. Test machines in the cloud run as root; a person's
+ * computer does not, and there this adds nothing.
+ */
+export const ROOT: Record<string, string> = process.getuid?.() === 0 ? { IS_SANDBOX: "1" } : {};

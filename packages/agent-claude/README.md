@@ -9,17 +9,32 @@ The only package that knows Claude Code. It drives the person's own installed `c
 - `src/environment.ts` builds the environment Claude Code is started with.
 - `src/recording.ts` and `src/scrub.ts` keep a session as a file and clean it first.
 - `recordings/` holds sessions recorded from the real program. Tests replay them, so they spend no tokens.
-- `src/probe/` is the test script below.
+- `src/adapter.ts` drives Claude Code through the interface in `@atelier/agent-core`. It is the first version: it has what the shared probes need.
+- `abilities.json` is what those probes saw Claude Code do. A test fails if the adapter declares anything else.
+- `src/probe/` is the two scripts below.
 - `RESULTS.md` is what the script found: one row for each question, with the version it was asked of.
 
-## The test script
+## What Claude Code can do
+
+The questions that apply to any agent are in `@atelier/agent-testing`, one for each ability. This runs them on the installed Claude Code, in about half a minute:
+
+```bash
+pnpm --filter @atelier/agent-claude abilities
+pnpm --filter @atelier/agent-claude abilities resume fork
+```
+
+With `--save` it rewrites `abilities.json`; run `pnpm abilities:table` after it. With `--record` it keeps the sessions under `recordings/`. It spends tokens.
+
+## Questions about Claude Code alone
+
+The second script asks about parts no other agent has: its hooks, deferred approvals, settings, MCP lists, sign-in, plan limits and saved sessions.
 
 The script asks the installed Claude Code the questions Atelier's design rests on, and prints an answer to each: `yes`, `no`, `partly`, `needs-owner` (it needs the owner's own computer), or `unanswered` (the test itself could not run).
 
 ```bash
 pnpm --filter @atelier/agent-claude probe --list
 pnpm --filter @atelier/agent-claude probe driving
-pnpm --filter @atelier/agent-claude probe driving.resume --json out.json
+pnpm --filter @atelier/agent-claude probe driving.hook.defer --json out.json
 ```
 
 Every test sends real prompts, so it spends tokens. Prompts are tiny and use a small model unless `--model` says otherwise. Each test works in a new temporary folder and never in this repository.
@@ -41,7 +56,9 @@ Some questions cannot be answered on a cloud machine: what a personal sign-in re
    pnpm --filter @atelier/agent-claude probe owner --json owner-results.json
    ```
 
-4. Send back `packages/agent-claude/owner-results.json` and what the command printed.
+4. Run `pnpm --filter @atelier/agent-claude abilities` too. On a Mac this says whether the sandbox answers differ from Linux.
+
+5. Send back `packages/agent-claude/owner-results.json` and what both commands printed.
 
 It takes about two minutes and sends about fifteen one-line prompts on a small model. On Linux the sandbox tests need `bubblewrap` and `socat` installed; on macOS they need nothing.
 

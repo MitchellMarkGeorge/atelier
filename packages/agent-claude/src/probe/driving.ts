@@ -1,37 +1,16 @@
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { getSessionMessages } from "@anthropic-ai/claude-agent-sdk";
 import type { HookCallback, HookJSONOutput, Options } from "@anthropic-ai/claude-agent-sdk";
-import type { AgentEvent } from "@atelier/protocol";
 
 import { z } from "zod";
 
-import { until } from "./harness.ts";
 import type { Asked, Context, Finding, Probe } from "./harness.ts";
-
-function count(events: AgentEvent[]): Record<string, number> {
-  const counts: Record<string, number> = {};
-  for (const event of events) counts[event.type] = (counts[event.type] ?? 0) + 1;
-  return counts;
-}
 
 function field(message: unknown, name: string): unknown {
   return z.record(z.string(), z.unknown()).safeParse(message).data?.[name];
-}
-
-function text(value: unknown): string {
-  return typeof value === "string" ? value : "";
-}
-
-/** The id Claude Code gave the last message of a kind in a turn. */
-function lastUuid(messages: unknown[], type: string): string | undefined {
-  const uuids = messages
-    .filter((message) => field(message, "type") === type)
-    .map((message) => field(message, "uuid"))
-    .filter((uuid): uuid is string => typeof uuid === "string");
-  return uuids.at(-1);
 }
 
 /** Runs with every permission skipped, which is the hardest case for a hook to get ahead of. */
@@ -101,274 +80,6 @@ async function touch(
   };
 }
 
-const events: Probe = {
-  id: "driving.events",
-  group: "driving",
-  question:
-    "Start in a folder, send a prompt, print normalised events, including reasoning summaries.",
-  async run(context) {
-    const folder = await context.repository("events");
-    // A small budget for thinking, so there is a summary to see. Left to itself a small model often skips it.
-    const live = context.open({
-      folder,
-      options: { thinking: { type: "enabled", budgetTokens: 1024, display: "summarized" } },
-    });
-    const turn = await live.turn(
-      "Work out 17*23 step by step in your head, then run `echo hello-atelier` with Bash and tell me both answers.",
-    );
-    await live.close();
-    await context.record("basic-turn", turn.messages);
-
-    const counts = count(turn.events);
-    const started = turn.events.find((event) => event.type === "session.started");
-    const calls = turn.events.filter((event) => event.type === "tool.call");
-    const results = turn.events.filter((event) => event.type === "tool.result");
-    const paired = calls.every((call) =>
-      results.some((result) => result.toolCallId === call.toolCallId),
-    );
-    const complete =
-      started?.folder === folder &&
-      (counts["reasoning"] ?? 0) > 0 &&
-      (counts["message"] ?? 0) > 0 &&
-      calls.length > 0 &&
-      paired &&
-      turn.events.at(-1)?.type === "turn.ended";
-    return {
-      answer: complete ? "yes" : "partly",
-      observed: complete
-        ? "One turn gave a session start in the right folder, a reasoning summary, a tool call with its result, text, usage, a rate limit and a turn end."
-        : "The turn ran, but some kinds of event were missing. See the counts.",
-      evidence: { counts, reasoning: turn.events.find((event) => event.type === "reasoning") },
-    };
-  },
-};
-
-const permission: Probe = {
-  id: "driving.permission",
-  group: "driving",
-  question: "Answer a permission request, with the tool and its input shown.",
-  async run(context) {
-    const folder = await context.repository("permission");
-    const live = context.open({
-      folder,
-      permission: (asked) => {
-        const path = text(asked.input["file_path"]);
-        if (path.endsWith("refused.txt")) {
-          return Promise.resolve({
-            behavior: "deny",
-            message: "The owner refused: atelier-reason-7.",
-          });
-        }
-        // Allow, but with the content changed, to see whether an answer can edit the input.
-        return Promise.resolve({
-          behavior: "allow",
-          updatedInput: { ...asked.input, content: "beta\n" },
-        });
-      },
-    });
-    const first = await live.turn(
-      "Use the Write tool to create allowed.txt containing the single word alpha.",
-    );
-    const second = await live.turn(
-      "Use the Write tool to create refused.txt containing the single word gamma. If it is refused, repeat the reason you were given and stop.",
-    );
-    await live.close();
-    await context.record("permission-allow-edit-deny", [...first.messages, ...second.messages]);
-
-    const written = existsSync(join(folder, "allowed.txt"))
-      ? await readFile(join(folder, "allowed.txt"), "utf8")
-      : undefined;
-    const refusedExists = existsSync(join(folder, "refused.txt"));
-    const reasonReached = second.events.some(
-      (event) =>
-        event.type === "tool.result" && event.failed && event.output.includes("atelier-reason-7"),
-    );
-    const good = live.asked.length === 2 && written === "beta\n" && !refusedExists && reasonReached;
-    return {
-      answer: good ? "yes" : "partly",
-      observed: good
-        ? "Each request arrived with the tool and its input. Allow with changed input wrote the changed content; deny kept the file from being written and the reason reached Claude."
-        : "Requests arrived, but one of the checks failed. See the evidence.",
-      evidence: {
-        asked: live.asked.map(({ tool, input, title, toolCallId }) => ({
-          tool,
-          input,
-          title,
-          hasToolCallId: toolCallId !== undefined,
-        })),
-        written,
-        refusedExists,
-        reasonReached,
-      },
-    };
-  },
-};
-
-/** Sends one prompt, holds every request it causes, then answers the newest first. */
-async function holdAll(
-  context: Context,
-  folder: string,
-  prompt: string,
-  expected: number,
-  wait = 20_000,
-): Promise<{ most: number; order: string[]; messages: unknown[] }> {
-  const held: Array<{ asked: Asked; release: () => void }> = [];
-  let most = 0;
-  const live = context.open({
-    folder,
-    permission: (asked) =>
-      new Promise((resolve) => {
-        held.push({
-          asked,
-          release: () => resolve({ behavior: "allow", updatedInput: asked.input }),
-        });
-        most = Math.max(most, held.length);
-      }),
-  });
-  live.send(prompt);
-  // Give every request the chance to be waiting at the same moment.
-  await until(() => held.length >= expected, wait);
-  const order: string[] = [];
-  for (;;) {
-    const next = held.pop();
-    if (next === undefined) {
-      // Requests made one after another arrive only once the one before is answered.
-      if (await until(() => held.length > 0, 3000)) continue;
-      break;
-    }
-    order.push(text(next.asked.input["file_path"]).split("/").at(-1) ?? "");
-    next.release();
-    await new Promise((resolve) => setTimeout(resolve, 300));
-  }
-  const turn = await live.result();
-  await live.close();
-  return { most, order, messages: turn.messages };
-}
-
-const several: Probe = {
-  id: "driving.permission.several",
-  group: "driving",
-  question: "Hold several permission requests at once.",
-  async run(context) {
-    // Reads can run side by side. These are outside the working folder, so each one asks.
-    const outside = await context.folder("several-outside");
-    for (const name of ["a", "b", "c"]) await writeFile(join(outside, `${name}.txt`), `${name}\n`);
-    const reading = await holdAll(
-      context,
-      await context.repository("several-reads"),
-      `In a single message, make three parallel Read tool calls for ${outside}/a.txt, ${outside}/b.txt and ${outside}/c.txt. Then reply with only OK.`,
-      3,
-    );
-    await context.record("permission-several-held", reading.messages);
-
-    // Writes change things, and Claude Code runs those one at a time.
-    const folder = await context.repository("several-writes");
-    const writing = await holdAll(
-      context,
-      folder,
-      "In a single message, make three parallel Write tool calls: a.txt containing a, b.txt containing b, c.txt containing c.",
-      3,
-      6000,
-    );
-    await context.record("permission-several-in-turn", writing.messages);
-    const files = ["a.txt", "b.txt", "c.txt"].filter((file) => existsSync(join(folder, file)));
-
-    const good = reading.most === 3 && files.length === 3;
-    return {
-      answer: good ? "yes" : "partly",
-      observed: good
-        ? `Three reads asked at the same time and were answered newest first. Three writes made in one message asked ${writing.most === 1 ? "one at a time, each only after the one before was answered" : `${writing.most} at a time`}.`
-        : `At most ${reading.most} read request(s) and ${writing.most} write request(s) waited at once; ${files.length} of 3 files were written.`,
-      evidence: {
-        reads: { heldAtOnce: reading.most, answeredInOrder: reading.order },
-        writes: { heldAtOnce: writing.most, answeredInOrder: writing.order, files },
-      },
-    };
-  },
-};
-
-const WORD_ONE = "plum-42";
-const WORD_TWO = "kiwi-77";
-
-/** Two turns, each giving Claude a word to remember, in a session that is then closed. */
-async function twoWords(
-  context: Context,
-  name: string,
-): Promise<{
-  folder: string;
-  sessionId: string;
-  afterFirst: string | undefined;
-  messages: unknown[];
-}> {
-  const folder = await context.repository(name);
-  const live = context.open({ folder });
-  const first = await live.turn(`Remember this word: ${WORD_ONE}. Reply with only OK.`);
-  const second = await live.turn(`Remember this second word: ${WORD_TWO}. Reply with only OK.`);
-  const sessionId = live.sessionId() ?? "";
-  await live.close();
-  return {
-    folder,
-    sessionId,
-    afterFirst: lastUuid(first.messages, "assistant"),
-    messages: [...first.messages, ...second.messages],
-  };
-}
-
-const ASK_WORDS = "List every word I asked you to remember, separated by commas, and nothing else.";
-
-const resume: Probe = {
-  id: "driving.resume",
-  group: "driving",
-  question: "Resume a session.",
-  async run(context) {
-    const before = await twoWords(context, "resume");
-    const live = context.open({ folder: before.folder, options: { resume: before.sessionId } });
-    const turn = await live.turn(ASK_WORDS);
-    const resumedId = live.sessionId();
-    await live.close();
-    await context.record("resume", [...before.messages, ...turn.messages]);
-
-    const remembered = turn.text.includes(WORD_ONE) && turn.text.includes(WORD_TWO);
-    const sameId = resumedId === before.sessionId;
-    return {
-      answer: remembered && sameId ? "yes" : remembered ? "partly" : "no",
-      observed: remembered
-        ? `A new process given the session id carried on the same conversation${sameId ? " under the same id" : ", but under a new id"}.`
-        : "The resumed session did not know what the first one was told.",
-      evidence: { reply: turn.text, sameId },
-    };
-  },
-};
-
-const rewind: Probe = {
-  id: "driving.rewind",
-  group: "driving",
-  question: "Rewind a session to an earlier point.",
-  async run(context) {
-    const before = await twoWords(context, "rewind");
-    if (before.afterFirst === undefined) {
-      return { answer: "no", observed: "The first turn gave no message id to rewind to." };
-    }
-    const live = context.open({
-      folder: before.folder,
-      options: { resume: before.sessionId, resumeSessionAt: before.afterFirst },
-    });
-    const turn = await live.turn(ASK_WORDS);
-    const rewoundId = live.sessionId();
-    await live.close();
-    await context.record("rewind", [...before.messages, ...turn.messages]);
-
-    const forgot = turn.text.includes(WORD_ONE) && !turn.text.includes(WORD_TWO);
-    return {
-      answer: forgot ? "yes" : "no",
-      observed: forgot
-        ? `Resumed at the id of the first turn's last message, Claude knew the first word and not the second. The session id ${rewoundId === before.sessionId ? "stayed the same" : "changed"}.`
-        : "After the rewind Claude still knew the second word, or had lost the first.",
-      evidence: { reply: turn.text, sameId: rewoundId === before.sessionId },
-    };
-  },
-};
-
 const rewindFiles: Probe = {
   id: "driving.rewind.files",
   group: "driving",
@@ -410,38 +121,6 @@ const rewindFiles: Probe = {
         outcome,
         savedPrompts: prompts.length,
       },
-    };
-  },
-};
-
-const fork: Probe = {
-  id: "driving.fork",
-  group: "driving",
-  question: "Fork a session.",
-  async run(context) {
-    const before = await twoWords(context, "fork");
-    const copy = context.open({
-      folder: before.folder,
-      options: { resume: before.sessionId, forkSession: true },
-    });
-    const inCopy = await copy.turn("Remember this third word: fig-99. Reply with only OK.");
-    const copyId = copy.sessionId();
-    await copy.close();
-
-    const original = context.open({ folder: before.folder, options: { resume: before.sessionId } });
-    const inOriginal = await original.turn(ASK_WORDS);
-    await original.close();
-    await context.record("fork", [...before.messages, ...inCopy.messages, ...inOriginal.messages]);
-
-    const newId = copyId !== undefined && copyId !== before.sessionId;
-    const untouched = inOriginal.text.includes(WORD_TWO) && !inOriginal.text.includes("fig-99");
-    return {
-      answer: newId && untouched ? "yes" : "no",
-      observed:
-        newId && untouched
-          ? "The fork got a new session id and carried on; the original did not see what the fork was told."
-          : "The fork shared an id with the original, or the original saw the fork's turn.",
-      evidence: { newId, originalReply: inOriginal.text },
     };
   },
 };
@@ -749,13 +428,7 @@ const hookDeferEdges: Probe = {
 };
 
 export const driving: Probe[] = [
-  events,
-  permission,
-  several,
-  resume,
-  rewind,
   rewindFiles,
-  fork,
   hookBeforeMode,
   hookBeforeAllowed,
   hookAsk,

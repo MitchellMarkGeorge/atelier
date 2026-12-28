@@ -1,4 +1,8 @@
+import { homedir, hostname } from "node:os";
+
 import { z } from "zod";
+
+import { projectName } from "./sessions.ts";
 
 /**
  * Cleans a recorded session before it is committed. The repository is public,
@@ -117,6 +121,18 @@ export function scrubber(options: ScrubOptions): (value: unknown) => unknown {
   };
 
   return (value) => clean(value);
+}
+
+/** Cleans what was recorded on this machine, in tests that worked under `root`. */
+export function machineScrubber(root: string): (value: unknown) => unknown {
+  return scrubber({
+    folders: [
+      [root, "/work"],
+      [projectName(root), "-work"],
+      [homedir(), "/home/user"],
+    ],
+    secrets: [hostname()],
+  });
 }
 
 const Piece = z.looseObject({

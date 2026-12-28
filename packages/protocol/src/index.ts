@@ -2,6 +2,8 @@ export {
   AgentEvent,
   Message,
   PermissionRequest,
+  PlanProposed,
+  QuestionAsked,
   RateLimit,
   Reasoning,
   SessionStarted,

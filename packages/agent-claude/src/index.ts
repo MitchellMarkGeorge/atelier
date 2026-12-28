@@ -1,3 +1,5 @@
+export { CAPABILITIES, claudeAdapter } from "./adapter.ts";
+export type { ClaudeAdapterOptions } from "./adapter.ts";
 export { agentEnvironment } from "./environment.ts";
 export { normalise, normaliser } from "./normalise.ts";
 export { MINIMUM_VERSION, compareVersions, findProgram, parseVersion } from "./program.ts";

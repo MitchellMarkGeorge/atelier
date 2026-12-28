@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, readdir, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
-import { homedir, hostname, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 
@@ -16,23 +16,15 @@ import type {
 import type { AgentEvent } from "@atelier/protocol";
 import { z } from "zod";
 
-import { agentEnvironment } from "../environment.ts";
+import { channel } from "../channel.ts";
+import { ROOT, agentEnvironment } from "../environment.ts";
 import { normaliser } from "../normalise.ts";
 import type { Program } from "../program.ts";
-import { writeRecording } from "../recording.ts";
-import { joinPieces, scrubber } from "../scrub.ts";
+import { SDK_VERSION, writeRecording } from "../recording.ts";
+import { forgetSessions } from "../sessions.ts";
+import { joinPieces, machineScrubber } from "../scrub.ts";
 
 const run = promisify(execFile);
-
-/** The version of the Agent SDK in the catalog. Written into each recording. */
-export const SDK_VERSION = "0.3.358";
-
-/**
- * Claude Code refuses to skip permissions for the root user unless it is told
- * it is inside a container. Test machines in the cloud run as root; a person's
- * computer does not, and there this adds nothing.
- */
-const ROOT: Record<string, string> = process.getuid?.() === 0 ? { IS_SANDBOX: "1" } : {};
 
 /** `unanswered` means the test itself could not run; it says nothing about Claude Code. */
 export type Answer = "yes" | "no" | "partly" | "needs-owner" | "unanswered";
@@ -143,40 +135,6 @@ function sessionIdOf(message: unknown): string | undefined {
   return undefined;
 }
 
-/** A queue that can be read as an async stream, for sending prompts one at a time. */
-function channel<T>(): { push(value: T): void; end(): void; stream: AsyncIterable<T> } {
-  const waiting: T[] = [];
-  let wake: (() => void) | undefined;
-  let ended = false;
-  return {
-    push(value) {
-      waiting.push(value);
-      wake?.();
-    },
-    end() {
-      ended = true;
-      wake?.();
-    },
-    stream: {
-      async *[Symbol.asyncIterator]() {
-        for (;;) {
-          const next = waiting.shift();
-          if (next !== undefined) {
-            yield next;
-          } else if (ended) {
-            return;
-          } else {
-            await new Promise<void>((resolve) => {
-              wake = resolve;
-            });
-            wake = undefined;
-          }
-        }
-      },
-    },
-  };
-}
-
 /** What Node reports when a program it ran failed. */
 const Failure = z.looseObject({
   stdout: z.string().optional(),
@@ -212,15 +170,7 @@ export async function createContext(input: {
 }): Promise<Context> {
   // The real path, because Claude Code reports folders with links resolved.
   const root = await realpath(await mkdtemp(join(tmpdir(), "atelier-probe-")));
-  const clean = scrubber({
-    folders: [
-      [root, "/work"],
-      // Claude Code names a project's own folder after its path, with dashes for the separators.
-      [root.replaceAll(/[^A-Za-z0-9]/g, "-"), "-work"],
-      [homedir(), "/home/user"],
-    ],
-    secrets: [hostname()],
-  });
+  const clean = machineScrubber(root);
 
   const folder: Context["folder"] = async (name) => {
     const path = join(root, name);
@@ -386,16 +336,7 @@ export async function createContext(input: {
       return path;
     },
     async tidy() {
-      // Claude Code keeps each folder's sessions under a name made from the folder's path.
-      const projects = join(
-        process.env["CLAUDE_CONFIG_DIR"] ?? join(homedir(), ".claude"),
-        "projects",
-      );
-      const prefix = root.replaceAll(/[^A-Za-z0-9]/g, "-");
-      for (const entry of await readdir(projects).catch(() => [])) {
-        if (entry.startsWith(prefix))
-          await rm(join(projects, entry), { recursive: true, force: true });
-      }
+      await forgetSessions(root);
       await rm(root, { recursive: true, force: true });
     },
     async record(name, messages) {

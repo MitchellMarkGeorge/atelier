@@ -192,9 +192,37 @@
                   "!@atelier/protocol",
                   "!@atelier/protocol/**",
                   "!@atelier/agent-core",
+                  "!@atelier/agent-core/**",
+                  "!@atelier/agent-testing",
+                  "!@atelier/agent-testing/**"
+                ],
+                "message": "agent-claude is handed to the runner by the desktop app, so it depends only on protocol and agent-core. agent-testing is for its probes and tests."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/agent-testing/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@atelier/*",
+                  "!@atelier/protocol",
+                  "!@atelier/protocol/**",
+                  "!@atelier/agent-core",
                   "!@atelier/agent-core/**"
                 ],
-                "message": "agent-claude is handed to the runner by the desktop app, so it depends only on protocol and agent-core."
+                "message": "agent-testing tries any agent through the adapter interface, so it never depends on one agent."
+              },
+              {
+                "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/claude-agent-sdk/**"],
+                "message": "Package rule 4: only agent-claude knows Claude Code, so only it imports the Agent SDK."
               }
             ]
           }

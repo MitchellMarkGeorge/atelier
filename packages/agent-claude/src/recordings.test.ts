@@ -21,7 +21,7 @@ async function events(name: string): Promise<AgentEvent[]> {
 
 describe("recorded sessions", () => {
   it("are present", () => {
-    expect(names).toContain("basic-turn");
+    expect(names).toContain("ability-permissionRequests");
   });
 
   it.each(names)("%s replays into events the protocol accepts", async (name) => {
@@ -46,14 +46,13 @@ describe("recorded sessions", () => {
   });
 });
 
-describe("the basic turn", () => {
-  it("has a reasoning summary and a tool call with its result", async () => {
-    const replayed = await events("basic-turn");
+describe("a turn that runs a command", () => {
+  it("has a tool call with its result, and ends", async () => {
+    const replayed = await events("ability-permissionRequests");
     const call = replayed.find((event) => event.type === "tool.call");
     const result = replayed.find((event) => event.type === "tool.result");
 
-    expect(replayed[0]).toMatchObject({ type: "session.started", folder: "/work/events" });
-    expect(replayed.some((event) => event.type === "reasoning")).toBe(true);
+    expect(replayed[0]).toMatchObject({ type: "session.started", folder: "/work/permission" });
     expect(call).toMatchObject({ tool: "Bash" });
     expect(result).toMatchObject({ toolCallId: call?.toolCallId, failed: false });
     expect(replayed.at(-1)).toMatchObject({ type: "turn.ended", outcome: "completed" });
@@ -73,7 +72,7 @@ describe("a deferred action", () => {
 
 describe("subagents", () => {
   it("each start has an end, and what a subagent does names the call that started it", async () => {
-    const replayed = await events("subagents");
+    const replayed = await events("ability-subagents");
     const started = replayed.filter((event) => event.type === "subagent.started");
     const ended = replayed.filter((event) => event.type === "subagent.ended");
 
@@ -92,7 +91,7 @@ describe("subagents", () => {
   });
 
   it("one stopped alone ends as stopped while the other completes", async () => {
-    const replayed = await events("subagent-stopped");
+    const replayed = await events("ability-stopSubagent");
     const outcomes = replayed
       .filter((event) => event.type === "subagent.ended")
       .map((event) => event.outcome);
@@ -103,8 +102,8 @@ describe("subagents", () => {
 
 describe("a plan and a question", () => {
   it("arrive as calls to their own tools", async () => {
-    const plan = await events("plan-mode");
-    const question = await events("question");
+    const plan = await events("ability-planMode");
+    const question = await events("ability-questions");
 
     expect(plan.some((event) => event.type === "tool.call" && event.tool === "ExitPlanMode")).toBe(
       true,
@@ -121,5 +120,13 @@ describe("a failing test run piped into another command", () => {
     const results = replayed.filter((event) => event.type === "tool.result");
 
     expect(results.map((event) => event.failed)).toEqual([false, true, false]);
+  });
+});
+
+describe("a turn that needed thinking", () => {
+  it("has a reasoning summary", async () => {
+    const replayed = await events("ability-reasoningSummaries");
+
+    expect(replayed.some((event) => event.type === "reasoning")).toBe(true);
   });
 });

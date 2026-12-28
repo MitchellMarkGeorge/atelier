@@ -73,6 +73,20 @@ export const PermissionRequest = z.object({
   subagentId: z.string().optional(),
 });
 
+/** The agent has a plan and waits for someone to approve it. */
+export const PlanProposed = z.object({
+  type: z.literal("plan.proposed"),
+  requestId: z.string().min(1),
+  plan: z.string(),
+});
+
+/** The agent asks the person something and waits for the answer. */
+export const QuestionAsked = z.object({
+  type: z.literal("question.asked"),
+  requestId: z.string().min(1),
+  questions: z.array(z.object({ question: z.string(), options: z.array(z.string()) })).min(1),
+});
+
 /** The agent started a helper of its own. */
 export const SubagentStarted = z.object({
   type: z.literal("subagent.started"),
@@ -137,6 +151,8 @@ export const TurnEnded = z.object({
   outcome: z.enum(["completed", "failed", "interrupted"]),
   /** The agent's own word for why it stopped. */
   reason: z.string().optional(),
+  /** The agent's id for this point in the conversation, for going back to it. */
+  marker: z.string().optional(),
 });
 
 export const AgentEvent = z.discriminatedUnion("type", [
@@ -146,6 +162,8 @@ export const AgentEvent = z.discriminatedUnion("type", [
   ToolCall,
   ToolResult,
   PermissionRequest,
+  PlanProposed,
+  QuestionAsked,
   SubagentStarted,
   SubagentProgress,
   SubagentEnded,

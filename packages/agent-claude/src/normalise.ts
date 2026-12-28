@@ -74,6 +74,13 @@ const Result = z.looseObject({
   usage: Usage.optional(),
 });
 
+/** A message that is part of the saved conversation. A session can be resumed at its id. */
+const Entry = z.looseObject({
+  type: z.literal("assistant"),
+  uuid: z.string(),
+  parent_tool_use_id: z.string().nullish(),
+});
+
 /** Messages about work that runs beside the main conversation: a subagent, or a command in the background. */
 const Task = z.looseObject({
   type: z.literal("system"),
@@ -108,14 +115,24 @@ function parent(id: string | null | undefined): { parentToolCallId?: string } {
  * a time. A message this does not know gives no events: new kinds appear with
  * new versions, and an unknown one must never stop a session.
  *
- * It remembers which pieces of background work are subagents, because only the
- * message that starts one says so.
+ * It remembers two things: which pieces of background work are subagents,
+ * because only the message that starts one says so, and the last message of the
+ * main conversation, which is the point a turn's end can be taken back to.
  */
 export function normaliser(): (message: unknown) => AgentEvent[] {
   const subagents = new Set<string>();
+  let marker: string | undefined;
   return (message) => {
+    const entry = Entry.safeParse(message);
+    if (entry.success && typeof entry.data.parent_tool_use_id !== "string") {
+      marker = entry.data.uuid;
+    }
     const task = Task.safeParse(message);
-    if (!task.success) return normalise(message);
+    if (!task.success) {
+      return normalise(message).map((event) =>
+        event.type === "turn.ended" && marker !== undefined ? { ...event, marker } : event,
+      );
+    }
     const { task_id: subagentId, subtype } = task.data;
     if (subtype === "task_started") {
       if (task.data.subagent_type === undefined) return [];

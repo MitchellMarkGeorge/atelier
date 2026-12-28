@@ -2,6 +2,9 @@ import { readFile, writeFile } from "node:fs/promises";
 
 import { z } from "zod";
 
+/** The version of the Agent SDK in the catalog. Written into each recording. */
+export const SDK_VERSION = "0.3.358";
+
 /** A session with Claude Code, kept so tests can replay it without spending tokens. */
 export const Recording = z.object({
   /** The format of this file. */
