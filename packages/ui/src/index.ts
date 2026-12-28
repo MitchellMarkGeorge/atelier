@@ -58,6 +58,7 @@ export * from "./components/StackTrace/index.ts";
 export * from "./components/StartNotice/index.ts";
 export * from "./components/StatusDot/index.ts";
 export * from "./components/Subagent/index.ts";
+export * from "./components/SuggestedEdit/index.ts";
 export * from "./components/Switch/index.ts";
 export * from "./components/Table/index.ts";
 export * from "./components/Tabs/index.ts";
