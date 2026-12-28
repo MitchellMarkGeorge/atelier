@@ -1,4 +1,4 @@
-import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import { useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../../lib/cn.ts";
 import { AgentMark } from "../AgentPicker/index.ts";
 import { Avatar, type AvatarProps } from "../Avatar/index.ts";
@@ -16,6 +16,7 @@ import {
   TrustEdit,
   type IconComponent,
 } from "../Icon/icons.ts";
+import { SuggestEditor, type CodeLines } from "../SuggestedEdit/index.ts";
 import { Textarea } from "../Textarea/index.ts";
 import styles from "./CommentThread.module.css";
 
@@ -271,7 +272,7 @@ export interface CommentBoxProps {
    */
   mode: "alone" | "reviewing";
   /** the lines it is on. With them there is a button to suggest an edit */
-  lines?: string;
+  lines?: CodeLines;
   /** alone: keeps it and starts another, so several go as one prompt */
   onAddAnother?: (draft: CommentDraft) => void;
   /** alone: sends it to the agent */
@@ -304,8 +305,9 @@ export function CommentBox({
 }: CommentBoxProps) {
   const [text, setText] = useState(defaultValue);
   const [suggestion, setSuggestion] = useState<string>();
+  const field = useRef<HTMLTextAreaElement>(null);
   const asksClaude = mode === "reviewing" && /^\s*@claude\b/i.test(text);
-  const empty = text.trim() === "" && (suggestion === undefined || suggestion === lines);
+  const empty = text.trim() === "" && (suggestion === undefined || suggestion === lines?.text);
 
   const give = (to: ((draft: CommentDraft) => void) | undefined) => () => {
     if (empty) return;
@@ -342,37 +344,39 @@ export function CommentBox({
         event.preventDefault();
         main.run();
       }}
-      onKeyDown={(event) => {
+      // before the code editor inside it, where the same keys add a line
+      onKeyDownCapture={(event) => {
         if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
           event.preventDefault();
+          event.stopPropagation();
           main.run();
-        } else if (event.key === "Escape" && onCancel) {
+        }
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && onCancel) {
           event.stopPropagation();
           onCancel();
         }
       }}
     >
       <Textarea
+        ref={field}
         aria-label="Comment"
         placeholder={mode === "alone" ? "Ask, or say what to change" : "Comment, or @Claude to ask"}
         value={text}
         className={cn(styles.field)}
         onChange={(event) => setText(event.target.value)}
       />
-      {suggestion !== undefined && (
+      {lines !== undefined && suggestion !== undefined && (
         <div className={styles.suggestion}>
-          <Textarea
-            aria-label="Your version of these lines"
-            value={suggestion}
-            spellCheck={false}
-            className={cn(styles.code)}
-            onChange={(event) => setSuggestion(event.target.value)}
-          />
-          <IconButton
-            icon={Close}
-            label="Take the edit away"
-            size="sm"
-            onClick={() => setSuggestion(undefined)}
+          <SuggestEditor
+            lines={lines}
+            onChange={setSuggestion}
+            onRemove={() => {
+              setSuggestion(undefined);
+              field.current?.focus();
+            }}
+            onLeave={() => field.current?.focus()}
           />
         </div>
       )}
@@ -383,7 +387,7 @@ export function CommentBox({
             size="sm"
             className={cn(styles.suggest)}
             aria-label="Suggest an edit"
-            onClick={() => setSuggestion(lines)}
+            onClick={() => setSuggestion(lines.text)}
           >
             <Icon icon={TrustEdit} />
             <span className={styles.suggestWord}>Suggest an edit</span>
