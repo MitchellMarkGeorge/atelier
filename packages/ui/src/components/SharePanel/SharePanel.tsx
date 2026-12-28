@@ -252,6 +252,7 @@ export function SharePanel({
                   onClick={() => {
                     onInvite?.(person.id === email ? { email } : { id: person.id });
                     setTyped("");
+                    setRound(round + 1);
                   }}
                 >
                   <Avatar name={person.name} size="sm" decorative />
