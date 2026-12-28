@@ -58,3 +58,14 @@ export const Focus: Story = {
     await expect(within(canvasElement).getByRole("region", { name: "Steps" })).toHaveFocus();
   },
 };
+
+/** It moves up and down only: a sideways wheel or swipe does not shift the content. */
+export const VerticalOnly: Story = {
+  render: () => <Steps />,
+  play: async ({ canvasElement }) => {
+    const region = within(canvasElement).getByRole("region", { name: "Steps" });
+    await expect(getComputedStyle(region).overflowX).toBe("hidden");
+    region.scrollTop = 40;
+    await expect(region.scrollTop).toBe(40);
+  },
+};
