@@ -1,0 +1,52 @@
+/* Home: one message box, centred in one pane. */
+@layer components {
+  .pane {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--background);
+    overflow: hidden;
+  }
+  /* it scrolls when a long prompt or a small window leaves no room */
+  .page {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    padding: var(--space-6);
+    overflow-y: auto;
+  }
+  .column {
+    display: flex;
+    flex-direction: column;
+    /* the spec's 28px under the heading, and 680px across */
+    gap: 28px;
+    width: 100%;
+    max-width: 680px;
+    margin: auto;
+    /* a little above the middle, where the eye rests */
+    padding-bottom: 8vh;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .heading {
+    margin: 0;
+    font: var(--type-display-lg);
+    letter-spacing: var(--text-display-lg-tracking);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .start {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+}
