@@ -149,6 +149,30 @@ const CONFIRM: Record<Narrowing["kind"], (change: Narrowing) => string> = {
   stop: () => "Stop sharing",
 };
 
+/** "Maya", "Maya and Noor", "Maya, Noor and 3 others" */
+function firstNames(people: readonly SharePerson[]): string {
+  const names = people.map((person) => person.name.split(" ")[0] ?? person.name);
+  if (names.length > 3) return `${names.slice(0, 2).join(", ")} and ${names.length - 2} others`;
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+}
+
+/** Who a change takes access from, as far as the panel knows. `whoLosesAccess` can say more. */
+function losing(change: Narrowing, people: readonly SharePerson[]): string {
+  if (change.kind === "remove") {
+    return `${change.person.name} will lose access. What they wrote stays.`;
+  }
+  if (change.kind === "access") {
+    return "People who found it themselves will lose access. The people you invited stay.";
+  }
+  if (change.kind === "link") {
+    return "People who joined with the link will lose access. What they wrote stays.";
+  }
+  const others = people.filter((person) => !person.owner);
+  return others.length === 0
+    ? "Nobody else will be able to open it."
+    : `${firstNames(others)} will lose access. What they wrote stays.`;
+}
+
 /**
  * Opens a private session to other people: invite by name, who is in it, who can find it, the
  * link, and whether people can bring their own agents. Every change applies at once, and one
@@ -188,7 +212,13 @@ export function SharePanel({
   useEffect(() => {
     if (round > 0) field.current?.focus();
   }, [round]);
+  // kept after an answer, so the question still has its words while it fades out
   const [asking, setAsking] = useState<Narrowing>();
+  const [open, setOpen] = useState(false);
+  const ask = (change: Narrowing) => {
+    setAsking(change);
+    setOpen(true);
+  };
   const peopleId = useId();
   const accessId = useId();
   const readOnly = readOnlyFor !== undefined;
@@ -322,7 +352,7 @@ export function SharePanel({
                   icon={Close}
                   label={`Remove ${person.name}`}
                   size="sm"
-                  onClick={() => setAsking({ kind: "remove", person })}
+                  onClick={() => ask({ kind: "remove", person })}
                 />
               )}
             </li>
@@ -339,7 +369,7 @@ export function SharePanel({
           value={access}
           disabled={readOnly || accessLocked !== undefined}
           onValueChange={(next: ShareAccess) => {
-            if (RANK[next] < RANK[access]) setAsking({ kind: "access", to: next });
+            if (RANK[next] < RANK[access]) ask({ kind: "access", to: next });
             else onAccessChange?.(next);
           }}
         >
@@ -365,7 +395,7 @@ export function SharePanel({
           </FieldContent>
           <Switch
             checked={linkOn}
-            onCheckedChange={(on) => (on ? onLinkChange?.(true) : setAsking({ kind: "link" }))}
+            onCheckedChange={(on) => (on ? onLinkChange?.(true) : ask({ kind: "link" }))}
           />
         </Field>
         {linkOn && (
@@ -407,33 +437,30 @@ export function SharePanel({
             variant="ghost"
             size="sm"
             className={cn(styles.stop)}
-            onClick={() => setAsking({ kind: "stop" })}
+            onClick={() => ask({ kind: "stop" })}
           >
             Stop sharing
           </Button>
         </div>
       )}
 
-      <AlertDialog open={asking !== undefined}>
+      <AlertDialog open={open}>
         {asking && (
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>{TITLE[asking.kind](asking)}</AlertDialogTitle>
               <AlertDialogDescription>
-                {whoLosesAccess?.(asking) ??
-                  (asking.kind === "remove"
-                    ? `${asking.person.name} will lose access. What they wrote stays.`
-                    : "People who joined this way will lose access. What they wrote stays.")}
+                {whoLosesAccess?.(asking) ?? losing(asking, people)}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel onClick={() => setAsking(undefined)}>
+              <AlertDialogCancel onClick={() => setOpen(false)}>
                 Leave it as it is
               </AlertDialogCancel>
               <AlertDialogAction
                 onClick={() => {
                   apply(asking);
-                  setAsking(undefined);
+                  setOpen(false);
                 }}
               >
                 {CONFIRM[asking.kind](asking)}
