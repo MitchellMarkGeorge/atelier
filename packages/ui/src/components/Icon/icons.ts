@@ -60,6 +60,7 @@ export {
   ListChecks as Plan,
   ListPlus as AddToQueue,
   LogIn as Joined,
+  Mail as Email,
   UserPlus as AddPerson,
   KeyRound as Key,
   WifiOff as Offline,
