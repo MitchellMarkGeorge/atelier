@@ -624,6 +624,130 @@ const hookDefer: Probe = {
   },
 };
 
+const hookDeferEdges: Probe = {
+  id: "driving.hook.defer.edges",
+  group: "driving",
+  question:
+    "Deferred approvals at the edges: several at once, from a subagent, and when a new prompt comes first.",
+  async run(context) {
+    // Several at once: three reads in one message, each deferred.
+    const many = await context.repository("defer-several", {
+      "a.txt": "a\n",
+      "b.txt": "b\n",
+      "c.txt": "c\n",
+    });
+    const deferring = hook((tool) => (tool === "Read" ? "defer" : "allow"));
+    const first = context.open({
+      folder: many,
+      options: {
+        ...SKIP_PERMISSIONS,
+        hooks: { PreToolUse: [{ hooks: [deferring.callback], onFailure: "block" }] },
+      },
+    });
+    const held = await first.turn(
+      "In a single message, make three parallel Read tool calls for a.txt, b.txt and c.txt. Then reply with only OK.",
+    );
+    await first.close();
+    await context.record("hook-defer-several", held.messages);
+    const others = held.events.flatMap((event) =>
+      event.type === "tool.result"
+        ? [{ failed: event.failed, output: event.output.slice(0, 160) }]
+        : [],
+    );
+    const atOnce = {
+      hookCalls: deferring.calls.length,
+      stopReason: field(held.messages.at(-1), "stop_reason"),
+      kept: field(held.messages.at(-1), "deferred_tool_use") !== undefined,
+      others,
+    };
+
+    // From a subagent: the hook defers the subagent's command and nothing else.
+    const sub = await context.repository("defer-subagent");
+    const calls: Array<{ tool: string; fromSubagent: boolean }> = [];
+    const inSubagent: HookCallback = (input) => {
+      if (input.hook_event_name !== "PreToolUse") return Promise.resolve({});
+      const fromSubagent = typeof field(input, "agent_id") === "string";
+      calls.push({ tool: input.tool_name, fromSubagent });
+      return Promise.resolve({
+        hookSpecificOutput: {
+          hookEventName: "PreToolUse",
+          permissionDecision: fromSubagent && input.tool_name === "Bash" ? "defer" : "allow",
+        },
+      });
+    };
+    const second = context.open({
+      folder: sub,
+      options: {
+        ...SKIP_PERMISSIONS,
+        hooks: { PreToolUse: [{ hooks: [inSubagent], onFailure: "block" }] },
+      },
+    });
+    const fromSub = await second.turn(
+      "Start one general-purpose subagent with the Agent tool. It must run `touch sub.txt` with Bash and report back. Then reply with only DONE.",
+    );
+    await second.close();
+    const subagent = {
+      hookCalls: calls,
+      stopReason: field(fromSub.messages.at(-1), "stop_reason"),
+      kept: field(fromSub.messages.at(-1), "deferred_tool_use") !== undefined,
+      commandRan: existsSync(join(sub, "marker.txt")) || existsSync(join(sub, "sub.txt")),
+      results: fromSub.events.flatMap((event) =>
+        event.type === "tool.result"
+          ? [{ failed: event.failed, output: event.output.slice(0, 200) }]
+          : [],
+      ),
+    };
+
+    // A new prompt first: the action is waiting, and the owner sends something else.
+    const promptFirst = async (
+      name: string,
+      answer: "allow" | "deny",
+    ): Promise<Record<string, unknown>> => {
+      const waiting = hook(() => "defer");
+      const before = await touch(context, name, {
+        ...SKIP_PERMISSIONS,
+        hooks: { PreToolUse: [{ hooks: [waiting.callback], onFailure: "block" }] },
+      });
+      const answering = hook(() => answer);
+      const live = context.open({
+        folder: before.folder,
+        options: {
+          ...SKIP_PERMISSIONS,
+          resume: before.sessionId ?? "",
+          hooks: { PreToolUse: [{ hooks: [answering.callback], onFailure: "block" }] },
+        },
+      });
+      const turn = await live.turn("Do not run anything. Reply with only the word PEAR.");
+      const more = turn.text.includes("PEAR")
+        ? undefined
+        : await live.result().catch(() => undefined);
+      await live.close();
+      return {
+        ranBefore: before.ran,
+        ranAfterNewPrompt: existsSync(join(before.folder, "marker.txt")),
+        reply: turn.text,
+        nextReply: more?.text,
+      };
+    };
+    const allowed = await promptFirst("defer-prompt-allow", "allow");
+    const refused = await promptFirst("defer-prompt-deny", "deny");
+
+    const asDesigned =
+      atOnce.kept &&
+      allowed["ranAfterNewPrompt"] === true &&
+      refused["ranAfterNewPrompt"] === false;
+    return {
+      answer: asDesigned ? "yes" : "partly",
+      observed: `Several at once: the hook was called ${atOnce.hookCalls} time(s) and the turn ended ${atOnce.kept ? "with one action saved" : "with nothing saved"}; the other calls came back as ${others.length === 0 ? "nothing" : others.map((other) => (other.failed ? "refused" : "run")).join(", ")}. From a subagent: the turn ${subagent.kept ? "ended with the action saved" : "did not end with the action saved"} and the command ${subagent.commandRan ? "ran" : "did not run"}. A new prompt first: when the hook answered allow on the resume, the waiting command ${allowed["ranAfterNewPrompt"] === true ? "ran even though the new prompt said to run nothing" : "did not run"}; when it answered deny, it ${refused["ranAfterNewPrompt"] === true ? "ran" : "did not run"}.`,
+      evidence: {
+        several: atOnce,
+        subagent,
+        newPromptFirst: { hookAllows: allowed, hookDenies: refused },
+      },
+    };
+  },
+};
+
 export const driving: Probe[] = [
   events,
   permission,
@@ -637,6 +761,7 @@ export const driving: Probe[] = [
   hookAsk,
   hookFailure,
   hookDefer,
+  hookDeferEdges,
 ];
 
 export type { Finding };

@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, realpath, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, realpath, rm, writeFile } from "node:fs/promises";
+import type { AddressInfo } from "node:net";
 import { homedir, hostname, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
@@ -120,6 +121,11 @@ export interface Context {
   ): Promise<{ stdout: string; stderr: string; code: number }>;
   /** Cleans a value the way a recording is cleaned, for evidence that is printed. */
   clean(value: unknown): unknown;
+  /**
+   * Removes what the tests left behind: the temporary folder, and the sessions
+   * Claude Code saved for the folders inside it. Nothing else is touched.
+   */
+  tidy(): Promise<void>;
 }
 
 /** The message that ends a turn. */
@@ -256,6 +262,8 @@ export async function createContext(input: {
         model: input.model,
         // The user's own settings, the project's and the folder's, as in a terminal.
         settingSources: ["user", "project", "local"],
+        // Settings go to Claude Code over its input, not on its command line, where other users could read them.
+        settingsDelivery: "initialize",
         thinking: { type: "adaptive", display: "summarized" },
         includePartialMessages: true,
         permissionMode: "default",
@@ -376,6 +384,19 @@ export async function createContext(input: {
       ]);
       return path;
     },
+    async tidy() {
+      // Claude Code keeps each folder's sessions under a name made from the folder's path.
+      const projects = join(
+        process.env["CLAUDE_CONFIG_DIR"] ?? join(homedir(), ".claude"),
+        "projects",
+      );
+      const prefix = root.replaceAll(/[^A-Za-z0-9]/g, "-");
+      for (const entry of await readdir(projects).catch(() => [])) {
+        if (entry.startsWith(prefix))
+          await rm(join(projects, entry), { recursive: true, force: true });
+      }
+      await rm(root, { recursive: true, force: true });
+    },
     async record(name, messages) {
       if (input.recordings === undefined) return;
       await mkdir(input.recordings, { recursive: true });
@@ -398,4 +419,9 @@ export async function until(check: () => boolean, limit = 60_000): Promise<boole
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
   return check();
+}
+
+/** The port a server is listening on. */
+export function portOf(address: string | AddressInfo | null): number {
+  return typeof address === "object" && address !== null ? address.port : 0;
 }
