@@ -137,6 +137,39 @@ function RemoveDialog({ defaultOpen }: { defaultOpen?: boolean }) {
   );
 }
 
+/** A question on top of a dialog. It dims that dialog, and is narrower, so the two are told apart. */
+export const OnTopOfAnother: Story = {
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>People in this session</DialogTitle>
+          <DialogDescription>Sam, Maya, Noor and Jonas can read and write here.</DialogDescription>
+        </DialogHeader>
+        <Field>
+          <FieldLabel>Add people</FieldLabel>
+          <Input placeholder="Name" />
+        </Field>
+        <DialogFooter>
+          <RemoveDialog />
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async () => {
+    const page = within(document.body);
+    await userEvent.click(await page.findByRole("button", { name: "Remove Jonas" }));
+    const ask = await page.findByRole("alertdialog");
+    await waitFor(() => expect(ask).toBeVisible());
+    // each has its own scrim
+    await expect(document.querySelector('[data-slot="alert-dialog-overlay"]')).toBeVisible();
+    await userEvent.click(within(ask).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(page.queryByRole("alertdialog")).toBeNull());
+    await userEvent.click(page.getByRole("button", { name: "Remove Jonas" }));
+    await waitFor(() => expect(page.getByRole("alertdialog")).toBeVisible());
+  },
+};
+
 /** No close button. Focus starts on Cancel, the safe choice. */
 export const Alert: Story = {
   render: () => <RemoveDialog defaultOpen />,

@@ -134,6 +134,21 @@ export const RemovingSomeone: Story = {
   },
 };
 
+/** Stopping asks, names who is in it, and stands apart from the panel it is on. */
+export const StoppingSharing: Story = {
+  args: { people: [sam, maya, noor], access: "team", linkOn: true, onStopSharing: fn() },
+  play: async ({ args }) => {
+    await userEvent.click(await page().findByRole("button", { name: "Stop sharing" }));
+    const ask = await page().findByRole("alertdialog", { name: "Stop sharing this session?" });
+    await expect(ask).toHaveTextContent("Maya and Noor will lose access.");
+    await userEvent.click(within(ask).getByRole("button", { name: "Stop sharing" }));
+    await expect(args.onStopSharing).toHaveBeenCalled();
+    await waitFor(() => expect(page().queryByRole("alertdialog")).toBeNull());
+    await userEvent.click(page().getByRole("button", { name: "Stop sharing" }));
+    await seen(() => page().getByRole("alertdialog"));
+  },
+};
+
 /** Letting fewer people find it asks too. */
 export const LettingFewerPeopleFindIt: Story = {
   args: {
@@ -243,6 +258,24 @@ export const UnderThePeopleButton: Story = {
       within(canvasElement).getByRole("button", { name: "Share, 2 people here" }),
     );
     await seen(() => page().getByRole("button", { name: "Stop sharing" }));
+  },
+};
+
+/** A question asked from that menu comes on top of it. */
+export const AskingFromTheMenu: Story = {
+  ...UnderThePeopleButton,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "Share, 2 people here" }),
+    );
+    await seen(() => page().getByRole("button", { name: "Stop sharing" }));
+    await userEvent.click(page().getByRole("button", { name: "Stop sharing" }));
+    const ask = await page().findByRole("alertdialog");
+    await waitFor(() => expect(ask).toHaveStyle({ opacity: "1" }));
+    // nothing covers it: what is at its middle is part of it
+    const box = ask.getBoundingClientRect();
+    const middle = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(ask.contains(middle)).toBe(true);
   },
 };
 
