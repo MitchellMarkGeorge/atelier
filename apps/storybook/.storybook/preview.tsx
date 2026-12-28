@@ -49,8 +49,20 @@ const width = (name: string, pixels: number) => ({
   type: "desktop" as const,
 });
 
+/**
+ * What a story closed at its end is still fading out, with its focus guards on the page. The
+ * accessibility check runs after this, so it waits until that is gone, for a second at most.
+ */
+async function nothingClosing() {
+  const deadline = performance.now() + 1000;
+  while (document.querySelector("[data-ending-style]") && performance.now() < deadline) {
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+}
+
 const preview: Preview = {
   decorators: [withApp, withMotion, withTheme],
+  afterEach: nothingClosing,
   globalTypes: {
     theme: {
       description: "Colour theme",
