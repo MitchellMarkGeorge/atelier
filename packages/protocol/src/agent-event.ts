@@ -73,6 +73,40 @@ export const PermissionRequest = z.object({
   subagentId: z.string().optional(),
 });
 
+/** The agent started a helper of its own. */
+export const SubagentStarted = z.object({
+  type: z.literal("subagent.started"),
+  /** The agent's id for the helper. A permission request from it carries the same id. */
+  subagentId: z.string().min(1),
+  /** The tool call that started it. Events from inside the helper name this call as their parent. */
+  toolCallId: z.string().optional(),
+  /** What it was asked to do, in a few words. */
+  description: z.string(),
+  /** The kind of helper, as the agent names it. */
+  kind: z.string().optional(),
+  /** True when the turn does not wait for it. */
+  background: z.boolean().optional(),
+});
+
+/** A helper is still working. */
+export const SubagentProgress = z.object({
+  type: z.literal("subagent.progress"),
+  subagentId: z.string().min(1),
+  /** What it is doing now. */
+  description: z.string(),
+  /** The tool it used last. */
+  lastTool: z.string().optional(),
+});
+
+/** A helper finished, failed or was stopped. */
+export const SubagentEnded = z.object({
+  type: z.literal("subagent.ended"),
+  subagentId: z.string().min(1),
+  outcome: z.enum(["completed", "failed", "stopped"]),
+  /** What it reported back, in short. */
+  summary: z.string().optional(),
+});
+
 /** Tokens used, reported by the agent. The runner never works these out. */
 export const Usage = z.object({
   type: z.literal("usage"),
@@ -112,6 +146,9 @@ export const AgentEvent = z.discriminatedUnion("type", [
   ToolCall,
   ToolResult,
   PermissionRequest,
+  SubagentStarted,
+  SubagentProgress,
+  SubagentEnded,
   Usage,
   RateLimit,
   TurnEnded,

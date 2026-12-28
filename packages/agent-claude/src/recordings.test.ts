@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { AgentEvent } from "@atelier/protocol";
 import { describe, expect, it } from "vitest";
 
-import { normalise } from "./normalise.ts";
+import { normaliser } from "./normalise.ts";
 import { readRecording } from "./recording.ts";
 
 const folder = fileURLToPath(new URL("../recordings/", import.meta.url));
@@ -15,7 +15,8 @@ const names = readdirSync(folder)
 
 async function events(name: string): Promise<AgentEvent[]> {
   const recording = await readRecording(`${folder}${name}.jsonl`);
-  return recording.messages.flatMap((message) => normalise(message));
+  const toEvents = normaliser();
+  return recording.messages.flatMap((message) => toEvents(message));
 }
 
 describe("recorded sessions", () => {
@@ -67,5 +68,58 @@ describe("a deferred action", () => {
     expect(ends[0]).toMatchObject({ reason: "tool_deferred" });
     expect(ends).toHaveLength(2);
     expect(replayed.some((event) => event.type === "tool.result" && !event.failed)).toBe(true);
+  });
+});
+
+describe("subagents", () => {
+  it("each start has an end, and what a subagent does names the call that started it", async () => {
+    const replayed = await events("subagents");
+    const started = replayed.filter((event) => event.type === "subagent.started");
+    const ended = replayed.filter((event) => event.type === "subagent.ended");
+
+    expect(started).toHaveLength(2);
+    expect(ended.map((event) => event.subagentId).toSorted()).toEqual(
+      started.map((event) => event.subagentId).toSorted(),
+    );
+    const calls = started.map((event) => event.toolCallId);
+    const inside = replayed.filter(
+      (event) => event.type === "tool.call" && event.parentToolCallId !== undefined,
+    );
+    expect(inside.length).toBeGreaterThan(0);
+    for (const event of inside) {
+      expect(calls).toContain(event.type === "tool.call" ? event.parentToolCallId : undefined);
+    }
+  });
+
+  it("one stopped alone ends as stopped while the other completes", async () => {
+    const replayed = await events("subagent-stopped");
+    const outcomes = replayed
+      .filter((event) => event.type === "subagent.ended")
+      .map((event) => event.outcome);
+
+    expect(outcomes.toSorted()).toEqual(["completed", "stopped"]);
+  });
+});
+
+describe("a plan and a question", () => {
+  it("arrive as calls to their own tools", async () => {
+    const plan = await events("plan-mode");
+    const question = await events("question");
+
+    expect(plan.some((event) => event.type === "tool.call" && event.tool === "ExitPlanMode")).toBe(
+      true,
+    );
+    expect(
+      question.some((event) => event.type === "tool.call" && event.tool === "AskUserQuestion"),
+    ).toBe(true);
+  });
+});
+
+describe("a failing test run piped into another command", () => {
+  it("comes back as not failed", async () => {
+    const replayed = await events("test-results");
+    const results = replayed.filter((event) => event.type === "tool.result");
+
+    expect(results.map((event) => event.failed)).toEqual([false, true, false]);
   });
 });

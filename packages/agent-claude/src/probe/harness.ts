@@ -17,7 +17,7 @@ import type { AgentEvent } from "@atelier/protocol";
 import { z } from "zod";
 
 import { agentEnvironment } from "../environment.ts";
-import { normalise } from "../normalise.ts";
+import { normaliser } from "../normalise.ts";
 import type { Program } from "../program.ts";
 import { writeRecording } from "../recording.ts";
 import { joinPieces, scrubber } from "../scrub.ts";
@@ -237,6 +237,7 @@ export async function createContext(input: {
     const waiters: Array<{ resolve: (turn: Turn) => void; reject: (error: Error) => void }> = [];
     let ended = false;
     let current: unknown[] = [];
+    const toEvents = normaliser();
     let failure: unknown;
 
     const canUseTool: CanUseTool = async (tool, toolInput, details) => {
@@ -287,7 +288,7 @@ export async function createContext(input: {
           if (ending.success) {
             const turn: Turn = {
               messages: current,
-              events: current.flatMap((entry) => normalise(entry)),
+              events: current.flatMap((entry) => toEvents(entry)),
               text: ending.data.result ?? "",
               failed: ending.data.is_error === true || ending.data.subtype !== "success",
             };

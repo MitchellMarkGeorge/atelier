@@ -10,6 +10,7 @@ The only package that knows Claude Code. It drives the person's own installed `c
 - `src/recording.ts` and `src/scrub.ts` keep a session as a file and clean it first.
 - `recordings/` holds sessions recorded from the real program. Tests replay them, so they spend no tokens.
 - `src/probe/` is the test script below.
+- `RESULTS.md` is what the script found: one row for each question, with the version it was asked of.
 
 ## The test script
 

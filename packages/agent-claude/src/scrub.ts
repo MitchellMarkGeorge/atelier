@@ -37,6 +37,13 @@ const REMOVED_KEYS = new Set([
   "tokenSource",
 ]);
 
+/** Numbers that say how much of a person's plan is used. They are replaced with one fixed value. */
+const PLAN_USE_KEYS = new Set(["utilization"]);
+const PLAN_USE = 0.25;
+
+/** Claude Code's own temporary folder is named after the user's number on the machine. */
+const USER_NUMBER = /\/claude-\d+\//g;
+
 /** Lists that describe what is installed on the machine. Only entries a test made are kept. */
 const INSTALLED_LISTS = new Set([
   "mcp_servers",
@@ -80,6 +87,7 @@ export function scrubber(options: ScrubOptions): (value: unknown) => unknown {
     for (const [from, to] of folders) cleaned = cleaned.replaceAll(from, to);
     for (const secret of secrets) cleaned = cleaned.replaceAll(secret, "removed");
     return cleaned
+      .replace(USER_NUMBER, "/claude-0/")
       .replace(TOKEN, "removed-token")
       .replace(EMAIL, "person@example.com")
       .replace(UUID, standIn);
@@ -87,6 +95,7 @@ export function scrubber(options: ScrubOptions): (value: unknown) => unknown {
 
   const clean = (value: unknown, key?: string): unknown => {
     if (key !== undefined && REMOVED_KEYS.has(key)) return "removed";
+    if (key !== undefined && PLAN_USE_KEYS.has(key) && typeof value === "number") return PLAN_USE;
     if (typeof value === "string") return text(value);
     if (Array.isArray(value)) {
       const entries =

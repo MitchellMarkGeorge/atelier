@@ -74,6 +74,20 @@ const Result = z.looseObject({
   usage: Usage.optional(),
 });
 
+/** Messages about work that runs beside the main conversation: a subagent, or a command in the background. */
+const Task = z.looseObject({
+  type: z.literal("system"),
+  subtype: z.enum(["task_started", "task_progress", "task_notification"]),
+  task_id: z.string(),
+  tool_use_id: z.string().optional(),
+  description: z.string().optional(),
+  subagent_type: z.string().optional(),
+  is_backgrounded: z.boolean().optional(),
+  last_tool_name: z.string().optional(),
+  status: z.enum(["completed", "failed", "stopped"]).optional(),
+  summary: z.string().optional(),
+});
+
 /** The text of a tool result, which is either a string or a list of blocks. */
 function resultText(content: unknown): string {
   if (typeof content === "string") return content;
@@ -90,9 +104,61 @@ function parent(id: string | null | undefined): { parentToolCallId?: string } {
 }
 
 /**
- * Turns one of Claude Code's messages into the events Atelier stores. A message
- * this does not know gives no events: new kinds appear with new versions, and
- * an unknown one must never stop a session.
+ * Turns Claude Code's messages into the events Atelier stores, one session at
+ * a time. A message this does not know gives no events: new kinds appear with
+ * new versions, and an unknown one must never stop a session.
+ *
+ * It remembers which pieces of background work are subagents, because only the
+ * message that starts one says so.
+ */
+export function normaliser(): (message: unknown) => AgentEvent[] {
+  const subagents = new Set<string>();
+  return (message) => {
+    const task = Task.safeParse(message);
+    if (!task.success) return normalise(message);
+    const { task_id: subagentId, subtype } = task.data;
+    if (subtype === "task_started") {
+      if (task.data.subagent_type === undefined) return [];
+      subagents.add(subagentId);
+      const { tool_use_id: toolCallId, is_backgrounded: background } = task.data;
+      return [
+        {
+          type: "subagent.started",
+          subagentId,
+          description: task.data.description ?? "",
+          kind: task.data.subagent_type,
+          ...(toolCallId === undefined ? {} : { toolCallId }),
+          ...(background === undefined ? {} : { background }),
+        },
+      ];
+    }
+    if (!subagents.has(subagentId)) return [];
+    if (subtype === "task_progress") {
+      const lastTool = task.data.last_tool_name;
+      return [
+        {
+          type: "subagent.progress",
+          subagentId,
+          description: task.data.description ?? "",
+          ...(lastTool === undefined ? {} : { lastTool }),
+        },
+      ];
+    }
+    const { summary } = task.data;
+    return [
+      {
+        type: "subagent.ended",
+        subagentId,
+        outcome: task.data.status ?? "completed",
+        ...(summary === undefined ? {} : { summary }),
+      },
+    ];
+  };
+}
+
+/**
+ * Turns one message into events without remembering anything, so it gives
+ * nothing for subagents. Use `normaliser` for a whole session.
  */
 export function normalise(message: unknown): AgentEvent[] {
   const init = Init.safeParse(message);

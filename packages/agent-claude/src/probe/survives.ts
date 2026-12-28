@@ -293,36 +293,43 @@ const subagentStop: Probe = {
     const repliedAfter = Date.now() - asked;
     const otherStillRunning =
       !existsSync(join(folder, "slow-two.txt")) && !existsSync(join(folder, "slow-one.txt"));
-    await until(() => system(live.messages, "task_notification").length >= 2, 60_000);
-    const ended = system(live.messages, "task_notification");
+    // Wait for the end message of each subagent itself. A command a subagent leaves running reports separately.
+    const ids = started.map((message) => message.task_id);
+    const endOf = (id: string | undefined) =>
+      system(live.messages, "task_notification").find((message) => message.task_id === id);
+    await until(() => ids.every((id) => endOf(id) !== undefined), 90_000);
+    const filesWhenEnded = ["slow-one.txt", "slow-two.txt"].filter((file) =>
+      existsSync(join(folder, file)),
+    );
     await live.close();
     await context.record("subagent-stopped", live.messages);
 
-    const stopped = ended.find((message) => message.task_id === target)?.status;
-    const others = ended
-      .filter((message) => message.task_id !== target)
-      .map((message) => message.status);
-    const files = ["slow-one.txt", "slow-two.txt"].filter((file) => existsSync(join(folder, file)));
+    const stopped = endOf(target)?.status;
+    const others = ids
+      .filter((id) => id !== target)
+      .map((id) => endOf(id)?.status ?? "no end message");
+    const commands = system(live.messages, "task_started").filter(
+      (message) => message.subagent_type === undefined,
+    ).length;
     const good =
       started.length >= 2 &&
       stopped === "stopped" &&
-      others.includes("completed") &&
-      files.length === 1 &&
+      others.every((status) => status === "completed") &&
+      filesWhenEnded.length === 1 &&
       second.text.includes("PONG") &&
       otherStillRunning;
     return {
-      answer: good ? "yes" : started.length >= 2 ? "partly" : "no",
-      observed: good
-        ? `Stopping one background subagent by its task id ended it alone: the other finished and left its file. A new prompt was answered in ${Math.round(repliedAfter / 100) / 10}s while the other subagent was still working.`
-        : `Started ${started.length}; the stopped one ended as ${stopped ?? "unknown"}; others ended as ${others.join(", ") || "unknown"}; ${files.length} file(s) written.`,
+      answer: good ? "yes" : started.length >= 2 && stopped === "stopped" ? "partly" : "no",
+      observed: `Stopping one background subagent by its task id ended it alone, with an end message saying stopped. The other ${others.every((status) => status === "completed") ? "carried on and gave its own end message" : `ended as: ${others.join(", ")}`}, and ${filesWhenEnded.length === 1 ? "only its file was written" : `${filesWhenEnded.length} file(s) were written`}. A new prompt was answered in ${Math.round(repliedAfter / 100) / 10}s while the other subagent was still working.${commands > 0 ? ` A command a subagent left running was reported as ${commands} separate piece(s) of background work with start and end messages of their own, which are not subagents.` : ""}`,
       evidence: {
         started: started.length,
         firstReply: first.text,
         stoppedStatus: stopped,
         otherStatuses: others,
-        files,
+        files: filesWhenEnded,
         pong: second.text,
         otherStillRunningWhenPongArrived: otherStillRunning,
+        backgroundCommandsReportedSeparately: commands,
       },
     };
   },

@@ -46,6 +46,13 @@ describe("scrubber", () => {
     });
   });
 
+  it("hides how much of the plan is used, and the user's number in a temporary folder", () => {
+    expect(clean({ utilization: 0.93, output_file: "/tmp/claude-501/task.txt" })).toEqual({
+      utilization: 0.25,
+      output_file: "/tmp/claude-0/task.txt",
+    });
+  });
+
   it("keeps only what a test installed in lists of what the machine has", () => {
     const init = {
       skills: ["my-private-skill", "atelier-test-skill"],
