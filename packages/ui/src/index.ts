@@ -75,7 +75,9 @@ export * from "./components/Toast/index.ts";
 export * from "./components/ToggleGroup/index.ts";
 export * from "./components/TopBar/index.ts";
 export * from "./components/Tooltip/index.ts";
+export * from "./components/UsageReadout/index.ts";
 export * from "./components/Welcome/index.ts";
+export * from "./components/Worklog/index.ts";
 export * from "./components/YourAgents/index.ts";
 export { cn, mergeClassName } from "./lib/cn.ts";
 export {
@@ -86,4 +88,4 @@ export {
   type Platform,
 } from "./lib/platform.tsx";
 export { useThemeType, type ThemeType } from "./lib/theme.ts";
-export { formatClock, formatDuration, formatNumber } from "./lib/time.ts";
+export { formatClock, formatDuration, formatNumber, formatTokens } from "./lib/time.ts";

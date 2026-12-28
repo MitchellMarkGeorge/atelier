@@ -25,6 +25,11 @@ export interface CheckpointMarkerProps extends Omit<ComponentProps<"div">, "chil
   unavailable?: boolean;
 }
 
+/** The diamond alone, for a heading that names a checkpoint. It is a decoration beside its number. */
+export function CheckpointDiamond() {
+  return <span aria-hidden className={styles.diamond} />;
+}
+
 /**
  * Marks a point the session can return to. A line directly under the prompt it was saved for:
  * the diamond (the only diamond in the product), the number, and "Roll back". It is a list
@@ -86,7 +91,7 @@ export function CheckpointMarker({
         {...props}
       >
         {!named && time !== undefined && <span>{time}</span>}
-        <span aria-hidden className={styles.diamond} />
+        <CheckpointDiamond />
         <span className={styles.number}>#{number}</span>
         {named && (
           <>
