@@ -1,16 +1,12 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ComponentProps,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { EditorContent, useEditor } from "@tiptap/react";
 import { cn } from "../../lib/cn.ts";
 import { IconButton } from "../Button/index.ts";
 import { Icon } from "../Icon/index.ts";
 import { AddToQueue, Close, MoveUp, Rename, Send, Stop } from "../Icon/icons.ts";
+import { composerExtensions, type ComposerKeys } from "./editor.ts";
 import styles from "./PromptComposer.module.css";
+import { toDocument, toText } from "./text.ts";
 
 /**
  * `idle` is free to take a prompt. `working` is in a turn. `subagents` has replied but left
@@ -100,7 +96,10 @@ export interface PromptComposerProps extends Omit<
   ComponentProps<"form">,
   "onSubmit" | "children" | "defaultValue"
 > {
-  /** the text, when the parent holds it */
+  /**
+   * the text, when the parent holds it. It is the Markdown string that is sent: code between
+   * backticks, fenced code blocks, and `@name` for a mention
+   */
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -112,10 +111,8 @@ export interface PromptComposerProps extends Omit<
   agentState?: ComposerAgentState;
   /** stops the agent and every subagent. Only the owner has it */
   onStop?: () => void;
-  /**
-   * `session` is pinned to the thread. `home` starts a session: larger text, and no queue.
-   */
-  variant?: "session" | "home";
+  /** the names that are chips after an `@`: people, agents and files. "Jonas", "src/cart.ts" */
+  mentions?: readonly string[];
   /** who else is writing: "Maya is writing" */
   typing?: ReactNode;
   /** the owner's `PromptComposerQueue` */
@@ -136,6 +133,9 @@ export interface PromptComposerProps extends Omit<
  * sends, or queues while the agent works. Shift+Enter adds a line. Esc stops the owner's agent.
  * The one round button is Send, Stop or Add to queue, by what the agent is doing and whether
  * there is text.
+ *
+ * The input is a Tiptap editor, so code and mentions show as they will in the thread. Its value
+ * stays a plain Markdown string. Inside a code block Enter adds a line and Mod+Enter sends.
  */
 export function PromptComposer({
   value,
@@ -145,7 +145,7 @@ export function PromptComposer({
   placeholder,
   agentState,
   onStop,
-  variant = "session",
+  mentions = [],
   typing,
   queue,
   above,
@@ -155,30 +155,58 @@ export function PromptComposer({
   className,
   ...props
 }: PromptComposerProps) {
-  const [inner, setInner] = useState(defaultValue);
-  const text = value ?? inner;
+  const [text, setText] = useState(value ?? defaultValue);
   const hasText = text.trim() !== "";
-  const setText = (next: string) => {
-    setInner(next);
-    onValueChange?.(next);
-  };
+  // what the editor last said, so a value the parent only echoes back does not reset it
+  const written = useRef(text);
+  const keys = useRef<ComposerKeys>({ submit: () => {}, stop: () => false, placeholder });
+
+  const editor = useEditor({
+    extensions: composerExtensions(keys),
+    content: toDocument(text, mentions),
+    shouldRerenderOnTransaction: false,
+    editorProps: {
+      attributes: {
+        role: "textbox",
+        "aria-multiline": "true",
+        "aria-label": placeholder,
+        class: styles.input ?? "",
+      },
+    },
+    onUpdate: ({ editor: updated }) => {
+      const next = toText(updated.getJSON());
+      written.current = next;
+      setText(next);
+      onValueChange?.(next);
+    },
+  });
+
   const submit = () => {
     if (!hasText) return;
     onSubmit?.(text);
-    setText("");
+    editor.commands.clearContent(true);
+  };
+  const busy = agentState !== undefined && agentState !== "idle";
+  keys.current = {
+    submit,
+    stop: () => {
+      if (!busy || !onStop) return false;
+      onStop();
+      return true;
+    },
+    placeholder,
   };
 
-  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-      event.preventDefault();
-      submit();
-    } else if (event.key === "Escape" && agentState !== undefined && agentState !== "idle") {
-      onStop?.();
-    }
-  };
+  // the parent set a new value: clearing after a send, or a queued prompt taken back to edit
+  useEffect(() => {
+    if (value === undefined || value === written.current) return;
+    written.current = value;
+    setText(value);
+    editor.commands.setContent(toDocument(value, mentions), { emitUpdate: false });
+  }, [editor, value, mentions]);
 
   // with no text, a busy agent can only be stopped; with text, the button sends or queues
-  const stops = !hasText && agentState !== undefined && agentState !== "idle" && onStop;
+  const stops = !hasText && busy && onStop;
   const queues = hasText && agentState === "working";
   const button = stops ? (
     <IconButton
@@ -201,7 +229,7 @@ export function PromptComposer({
   );
 
   return (
-    <div data-slot="prompt-composer" data-variant={variant} className={styles.root}>
+    <div data-slot="prompt-composer" className={styles.root}>
       {typing !== undefined && (
         <p role="status" className={styles.typing}>
           {typing}
@@ -217,15 +245,7 @@ export function PromptComposer({
       >
         {queue}
         {above !== undefined && <div className={styles.above}>{above}</div>}
-        <textarea
-          aria-label={placeholder}
-          placeholder={placeholder}
-          rows={1}
-          value={text}
-          className={styles.input}
-          onChange={(event) => setText(event.target.value)}
-          onKeyDown={onKeyDown}
-        />
+        <EditorContent editor={editor} className={styles.editor} />
         <div className={styles.bar}>
           <div className={styles.start}>{start}</div>
           {note !== undefined && <span className={styles.note}>{note}</span>}

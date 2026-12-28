@@ -28,7 +28,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Where anyone writes: the owner to their agent, everyone to each other. A typing line, the owner's queue, the input, a bar with one add button, the agent picker (or an `@` button for everyone else) and one round button that is Send or Stop, and for the owner a row beneath for what is true of the whole session. Enter sends, or queues while the agent works; Shift+Enter adds a line; Esc stops the owner's agent. This is a first version: the mention menu, slash commands and the row's own controls come with their components.",
+          "Where anyone writes: the owner to their agent, everyone to each other. A typing line, the owner's queue, the input, a bar with one add button, the agent picker (or an `@` button for everyone else) and one round button that is Send or Stop, and for the owner a row beneath for what is true of the whole session. Enter sends, or queues while the agent works; Shift+Enter adds a line; Esc stops the owner's agent. The input is a Tiptap editor whose value stays a plain Markdown string: code between backticks, fenced code blocks and `@name` mentions show as they will in the thread, and nothing else is read as Markdown. This is a first version: the mention menu, slash commands and the row's own controls come with their components.",
       },
     },
   },
@@ -90,10 +90,10 @@ export const Keyboard: Story = {
     const input = within(canvasElement).getByRole("textbox");
     await userEvent.click(input);
     await userEvent.keyboard("Add tests{Shift>}{Enter}{/Shift}for both places.");
-    await expect(input).toHaveValue("Add tests\nfor both places.");
+    await expect(input.querySelectorAll("p")).toHaveLength(2);
     await userEvent.keyboard("{Enter}");
     await expect(args.onSubmit).toHaveBeenCalledWith("Add tests\nfor both places.");
-    await expect(input).toHaveValue("");
+    await expect(input).toHaveTextContent("");
   },
 };
 
@@ -191,7 +191,44 @@ export const SendingASuggestion: Story = {
 
 /** A message to people: a note beside Send says what else it does. */
 export const MessageToPeople: Story = {
-  args: { ...owner, defaultValue: "@Jonas can you look at the copy?", note: "Invites Jonas." },
+  args: {
+    ...owner,
+    defaultValue: "@Jonas can you look at the copy?",
+    mentions: ["Jonas"],
+    note: "Invites Jonas.",
+  },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('[data-slot="mention"]')).toHaveTextContent("@Jonas");
+  },
+};
+
+const withCode =
+  "Rename `cart` to `basket` in @src/cart/MiniCart.tsx:\n```ts\nconst cart = useCart();\n```";
+
+/** Code between backticks, a fenced block and a file mention, shown as they will be in the thread. */
+export const CodeAndMentions: Story = {
+  args: { ...owner, defaultValue: withCode, mentions: ["src/cart/MiniCart.tsx"] },
+  play: async ({ args, canvasElement }) => {
+    const input = within(canvasElement).getByRole("textbox");
+    await expect(input.querySelector("pre")).toHaveTextContent("const cart = useCart();");
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Send" }));
+    // what is sent is the same string
+    await expect(args.onSubmit).toHaveBeenCalledWith(withCode);
+  },
+};
+
+/** Typing a fence and Enter opens a code block. In it Enter adds a line, and Mod+Enter sends. */
+export const TypingACodeBlock: Story = {
+  args: owner,
+  play: async ({ args, canvasElement }) => {
+    const input = within(canvasElement).getByRole("textbox");
+    await userEvent.click(input);
+    await userEvent.keyboard("```ts{Enter}const a = 1;{Enter}const b = 2;");
+    await expect(input.querySelector("pre")).toHaveTextContent("const a = 1;");
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+    await expect(args.onSubmit).toHaveBeenCalledWith("```ts\nconst a = 1;\nconst b = 2;\n```");
+  },
 };
 
 const guest = {
@@ -213,6 +250,7 @@ export const AskingYourOwnAgent: Story = {
   args: {
     ...guest,
     defaultValue: "@my-agent does this match the design?",
+    mentions: ["my-agent"],
     note: <PromptComposerPill>Only me</PromptComposerPill>,
   },
 };
@@ -222,21 +260,5 @@ export const SomeoneTyping: Story = {
   args: { ...owner, typing: "Maya is writing" },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("status")).toHaveTextContent("Maya is writing");
-  },
-};
-
-/** The Home composer: it starts a session, with larger text and no queue. */
-export const Home: Story = {
-  args: {
-    placeholder: "What should Claude work on?",
-    variant: "home",
-    agentState: "idle",
-    onSubmit: fn(),
-    start: (
-      <>
-        {add}
-        {picker}
-      </>
-    ),
   },
 };

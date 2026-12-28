@@ -66,29 +66,57 @@
     gap: var(--space-2);
     padding: var(--space-2) var(--space-3) 0;
   }
+  .editor {
+    min-width: 0;
+  }
   .input {
-    width: 100%;
-    min-height: calc(var(--text-body-leading) + 2 * var(--space-3));
+    min-height: calc(var(--text-body-leading) + var(--space-3) + var(--space-1));
     /* it grows with what is written, up to about eight lines */
     max-height: 200px;
     padding: var(--space-3) var(--space-3) var(--space-1);
-    border: 0;
-    background: transparent;
+    overflow-y: auto;
     color: var(--foreground);
     font: var(--type-body);
-    resize: none;
-    field-sizing: content;
-  }
-  .input::placeholder {
-    color: var(--muted-foreground);
-    opacity: 1;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   /* the box around it carries the ring */
   .input:focus-visible {
     outline: none;
   }
-  .root[data-variant="home"] .input {
-    font: var(--type-prompt);
+  .input p {
+    margin: 0;
+  }
+  /* what the input says while it is empty */
+  .input .empty::before {
+    float: left;
+    height: 0;
+    color: var(--muted-foreground);
+    content: attr(data-placeholder);
+    pointer-events: none;
+  }
+  .input :is(code, pre) {
+    font-family: var(--font-mono);
+    font-size: var(--text-code);
+  }
+  .input :not(pre) > code {
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-sm);
+    background: var(--muted);
+  }
+  .input pre {
+    margin: var(--space-1) 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--muted);
+    white-space: pre-wrap;
+  }
+  /* a mention is one chip, the same as in a sent message */
+  .mention {
+    padding: 0 3px;
+    border-radius: var(--space-1);
+    background: color-mix(in oklab, var(--foreground) 8%, transparent);
+    font-weight: var(--font-weight-medium);
   }
 
   .bar {
