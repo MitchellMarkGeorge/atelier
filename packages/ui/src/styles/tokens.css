@@ -134,6 +134,10 @@
   --diff-remove-strong: var(--red-200);
   --code-keyword: var(--fuchsia-700);
   --code-string: var(--sky-700);
+  --code-function: var(--violet-700);
+  --code-constant: var(--amber-700);
+  --code-comment: var(--neutral-600);
+  --code-punctuation: var(--neutral-600);
   --trust-ask: var(--neutral-600);
   --trust-ask-subtle: var(--neutral-100);
   --trust-edit: var(--sky-700);
@@ -321,6 +325,10 @@
     --diff-remove-strong: color-mix(in oklab, var(--red-400) 30%, transparent);
     --code-keyword: var(--fuchsia-300);
     --code-string: var(--sky-300);
+    --code-function: var(--violet-300);
+    --code-constant: var(--amber-300);
+    --code-comment: var(--neutral-400);
+    --code-punctuation: var(--neutral-400);
     --trust-ask: var(--neutral-300);
     --trust-ask-subtle: color-mix(in oklab, var(--white) 7%, transparent);
     --trust-edit: var(--sky-400);
@@ -403,6 +411,10 @@
   --diff-remove-strong: color-mix(in oklab, var(--red-400) 30%, transparent);
   --code-keyword: var(--fuchsia-300);
   --code-string: var(--sky-300);
+  --code-function: var(--violet-300);
+  --code-constant: var(--amber-300);
+  --code-comment: var(--neutral-400);
+  --code-punctuation: var(--neutral-400);
   --trust-ask: var(--neutral-300);
   --trust-ask-subtle: color-mix(in oklab, var(--white) 7%, transparent);
   --trust-edit: var(--sky-400);

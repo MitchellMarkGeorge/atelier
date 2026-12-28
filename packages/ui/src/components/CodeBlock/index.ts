@@ -14,4 +14,4 @@ export {
   type CodeBlockMoreProps,
   type CodeSnippetProps,
 } from "./CodeBlock.tsx";
-export { CODE_THEMES } from "./theme.ts";
+export { CODE_THEME } from "./theme.ts";
