@@ -113,6 +113,8 @@ export interface PromptComposerProps extends Omit<
   onStop?: () => void;
   /** the names that are chips after an `@`: people, agents and files. "Jonas", "src/cart.ts" */
   mentions?: readonly string[];
+  /** `home` starts a session: larger text and more room. It sits in a `PromptComposerTray` */
+  variant?: "session" | "home";
   /** who else is writing: "Maya is writing" */
   typing?: ReactNode;
   /** the owner's `PromptComposerQueue` */
@@ -147,6 +149,7 @@ export function PromptComposer({
   agentState,
   onStop,
   mentions = [],
+  variant = "session",
   typing,
   queue,
   above,
@@ -233,7 +236,7 @@ export function PromptComposer({
   );
 
   return (
-    <div data-slot="prompt-composer" className={styles.root}>
+    <div data-slot="prompt-composer" data-variant={variant} className={styles.root}>
       {typing !== undefined && (
         <p role="status" className={styles.typing}>
           {typing}
@@ -257,6 +260,26 @@ export function PromptComposer({
         </div>
       </form>
       {below !== undefined && <div className={styles.below}>{below}</div>}
+    </div>
+  );
+}
+
+export interface PromptComposerTrayProps extends ComponentProps<"div"> {
+  /** where the session will work: a `ProjectPicker`, then a `BranchPicker` */
+  where: ReactNode;
+}
+
+/** The `muted` tray under the Home composer, with the project and branch pickers on it. */
+export function PromptComposerTray({
+  where,
+  className,
+  children,
+  ...props
+}: PromptComposerTrayProps) {
+  return (
+    <div data-slot="prompt-composer-tray" className={cn(styles.tray, className)} {...props}>
+      {children}
+      <div className={styles.where}>{where}</div>
     </div>
   );
 }
