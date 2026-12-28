@@ -1,0 +1,170 @@
+/* The Changes tab: a bar, the files' changes, and the list of files on the outside edge. */
+@layer components {
+  .root {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+  }
+  .empty {
+    padding: var(--space-4);
+    color: var(--muted-foreground);
+    font: var(--type-body);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-2);
+    min-height: var(--size-topbar);
+    padding: 0 var(--space-2) 0 var(--space-3);
+    border-bottom: 1px solid var(--border);
+  }
+  .scope {
+    flex: none;
+    font: var(--type-control);
+  }
+  .summary {
+    display: inline-flex;
+    align-items: center;
+    flex: 1;
+    gap: var(--space-2);
+    min-width: 0;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    white-space: nowrap;
+  }
+  .body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+  .code {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-3);
+    overflow-y: auto;
+  }
+  .code:focus-visible {
+    outline-offset: -2px;
+  }
+  /* the list sits on the outside edge, so the code keeps its place when it opens */
+  .files {
+    flex: none;
+    /* the list's width: enough for a file name and its counts */
+    width: 240px;
+    padding: var(--space-2);
+    border-left: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .file {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    min-width: 0;
+  }
+  /* a `muted` bar that stays at the top while its file scrolls */
+  .header {
+    position: sticky;
+    top: calc(-1 * var(--space-3));
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    /* the spec's header height */
+    min-height: 34px;
+    padding: 0 var(--space-2) 0 var(--space-1);
+    border-radius: var(--radius-md);
+    background: var(--muted);
+    font: var(--type-caption);
+  }
+  .toggle {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: var(--space-1-5);
+    min-width: 0;
+    min-height: var(--size-row);
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-sm);
+    font: var(--type-body);
+    text-align: left;
+    cursor: pointer;
+  }
+  .chevron {
+    display: inline-flex;
+    flex: none;
+    color: var(--muted-foreground);
+    rotate: -90deg;
+    transition: rotate var(--duration-quick) var(--ease-out);
+  }
+  .toggle[aria-expanded="true"] .chevron {
+    rotate: 0deg;
+  }
+  .name {
+    flex: none;
+    max-width: 60%;
+    overflow: hidden;
+    font-weight: var(--font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .file[data-viewed] .name {
+    color: var(--muted-foreground);
+    font-weight: var(--font-weight-regular);
+  }
+  .folder {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .writing,
+  .commentCount,
+  .viewed {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-1-5);
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+  .viewed {
+    color: var(--foreground);
+    cursor: pointer;
+  }
+  .counts {
+    display: inline-flex;
+    flex: none;
+    gap: var(--space-1);
+    font-variant-numeric: tabular-nums;
+  }
+  .added {
+    color: var(--diff-add);
+  }
+  .removed {
+    color: var(--diff-remove);
+  }
+  .lines {
+    padding-top: var(--space-1);
+  }
+  .note {
+    padding: var(--space-2) var(--space-3);
+    color: var(--muted-foreground);
+    font: var(--type-body);
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

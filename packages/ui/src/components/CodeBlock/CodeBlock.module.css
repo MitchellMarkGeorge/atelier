@@ -124,12 +124,6 @@
     display: block;
     width: max-content;
     min-width: 100%;
-    --diffs-font-family: var(--font-mono);
-    --diffs-font-size: var(--text-code);
-    --diffs-line-height: var(--text-code-leading);
-    --diffs-tab-size: 2;
-    --diffs-light-bg: transparent;
-    --diffs-dark-bg: transparent;
   }
   .fileFrame[data-wrap] .file {
     width: auto;

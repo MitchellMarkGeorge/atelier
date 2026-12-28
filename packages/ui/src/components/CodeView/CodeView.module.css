@@ -1,0 +1,32 @@
+/*
+ * What every view drawn by @pierre/diffs shares: a code block, the file viewer and the diff.
+ * The library draws inside a shadow root and reads these variables, which map it onto the
+ * tokens. Syntax colours come from the `--code-*` tokens through the theme in `theme.ts`.
+ */
+@layer components {
+  .view {
+    display: block;
+    min-width: 0;
+    --diffs-font-family: var(--font-mono);
+    --diffs-header-font-family: var(--font-sans);
+    --diffs-font-size: var(--text-code);
+    --diffs-line-height: var(--text-code-leading);
+    --diffs-tab-size: 2;
+    /* the surface behind the view shows through it */
+    --diffs-light-bg: transparent;
+    --diffs-dark-bg: transparent;
+    --diffs-fg-number-override: var(--muted-foreground);
+    /* a diff's lines take the diff tokens: the sign, the line's tint, and the changed words */
+    --diffs-addition-color-override: var(--diff-add);
+    --diffs-deletion-color-override: var(--diff-remove);
+    --diffs-bg-addition-override: var(--diff-add-bg);
+    --diffs-bg-addition-number-override: var(--diff-add-bg);
+    --diffs-bg-addition-emphasis-override: var(--diff-add-strong);
+    --diffs-bg-deletion-override: var(--diff-remove-bg);
+    --diffs-bg-deletion-number-override: var(--diff-remove-bg);
+    --diffs-bg-deletion-emphasis-override: var(--diff-remove-strong);
+    --diffs-fg-number-addition-override: var(--diff-add);
+    --diffs-fg-number-deletion-override: var(--diff-remove);
+    --diffs-bg-separator-override: var(--muted);
+  }
+}
