@@ -10,3 +10,4 @@ export {
   type PromptComposerTrayProps,
   type QueuedPrompt,
 } from "./PromptComposer.tsx";
+export type { MenuTrigger } from "./editor.ts";

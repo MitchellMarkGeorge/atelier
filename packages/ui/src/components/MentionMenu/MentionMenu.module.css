@@ -1,0 +1,77 @@
+/* The list over the composer while someone types `@` or `/`. Rows like a Command's. */
+@layer components {
+  .menu {
+    box-sizing: border-box;
+    width: 340px;
+    max-width: 100%;
+    max-height: 340px;
+    padding: var(--space-1);
+    overflow-y: auto;
+    border-radius: var(--radius-lg);
+    background: var(--popover);
+    box-shadow:
+      0 0 0 1px var(--border),
+      var(--shadow-overlay);
+    color: var(--popover-foreground);
+  }
+  .group + .group {
+    margin-top: var(--space-1);
+    padding-top: var(--space-1);
+    border-top: 1px solid var(--border);
+  }
+  .heading {
+    padding: var(--space-1) var(--space-2);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--size-row);
+    padding: var(--space-0-5) var(--space-2);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+  .item[aria-selected="true"] {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .mark {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    color: var(--muted-foreground);
+  }
+  .words {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+  .menu[data-lines="two"] .words {
+    flex-direction: column;
+  }
+  .menu[data-lines="one"] .words {
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+  .label,
+  .note {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .label {
+    font: var(--type-body);
+  }
+  .note {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .hint {
+    flex: none;
+    font: var(--type-caption);
+  }
+}

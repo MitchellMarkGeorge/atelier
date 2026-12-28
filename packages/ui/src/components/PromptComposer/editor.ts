@@ -1,7 +1,9 @@
-import { Extension, type Editor } from "@tiptap/core";
+import { Extension, type Editor, type Range } from "@tiptap/core";
 import { Placeholder, UndoRedo } from "@tiptap/extensions";
 import { Fragment, Slice, type ResolvedPos } from "@tiptap/pm/model";
+import { PluginKey } from "@tiptap/pm/state";
 import { ReactNodeViewRenderer } from "@tiptap/react";
+import { Suggestion } from "@tiptap/suggestion";
 import { MentionNode, documentExtensions } from "./document.ts";
 import { MentionView } from "./MentionView.tsx";
 import { toDocument } from "./markdown.ts";
@@ -13,6 +15,30 @@ export interface ComposerKeys {
   /** true when it stopped the agent, so Esc is not passed on */
   stop: () => boolean;
   placeholder: string;
+}
+
+/** `@` brings someone or something into the message. `/`, at the start of a line, runs a command. */
+export type MenuTrigger = "@" | "/";
+const TRIGGERS: readonly MenuTrigger[] = ["@", "/"];
+
+/** What is being typed after an `@` or a `/`. */
+export interface MenuQuery {
+  trigger: MenuTrigger;
+  query: string;
+  /** from the trigger to the caret, which choosing a row replaces */
+  range: Range;
+  /** where the trigger is on the screen */
+  left: number | undefined;
+}
+
+/** The menu's side of the editor. Read through a ref, as the keys are. */
+export interface ComposerMenu {
+  has: (trigger: MenuTrigger) => boolean;
+  /** rows are showing, so Enter, Tab, Esc and the arrows are the menu's */
+  open: () => boolean;
+  change: (query: MenuQuery | undefined) => void;
+  /** true when the menu used the key */
+  key: (event: KeyboardEvent) => boolean;
 }
 
 const FENCE_LINE = /^```([\w+#.-]*)$/;
@@ -50,7 +76,10 @@ function openCodeBlock(editor: Editor): boolean {
  * on an empty item it leaves the list. In a code block Enter adds a line, as it does in an
  * editor. Mod+Enter sends from anywhere.
  */
-export function composerExtensions(keys: { readonly current: ComposerKeys }) {
+export function composerExtensions(
+  keys: { readonly current: ComposerKeys },
+  menu: { readonly current: ComposerMenu },
+) {
   return [
     ...documentExtensions.map((extension) =>
       // in the editor a mention is drawn by the shared component, not by a copy of its styles
@@ -74,6 +103,7 @@ export function composerExtensions(keys: { readonly current: ComposerKeys }) {
         return {
           Enter: ({ editor }) => {
             // Enter also accepts a word from an input method
+            if (menu.current.open()) return false;
             if (editor.view.composing || inCodeBlock(editor) || inList(editor)) return false;
             if (!openCodeBlock(editor)) keys.current.submit();
             return true;
@@ -85,8 +115,47 @@ export function composerExtensions(keys: { readonly current: ComposerKeys }) {
           // a hard break would leave the block, so a line in code is added by hand
           "Shift-Enter": ({ editor }) =>
             inCodeBlock(editor) ? editor.commands.newlineInCode() : false,
-          Escape: () => keys.current.stop(),
+          // with a menu open, Esc closes that and leaves the agent working
+          Escape: () => !menu.current.open() && keys.current.stop(),
         };
+      },
+    }),
+    Extension.create({
+      name: "composerMenus",
+      // before the keys of lists and lines
+      priority: 900,
+      addProseMirrorPlugins() {
+        return TRIGGERS.map((trigger) => {
+          const change = (props: {
+            query: string;
+            range: Range;
+            clientRect?: (() => DOMRect | null) | null;
+          }) =>
+            menu.current.change({
+              trigger,
+              query: props.query,
+              range: props.range,
+              left: props.clientRect?.()?.left,
+            });
+          return Suggestion({
+            editor: this.editor,
+            char: trigger,
+            pluginKey: new PluginKey(`composerMenu${trigger}`),
+            startOfLine: trigger === "/",
+            // an address has an `@` of its own: "@priya@acme.example"
+            allowToIncludeChar: trigger === "@",
+            allow: ({ state }) =>
+              menu.current.has(trigger) && !state.selection.$from.parent.type.spec.code,
+            render: () => {
+              return {
+                onStart: change,
+                onUpdate: change,
+                onExit: () => menu.current.change(undefined),
+                onKeyDown: ({ event }) => menu.current.key(event),
+              };
+            },
+          });
+        });
       },
     }),
   ];

@@ -1,10 +1,24 @@
-import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { cn } from "../../lib/cn.ts";
 import { IconButton } from "../Button/index.ts";
 import { Icon } from "../Icon/index.ts";
 import { AddToQueue, Close, MoveUp, Rename, Send, Stop } from "../Icon/icons.ts";
-import { composerExtensions, pastedText, type ComposerKeys } from "./editor.ts";
+import {
+  MentionMenu,
+  menuItemId,
+  menuItems,
+  type MentionMenuGroup,
+  type MentionMenuItem,
+} from "../MentionMenu/index.ts";
+import {
+  composerExtensions,
+  pastedText,
+  type ComposerKeys,
+  type ComposerMenu,
+  type MenuQuery,
+  type MenuTrigger,
+} from "./editor.ts";
 import styles from "./PromptComposer.module.css";
 import { toDocument, toText } from "./markdown.ts";
 
@@ -113,6 +127,13 @@ export interface PromptComposerProps extends Omit<
   onStop?: () => void;
   /** the names that are chips after an `@`: people, agents and files. "Jonas", "src/cart.ts" */
   mentions?: readonly string[];
+  /**
+   * what typing `@` or `/` offers, for what is typed after it. Called as it changes, so results
+   * that arrive later show when the parent renders again
+   */
+  menus?: Partial<Record<MenuTrigger, (query: string) => readonly MentionMenuGroup[]>>;
+  /** a row was chosen: a command to run, or someone who was mentioned */
+  onMenuPick?: (item: MentionMenuItem) => void;
   /** `home` starts a session: larger text and more room. It sits in a `PromptComposerTray` */
   variant?: "session" | "home";
   /** who else is writing: "Maya is writing" */
@@ -149,6 +170,8 @@ export function PromptComposer({
   agentState,
   onStop,
   mentions = [],
+  menus,
+  onMenuPick,
   variant = "session",
   typing,
   queue,
@@ -165,10 +188,25 @@ export function PromptComposer({
   const written = useRef(text);
   const keys = useRef<ComposerKeys>({ submit: () => {}, stop: () => false, placeholder });
   const names = useRef(mentions);
+
+  const menuId = useId();
+  const form = useRef<HTMLFormElement>(null);
+  const [typed, setTyped] = useState<MenuQuery>();
+  const groups = typed === undefined ? [] : (menus?.[typed.trigger]?.(typed.query) ?? []);
+  const items = menuItems(groups);
+  const [highlighted, setHighlighted] = useState<string>();
+  // the first row, until the arrows or the pointer say otherwise
+  const active = items.find((item) => item.id === highlighted) ?? items[0];
+  const menu = useRef<ComposerMenu>({
+    has: () => false,
+    open: () => false,
+    change: () => {},
+    key: () => false,
+  });
   names.current = mentions;
 
   const editor = useEditor({
-    extensions: composerExtensions(keys),
+    extensions: composerExtensions(keys, menu),
     content: toDocument(text, mentions).toJSON(),
     shouldRerenderOnTransaction: false,
     editorProps: {
@@ -176,10 +214,13 @@ export function PromptComposer({
         role: "textbox",
         "aria-multiline": "true",
         "aria-label": placeholder,
+        ...(menus === undefined ? {} : { "aria-autocomplete": "list" }),
         class: styles.input ?? "",
       },
       clipboardTextParser: (pasted, context) => pastedText(pasted, names.current, context),
     },
+    // a press elsewhere closes the menu. A press on it does not take the focus
+    onBlur: () => setTyped(undefined),
     onUpdate: ({ editor: updated }) => {
       const next = toText(updated.state.doc);
       written.current = next;
@@ -187,6 +228,54 @@ export function PromptComposer({
       onValueChange?.(next);
     },
   });
+
+  const pick = (item: MentionMenuItem) => {
+    if (typed === undefined) return;
+    if (item.mention !== undefined) {
+      editor
+        .chain()
+        .focus()
+        .insertContentAt(typed.range, [
+          { type: "mention", attrs: { label: item.mention } },
+          { type: "text", text: " " },
+        ])
+        .run();
+    } else if (!item.keepsText) {
+      editor.chain().focus().deleteRange(typed.range).run();
+    }
+    onMenuPick?.(item);
+  };
+  menu.current = {
+    has: (trigger) => menus?.[trigger] !== undefined,
+    open: () => active !== undefined,
+    change: (query) => {
+      setTyped(query);
+      setHighlighted(undefined);
+    },
+    key: (event) => {
+      if (active === undefined || event.isComposing) return false;
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        const next = (items.indexOf(active) + step + items.length) % items.length;
+        setHighlighted(items[next]?.id);
+        return true;
+      }
+      if (event.key !== "Enter" && event.key !== "Tab") return false;
+      pick(active);
+      return true;
+    },
+  };
+  const activeId = active === undefined ? undefined : menuItemId(menuId, active.id);
+  useEffect(() => {
+    const field = editor.view.dom;
+    if (activeId === undefined) {
+      field.removeAttribute("aria-controls");
+      field.removeAttribute("aria-activedescendant");
+    } else {
+      field.setAttribute("aria-controls", menuId);
+      field.setAttribute("aria-activedescendant", activeId);
+    }
+  }, [editor, activeId, menuId]);
 
   const submit = () => {
     if (!hasText) return;
@@ -243,6 +332,7 @@ export function PromptComposer({
         </p>
       )}
       <form
+        ref={form}
         className={cn(styles.composer, className)}
         onSubmit={(event) => {
           event.preventDefault();
@@ -250,6 +340,25 @@ export function PromptComposer({
         }}
         {...props}
       >
+        {typed !== undefined && active !== undefined && (
+          <div
+            className={styles.menu}
+            style={{
+              // over the caret, and never past the composer's end
+              left: `clamp(0px, ${Math.round((typed.left ?? 0) - (form.current?.getBoundingClientRect().left ?? 0))}px, max(0px, 100% - 340px))`,
+            }}
+          >
+            <MentionMenu
+              id={menuId}
+              label={typed.trigger === "@" ? "Mention" : "Commands"}
+              lines={typed.trigger === "@" ? "two" : "one"}
+              groups={groups}
+              active={active.id}
+              onActiveChange={setHighlighted}
+              onPick={pick}
+            />
+          </div>
+        )}
         {queue}
         {above !== undefined && <div className={styles.above}>{above}</div>}
         <EditorContent editor={editor} className={styles.editor} />
