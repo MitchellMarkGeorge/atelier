@@ -183,14 +183,6 @@ export interface CodeSnippetProps extends Omit<ComponentProps<"div">, "children"
   label?: string;
 }
 
-// The code is drawn by @pierre/diffs inside its own shadow root, where a CSS Module cannot
-// reach. The frame around it is ours, so the view itself has no fill of its own.
-// It also leaves the sideways scroll to the frame, which the keyboard can reach.
-const FILE_CSS = `
-  :host, pre, [data-code], [data-line], [data-column-content] { background: transparent !important; }
-  pre, [data-code] { overflow: visible !important; }
-`;
-
 /**
  * Code as a message and a step show it. The code itself is the `File` view of
  * `@pierre/diffs`, the same one the file viewer and the diff are built on, so all three share
@@ -244,7 +236,6 @@ export function CodeSnippet({ code, language, path, label, ...props }: CodeSnipp
             disableFileHeader: true,
             disableLineNumbers: true,
             overflow: wrap ? "wrap" : "scroll",
-            unsafeCSS: FILE_CSS,
           }}
         />
       </div>

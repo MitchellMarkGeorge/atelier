@@ -34,37 +34,13 @@ export interface FileTreeProps extends Omit<ComponentProps<"div">, "children" | 
   loadChildren?: (directory: string) => Promise<readonly string[]>;
 }
 
-// What the tree draws inside its own shadow root, where the package's stylesheet cannot be
-// reached by a CSS Module. The tokens still apply there: custom properties cross the boundary.
+// The one rule the tree's own variables cannot express. It draws its rows inside a shadow root,
+// where a CSS Module cannot reach, so this goes in through its style hook.
 const TREE_CSS = `
   /* a deleted file's name is struck through; its stats are not */
   [data-deleted] [data-item-section="content"] > [data-truncate-container] {
     color: var(--muted-foreground);
     text-decoration: line-through;
-  }
-  [data-item-section="content"] { flex: 1 1 auto; }
-  [data-item-section="decoration"] {
-    flex: 0 0 auto;
-    margin-left: auto;
-    font: var(--type-caption);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  /* a folder being read shows a spinner; the word is in the row's name */
-  [data-item-section="load-label"] { display: none; }
-  [data-item-load-state="loading"]::after {
-    content: "";
-    flex: none;
-    width: 10px;
-    height: 10px;
-    border: 1.5px solid var(--muted-foreground);
-    border-right-color: transparent;
-    border-radius: 50%;
-    animation: file-tree-spin 1s linear infinite;
-  }
-  @keyframes file-tree-spin { to { rotate: 360deg; } }
-  @media (prefers-reduced-motion: reduce) {
-    [data-item-load-state="loading"]::after { animation: none; }
   }
 `;
 
