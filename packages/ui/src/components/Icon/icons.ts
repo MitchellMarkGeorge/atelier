@@ -78,6 +78,7 @@ export {
   Plug as Tool,
   MoreHorizontal as More,
   Plus as Add,
+  RefreshCw as Regenerate,
   ScrollText as Worklog,
   Search,
   Settings,
