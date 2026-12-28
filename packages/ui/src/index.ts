@@ -52,6 +52,7 @@ export * from "./components/RepoPicker/index.ts";
 export * from "./components/Resizable/index.ts";
 export * from "./components/ReviewSummary/index.ts";
 export * from "./components/RollbackConfirm/index.ts";
+export * from "./components/RunnerCard/index.ts";
 export * from "./components/ScrollArea/index.ts";
 export * from "./components/Select/index.ts";
 export * from "./components/Separator/index.ts";

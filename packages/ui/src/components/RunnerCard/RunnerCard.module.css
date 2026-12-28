@@ -1,0 +1,78 @@
+/* A computer that sessions run on: its state, then its facts, then what can be done. */
+@layer components {
+  .name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    font: var(--type-title);
+    overflow-wrap: anywhere;
+  }
+  .name > svg {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .quiet {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .state {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    white-space: nowrap;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    font: var(--type-body);
+  }
+  .facts > dt {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .facts > dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .agents {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+  }
+  .agent {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+  }
+  .meaning {
+    margin: 0;
+    font: var(--type-body);
+  }
+  .stops {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .sessions {
+    margin: 0;
+    padding: 0;
+    font: var(--type-body);
+    list-style: none;
+  }
+}
+
+@layer overrides {
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+}
