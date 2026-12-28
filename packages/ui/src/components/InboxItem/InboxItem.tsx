@@ -2,8 +2,7 @@ import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { useRender } from "@base-ui/react/use-render";
 import { cn } from "../../lib/cn.ts";
 import { Avatar, type AvatarProps } from "../Avatar/index.ts";
-import { Icon } from "../Icon/index.ts";
-import { Inbox as InboxIcon } from "../Icon/icons.ts";
+import { EmptyState } from "../EmptyState/index.ts";
 import { StatusDot, type StatusDotState } from "../StatusDot/index.ts";
 import styles from "./InboxItem.module.css";
 
@@ -120,10 +119,8 @@ export function InboxItem({
 /** Nothing needs the viewer: what would show here. */
 export function InboxEmpty() {
   return (
-    <div data-slot="inbox-empty" className={styles.empty}>
-      <Icon icon={InboxIcon} />
-      <p className={styles.emptyTitle}>Nothing needs you</p>
-      <p className={styles.words}>Approvals, mentions and finished sessions show up here.</p>
-    </div>
+    <EmptyState illustration="inbox" title="Nothing needs you">
+      Approvals, questions, mentions and finished sessions show up here.
+    </EmptyState>
   );
 }

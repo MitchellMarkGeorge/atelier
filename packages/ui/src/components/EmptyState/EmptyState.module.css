@@ -1,0 +1,94 @@
+/* A drawing, one line, one sentence and usually one button, in the middle of an empty place. */
+@layer components {
+  .empty {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 100%;
+    padding: var(--space-6);
+    text-align: center;
+  }
+  .title {
+    margin: 0;
+    font: var(--type-display-md);
+    letter-spacing: var(--text-display-md-tracking);
+  }
+  .empty[data-size="panel"] .title {
+    font: var(--type-control);
+    letter-spacing: 0;
+  }
+  .words {
+    max-width: 290px;
+    margin: 0;
+    color: var(--muted-foreground);
+    font: var(--type-body);
+    text-wrap: balance;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  /* the drawings: 1.25px lines, and every colour a token */
+  .art {
+    flex: none;
+    width: 200px;
+    height: 120px;
+    fill: none;
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .line {
+    stroke: var(--ring);
+  }
+  .faintLine {
+    stroke: var(--border);
+  }
+  .darkLine {
+    stroke: var(--idle);
+  }
+  .accentLine {
+    stroke: var(--unread);
+  }
+  .paperLine {
+    stroke: var(--background);
+  }
+  .dashed {
+    stroke-dasharray: 3 3;
+  }
+  .paper {
+    fill: var(--background);
+  }
+  .soft {
+    fill: var(--muted);
+  }
+  .solid {
+    fill: var(--ring);
+  }
+  .bar {
+    fill: var(--border);
+  }
+  .dark {
+    fill: var(--idle);
+  }
+  .accent {
+    fill: var(--unread);
+  }
+  .tint {
+    fill: color-mix(in oklab, var(--unread) 14%, transparent);
+  }
+  .done {
+    fill: var(--success);
+  }
+  .lost {
+    fill: var(--danger);
+  }
+}

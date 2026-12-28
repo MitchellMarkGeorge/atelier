@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../DropdownMenu/index.ts";
+import { EmptyState } from "../EmptyState/index.ts";
 import { FileTree, type FileChange } from "../FileTree/index.ts";
 import { Icon } from "../Icon/index.ts";
 import { Comments, Expand, FileList, ViewOptions } from "../Icon/icons.ts";
@@ -231,9 +232,9 @@ export function DiffView({
   if (files.length === 0) {
     return (
       <section data-slot="diff-view" className={cn(styles.root, className)} {...props}>
-        <p className={styles.empty}>
-          Nothing changed yet. Each file the agent edits shows here as it happens.
-        </p>
+        <EmptyState illustration="changes" title="Nothing changed yet">
+          Each file the agent edits shows here as it happens. Your own checkout is not touched.
+        </EmptyState>
       </section>
     );
   }

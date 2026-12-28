@@ -61,6 +61,7 @@ export {
   ListPlus as AddToQueue,
   LogIn as Joined,
   KeyRound as Key,
+  WifiOff as Offline,
   LogOut as Leave,
   Maximize2 as Maximise,
   LoaderCircle as Busy,

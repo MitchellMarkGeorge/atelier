@@ -7,11 +7,6 @@
     min-height: 0;
     height: 100%;
   }
-  .empty {
-    padding: var(--space-4);
-    color: var(--muted-foreground);
-    font: var(--type-body);
-  }
   .bar {
     display: flex;
     align-items: center;
