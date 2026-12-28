@@ -31,5 +31,6 @@ pnpm check
 ## Layout
 
 - `apps/` holds the programs people run: the desktop app, the web app, the backend and Storybook.
+- `docs/` holds the [implementation plan](docs/implementation-plan.md) for the first version.
 - `packages/` holds small packages with one job each. They are used from source, with no build step of their own.
 - `.oxlintrc.json` holds the rules about which packages may import which. See [CLAUDE.md](CLAUDE.md) for the rules and the reasons.

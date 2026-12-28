@@ -2,6 +2,8 @@
 
 Atelier is a desktop and web workspace where people direct coding agents, alone or together. It is one pnpm repository of small TypeScript packages.
 
+The plan for the first version, by workstream and milestone, is in [docs/implementation-plan.md](docs/implementation-plan.md). Read the workstream you are working on before you start.
+
 ## Commands
 
 - `pnpm check` runs everything CI runs. Run it before you say work is done.
