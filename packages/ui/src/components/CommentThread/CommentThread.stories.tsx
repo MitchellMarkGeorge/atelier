@@ -252,13 +252,18 @@ const lines: CodeLines = {
   return <a href="/shop">{label}</a>;`,
 };
 
-/** The code being written, which the diffs library draws in a shadow root. */
+/**
+ * The code being written, which the diffs library draws in a shadow root. It is ready once it
+ * has focus: it is on the page a moment before its caret is, and what is typed then is lost.
+ */
 const code = (canvasElement: HTMLElement) =>
   waitFor(() => {
     const found = canvasElement
       .querySelector('[data-slot="suggest-editor"] diffs-container')
       ?.shadowRoot?.querySelector<HTMLElement>('[role="textbox"]');
-    if (!found) throw new Error("the editor is not ready");
+    if (!found || found.getRootNode() !== found.ownerDocument.activeElement?.shadowRoot) {
+      throw new Error("the editor is not ready");
+    }
     return found;
   });
 
@@ -288,7 +293,6 @@ export const SuggestingAnEdit: Story = {
     await expect(editor).toHaveAccessibleName("Your version of lines 7 to 8");
     // the lines as they were are not a suggestion yet
     await expect(canvas.getByRole("button", { name: "Add to review" })).toBeDisabled();
-    await waitFor(() => expect(editor.getRootNode()).toHaveProperty("activeElement", editor));
     typeInto(editor, "// ");
     await waitFor(() =>
       expect(canvas.getByRole("button", { name: "Add to review" })).toBeEnabled(),
@@ -305,7 +309,6 @@ export const SuggestingAnEdit: Story = {
     // left open for the picture
     await userEvent.click(canvas.getByRole("button", { name: "Suggest an edit" }));
     const again = await code(canvasElement);
-    await waitFor(() => expect(again.getRootNode()).toHaveProperty("activeElement", again));
     typeInto(again, "// ");
     // the colours are the tokens' own, and not the stand-ins the library numbers them with
     await waitFor(() => {
