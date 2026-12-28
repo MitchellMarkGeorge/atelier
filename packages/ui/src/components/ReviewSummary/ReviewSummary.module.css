@@ -1,0 +1,125 @@
+/* The generated account of a session: a header, a heading for each part, and the one action. */
+@layer components {
+  .summary {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    color: var(--foreground);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+  .title {
+    margin: 0;
+    font: var(--type-title);
+  }
+  .quiet {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .head > .quiet {
+    margin-left: auto;
+  }
+  .stale {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1-5);
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--border);
+    color: var(--warning);
+    font: var(--type-body);
+  }
+  .stale > svg {
+    flex: none;
+    margin-top: 3px;
+  }
+
+  .sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .heading {
+    margin: 0;
+    color: var(--muted-foreground);
+    font: var(--type-label);
+    font-size: var(--text-caption);
+  }
+  .prose {
+    font: var(--type-body);
+    overflow-wrap: anywhere;
+  }
+  .prose p {
+    margin: 0;
+  }
+  .prose p + p {
+    margin-top: var(--space-1);
+  }
+  .bar {
+    height: var(--space-3);
+    margin-top: var(--space-1);
+  }
+  .bar:first-child {
+    width: 90%;
+  }
+  .bar:last-child {
+    width: 60%;
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1-5);
+    min-height: var(--size-hit);
+  }
+  .line > svg {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .line[data-kind="passed"] > svg {
+    color: var(--success);
+  }
+  .line[data-kind="failed"] > svg {
+    color: var(--danger);
+  }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+  .foot:empty {
+    display: none;
+  }
+  /* what it does outside the session sits at the end, after Write it again */
+  .risk {
+    display: inline-flex;
+    align-items: center;
+    order: 1;
+    gap: var(--space-2);
+    margin-left: auto;
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
