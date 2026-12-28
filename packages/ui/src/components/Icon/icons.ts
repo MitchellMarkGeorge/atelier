@@ -13,6 +13,7 @@ export {
   Building2 as Organization,
   Blocks as Integrations,
   CircleUser as Account,
+  Clock as Soon,
   ArrowLeft as Back,
   ArrowRight as Forward,
   CalendarDays as Day,

@@ -18,7 +18,7 @@ import styles from "./RepoPicker.module.css";
 export interface PickerRow {
   id: string;
   label: string;
-  icon: IconComponent;
+  icon?: IconComponent;
   /** a second line: a path, or what choosing it means */
   description?: string;
   /** at the right: "2h", "Clone" */
@@ -92,7 +92,7 @@ export function PickerMenu({ groups, search, empty, notice, onSearchChange }: Pi
                   onClick={row.onChoose}
                   className={cn(styles.row)}
                 >
-                  <Icon icon={row.icon} />
+                  {row.icon && <Icon icon={row.icon} />}
                   <span className={styles.text}>
                     <span className={styles.name}>{row.label}</span>
                     {row.description !== undefined && (
