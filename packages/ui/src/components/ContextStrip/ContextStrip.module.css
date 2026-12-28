@@ -1,0 +1,78 @@
+/* What the agent was told: chips in a row, which opens to the brief. */
+@layer components {
+  .strip {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .row,
+  .buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1-5);
+  }
+  .brief {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    height: var(--size-hit);
+    padding: 0 var(--space-1-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--background);
+    font: var(--type-caption);
+    cursor: pointer;
+  }
+  .brief:hover {
+    background: var(--muted);
+  }
+  .chevron {
+    display: inline-flex;
+    color: var(--muted-foreground);
+    transition: rotate var(--duration-quick) var(--ease-out);
+  }
+  .brief[aria-expanded="true"] .chevron {
+    rotate: 180deg;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--size-control);
+  }
+  .title {
+    flex: 1;
+    margin: 0;
+    font: var(--type-name);
+  }
+  .quiet {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .changed {
+    color: var(--warning);
+    font: var(--type-caption);
+  }
+  .prose {
+    margin: 0;
+    font: var(--type-body);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .edit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+}

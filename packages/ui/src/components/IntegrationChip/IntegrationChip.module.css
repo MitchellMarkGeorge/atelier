@@ -1,0 +1,73 @@
+/* A link to something outside Atelier: two letters or a mark, an identifier and a short label. */
+@layer components {
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    max-width: 100%;
+    height: var(--size-hit);
+    padding: 0 var(--space-2) 0 var(--space-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--background);
+    color: var(--foreground);
+    font: var(--type-caption);
+    white-space: nowrap;
+  }
+  button.chip {
+    cursor: pointer;
+  }
+  button.chip:is(:hover, [data-popup-open]) {
+    background: var(--muted);
+  }
+  .chip[data-status="not-connected"] {
+    border-style: dashed;
+    border-color: var(--muted-foreground);
+    color: var(--muted-foreground);
+  }
+  .chip[data-status="error"] {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .glyph {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border-radius: var(--space-1);
+    overflow: hidden;
+  }
+  .glyph > :is(svg, img) {
+    width: 14px;
+    height: 14px;
+  }
+  /* the letters are drawn here, since they stand for a picture and are not part of the name */
+  .glyph[data-glyph] {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+  .glyph[data-glyph]::before {
+    font: var(--font-weight-semibold) 8px / 1 var(--font-display);
+    content: attr(data-glyph);
+  }
+  .identifier {
+    font: var(--type-code-sm);
+  }
+  .label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .state {
+    color: var(--muted-foreground);
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
