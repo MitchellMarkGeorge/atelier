@@ -24,6 +24,15 @@
     flex-direction: column;
     gap: var(--space-3);
   }
+  .page {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 680px;
+    height: 100%;
+    margin: 0 auto;
+    padding: var(--space-4) 0;
+    overflow-y: auto;
+  }
   .inDiff {
     padding: var(--space-2);
   }

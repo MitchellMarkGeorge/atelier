@@ -47,6 +47,8 @@ export interface AppSidebarProps {
   shared?: readonly SidebarSession[];
   /** the session that is shown */
   currentSessionId?: string;
+  /** a page is shown in place of a session. Home is where New session goes */
+  currentPage?: "home" | "inbox";
   /** makes a row a link: `(session) => <a href={…} />`. Without it rows are buttons */
   renderSession?: (session: SidebarSession) => ReactElement;
   onOpenSession?: (id: string) => void;
@@ -55,6 +57,7 @@ export interface AppSidebarProps {
   onProjectOpenChange?: (id: string, open: boolean) => void;
   onNewSession?: () => void;
   onSearch?: () => void;
+  /** left out while nothing is shared with the viewer or by them: there is no Inbox then */
   onInbox?: () => void;
   /** how many things in the inbox are unread */
   inboxCount?: number;
@@ -83,6 +86,7 @@ export function AppSidebar({
   projects,
   shared = [],
   currentSessionId,
+  currentPage,
   renderSession,
   onOpenSession,
   sessionActions,
@@ -137,7 +141,7 @@ export function AppSidebar({
 
       <SidebarMenu className={styles.fixed}>
         <SidebarMenuItem>
-          <SidebarMenuButton onClick={onNewSession}>
+          <SidebarMenuButton isActive={currentPage === "home"} onClick={onNewSession}>
             <Icon icon={NewSession} />
             <span className={styles.grow}>New session</span>
             <Kbd>⌘N</Kbd>
@@ -150,18 +154,20 @@ export function AppSidebar({
             <Kbd>⌘K</Kbd>
           </SidebarMenuButton>
         </SidebarMenuItem>
-        <SidebarMenuItem>
-          <SidebarMenuButton onClick={onInbox}>
-            <Icon icon={Inbox} />
-            <span className={styles.grow}>Inbox</span>
-            {inboxCount > 0 && (
-              <SidebarMenuBadge>
-                {inboxCount}
-                <span className={styles.srOnly}> unread</span>
-              </SidebarMenuBadge>
-            )}
-          </SidebarMenuButton>
-        </SidebarMenuItem>
+        {onInbox && (
+          <SidebarMenuItem>
+            <SidebarMenuButton isActive={currentPage === "inbox"} onClick={onInbox}>
+              <Icon icon={Inbox} />
+              <span className={styles.grow}>Inbox</span>
+              {inboxCount > 0 && (
+                <SidebarMenuBadge>
+                  {inboxCount}
+                  <span className={styles.srOnly}> unread</span>
+                </SidebarMenuBadge>
+              )}
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        )}
       </SidebarMenu>
 
       <SidebarContent aria-label="Sessions">
