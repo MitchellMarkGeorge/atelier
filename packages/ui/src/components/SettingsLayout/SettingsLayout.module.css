@@ -1,0 +1,152 @@
+/* Settings: a list of sections on the window, and one pane with the page. */
+@layer components {
+  .window {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    background: var(--sidebar);
+    color: var(--foreground);
+    /* it answers to its own width, as the session's frame does */
+    container-type: inline-size;
+  }
+  .frame {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+  }
+  .nav {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--space-2);
+    /* the spec's list, inside the window's own margin */
+    width: 212px;
+    padding: calc(var(--size-pane-gap) + var(--space-2)) var(--space-2) var(--space-2);
+    overflow-y: auto;
+  }
+  .pane {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    margin: var(--size-pane-gap) var(--size-pane-gap) var(--size-pane-gap) 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--background);
+    overflow: hidden;
+  }
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    /* a row's words and its control stay near enough to read as one */
+    max-width: 720px;
+    margin: 0 auto;
+    padding: var(--space-4) var(--space-6) var(--space-12);
+  }
+  .description {
+    margin: 0;
+    color: var(--muted-foreground);
+    font: var(--type-body);
+  }
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .groupHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: var(--size-control);
+  }
+  .heading {
+    margin: 0;
+    font: var(--type-name);
+  }
+  .words {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .about {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    overflow-wrap: anywhere;
+  }
+  .control {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+  .saving {
+    display: inline-flex;
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .saving > svg {
+    animation: turn 1000ms linear infinite;
+  }
+  @keyframes turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .saving > svg {
+      animation: none;
+    }
+  }
+
+  /* narrow, or zoomed in: the list goes over the page */
+  @container (max-width: 640px) {
+    .frame {
+      flex-direction: column;
+    }
+    .nav {
+      width: auto;
+      max-height: 40%;
+    }
+    .pane {
+      margin: 0 var(--size-pane-gap) var(--size-pane-gap);
+    }
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@layer overrides {
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 0;
+    padding: var(--space-3) 0;
+  }
+  .row + .row {
+    border-top: 1px solid var(--border);
+  }
+  .row .label {
+    font: var(--type-control);
+  }
+  .scroll {
+    flex: 1;
+  }
+  .back {
+    align-self: flex-start;
+  }
+  .parent {
+    margin-left: calc(-1 * var(--space-2));
+    color: var(--muted-foreground);
+  }
+}

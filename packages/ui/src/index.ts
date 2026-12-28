@@ -42,6 +42,7 @@ export * from "./components/Select/index.ts";
 export * from "./components/Separator/index.ts";
 export * from "./components/SessionListItem/index.ts";
 export * from "./components/SessionShell/index.ts";
+export * from "./components/SettingsLayout/index.ts";
 export * from "./components/Sheet/index.ts";
 export * from "./components/Sidebar/index.ts";
 export * from "./components/Skeleton/index.ts";
