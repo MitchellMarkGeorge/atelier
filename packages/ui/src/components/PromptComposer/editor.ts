@@ -1,7 +1,9 @@
 import { Extension, type Editor } from "@tiptap/core";
 import { Placeholder, UndoRedo } from "@tiptap/extensions";
 import { Fragment, Slice, type ResolvedPos } from "@tiptap/pm/model";
-import { Mention, documentExtensions } from "./document.ts";
+import { ReactNodeViewRenderer } from "@tiptap/react";
+import { MentionNode, documentExtensions } from "./document.ts";
+import { MentionView } from "./MentionView.tsx";
 import { toDocument } from "./markdown.ts";
 import styles from "./PromptComposer.module.css";
 
@@ -51,8 +53,13 @@ function openCodeBlock(editor: Editor): boolean {
 export function composerExtensions(keys: { readonly current: ComposerKeys }) {
   return [
     ...documentExtensions.map((extension) =>
-      extension.name === Mention.name
-        ? Mention.configure({ HTMLAttributes: { class: styles.mention } })
+      // in the editor a mention is drawn by the shared component, not by a copy of its styles
+      extension.name === MentionNode.name
+        ? MentionNode.extend({
+            addNodeView() {
+              return ReactNodeViewRenderer(MentionView, { as: "span" });
+            },
+          })
         : extension,
     ),
     UndoRedo,

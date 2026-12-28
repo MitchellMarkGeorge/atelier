@@ -128,13 +128,6 @@
     text-underline-offset: 2px;
     cursor: text;
   }
-  /* a mention is one chip, the same as in a sent message */
-  .mention {
-    padding: 0 3px;
-    border-radius: var(--space-1);
-    background: color-mix(in oklab, var(--foreground) 8%, transparent);
-    font-weight: var(--font-weight-medium);
-  }
 
   .bar {
     display: flex;

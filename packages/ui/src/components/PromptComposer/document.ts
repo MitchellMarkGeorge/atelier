@@ -9,15 +9,12 @@ import { Paragraph } from "@tiptap/extension-paragraph";
 import { Text } from "@tiptap/extension-text";
 
 /** A person, an agent or a file named with `@`: one chip that is typed over and deleted whole. */
-export const Mention = Node.create({
+export const MentionNode = Node.create({
   name: "mention",
   group: "inline",
   inline: true,
   atom: true,
   selectable: false,
-  addOptions() {
-    return { HTMLAttributes: {} };
-  },
   addAttributes() {
     return {
       label: {
@@ -33,7 +30,7 @@ export const Mention = Node.create({
   renderHTML({ node, HTMLAttributes }) {
     return [
       "span",
-      mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, { "data-slot": "mention" }),
+      mergeAttributes(HTMLAttributes, { "data-slot": "mention" }),
       `@${String(node.attrs.label)}`,
     ];
   },
@@ -61,7 +58,7 @@ export const documentExtensions = [
     // a typed address becomes a link only when it is a whole one, so the text sent is unchanged
     shouldAutoLink: (url) => /^https?:\/\//.test(url),
   }),
-  Mention,
+  MentionNode,
 ];
 
 export const documentSchema = getSchema(documentExtensions);
