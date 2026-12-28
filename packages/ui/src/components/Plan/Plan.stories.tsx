@@ -151,7 +151,7 @@ export const Proposed: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("region", { name: "Claude proposes a plan" })).toBeVisible();
+    await expect(canvas.getByRole("group", { name: "Claude proposes a plan" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Run this plan" })).toBeVisible();
     await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
   },

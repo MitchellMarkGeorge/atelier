@@ -1,0 +1,169 @@
+/* A request for a person, in normal chrome above the composer. */
+@layer components {
+  .card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    /* past this it scrolls inside; the thread sets it to half its own height */
+    max-height: var(--held-approval-max, none);
+    overflow: hidden;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    box-shadow: var(--shadow-lifted);
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-2);
+    min-height: var(--size-control);
+    padding: var(--space-2) var(--space-3) 0;
+  }
+  .title {
+    flex: 1;
+    min-width: 0;
+    font: var(--type-control);
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-height: 0;
+    padding: var(--space-2) var(--space-3) var(--space-3);
+    overflow-y: auto;
+  }
+  .origin {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .command {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    background: var(--muted);
+    font: var(--type-code);
+    white-space: pre;
+    user-select: text;
+  }
+  .command:focus-visible {
+    outline-offset: -2px;
+  }
+  .reason {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    font: var(--type-body);
+  }
+  .fields dt {
+    color: var(--muted-foreground);
+  }
+  .fields dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .footer {
+    display: flex;
+    align-items: center;
+    flex: none;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0 var(--space-3) var(--space-3);
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+  }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-1-5) var(--space-2);
+    border-radius: var(--radius-md);
+    font: var(--type-body);
+    cursor: pointer;
+  }
+  .option:hover,
+  .option:has([data-checked]) {
+    background: var(--muted);
+  }
+  .radio {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--space-4);
+    height: var(--space-4);
+    margin-top: var(--space-0-5);
+    border: 1px solid var(--input);
+    border-radius: var(--radius-full);
+    background: var(--card);
+  }
+  .radio[data-checked] {
+    border-color: var(--foreground);
+  }
+  .dot {
+    width: var(--space-2);
+    height: var(--space-2);
+    border-radius: var(--radius-full);
+    background: var(--foreground);
+  }
+  .optionText {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .optionDescription {
+    color: var(--muted-foreground);
+  }
+
+  .receipt {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-1-5) var(--space-3);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
+    font: var(--type-body);
+  }
+  .outcome {
+    display: inline-flex;
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .receipt[data-outcome="approved"] .outcome {
+    color: var(--success);
+  }
+  .receipt[data-outcome="refused"] .outcome {
+    color: var(--danger);
+  }
+  .receiptText {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .decision {
+    font-weight: var(--font-weight-medium);
+  }
+  .receiptTime {
+    flex: none;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    font-variant-numeric: tabular-nums;
+  }
+}
