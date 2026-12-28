@@ -35,6 +35,7 @@ export * from "./components/Mark/index.ts";
 export * from "./components/Markdown/index.ts";
 export * from "./components/Marker/index.ts";
 export * from "./components/McpServers/index.ts";
+export * from "./components/MentionMenu/index.ts";
 export * from "./components/Message/index.ts";
 export * from "./components/MessageScroller/index.ts";
 export * from "./components/Plan/index.ts";

@@ -28,7 +28,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Where anyone writes: the owner to their agent, everyone to each other. A typing line, the owner's queue, the input, a bar with one add button, the agent picker (or an `@` button for everyone else) and one round button that is Send or Stop, and for the owner a row beneath for what is true of the whole session. Enter sends, or queues while the agent works; Shift+Enter adds a line; Esc stops the owner's agent. The input is a Tiptap editor whose value stays a plain Markdown string: code between backticks, fenced code blocks, lists, links and `@name` mentions show as they will in the thread. Nothing else is read as Markdown and nothing is escaped, so `*`, `_` and `<` are sent as typed. This is a first version: the mention menu, slash commands and the row's own controls come with their components.",
+          "Where anyone writes: the owner to their agent, everyone to each other. A typing line, the owner's queue, the input, a bar with one add button, the agent picker (or an `@` button for everyone else) and one round button that is Send or Stop, and for the owner a row beneath for what is true of the whole session. Enter sends, or queues while the agent works; Shift+Enter adds a line; Esc stops the owner's agent. The input is a Tiptap editor whose value stays a plain Markdown string: code between backticks, fenced code blocks, lists, links and `@name` mentions show as they will in the thread. Nothing else is read as Markdown and nothing is escaped, so `*`, `_` and `<` are sent as typed. `@` and `/` open a `MentionMenu`.",
       },
     },
   },
