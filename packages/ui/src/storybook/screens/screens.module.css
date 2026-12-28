@@ -1,0 +1,36 @@
+/* For the whole-screen stories only. Not part of the package. */
+@layer components {
+  .screen {
+    height: 100vh;
+    min-height: 720px;
+    background: var(--sidebar);
+  }
+  .status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .tab {
+    box-sizing: border-box;
+    height: 100%;
+    padding: var(--space-3) var(--space-4);
+    overflow-y: auto;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .inDiff {
+    padding: var(--space-2);
+  }
+  .added {
+    color: var(--diff-add);
+  }
+  .removed {
+    color: var(--diff-remove);
+  }
+}

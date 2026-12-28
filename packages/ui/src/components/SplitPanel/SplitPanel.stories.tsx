@@ -238,3 +238,37 @@ export const ManyTabs: Story = {
     lower: ["worklog", "tests"],
   },
 };
+
+/** A tab's word can be seen. */
+const wide = (tab: HTMLElement) =>
+  (tab.querySelector("[data-word]")?.getBoundingClientRect().width ?? 0) > 1;
+
+/**
+ * Too narrow for every tab: they lose their word from the right, and keep their icon, count and
+ * name. The one that is shown keeps its word. With room again, the words come back.
+ */
+export const NarrowStrip: Story = {
+  render: (args) => (
+    <div data-testid="frame" style={{ width: 480, height: 300 }}>
+      <SplitPanel {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const frame = canvas.getByTestId("frame");
+    const all = canvas.getAllByRole("tab");
+    const last = all.at(-1);
+    const first = all[0];
+    if (!first || !last) throw new Error("there are no tabs");
+    await waitFor(() => expect(wide(last)).toBe(false));
+    await expect(wide(first)).toBe(true);
+    // still named, for anyone who cannot see the icon
+    await expect(last).toHaveAccessibleName("pnpm dev");
+    const list = canvas.getByRole("tablist");
+    await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth + 1);
+    frame.style.width = "900px";
+    await waitFor(() => expect(all.every(wide)).toBe(true));
+    frame.style.width = "480px";
+    await waitFor(() => expect(wide(last)).toBe(false));
+  },
+};

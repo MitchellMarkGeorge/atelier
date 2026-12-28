@@ -37,7 +37,7 @@
   .strip > * {
     -webkit-app-region: no-drag;
   }
-  /* tabs never scroll: what does not fit is cut off, and never lies over the buttons */
+  /* tabs never scroll: they lose their words first, and what still does not fit is cut off */
   .strip > [data-slot="tabs-list"] {
     flex: 0 1 auto;
     overflow: clip;

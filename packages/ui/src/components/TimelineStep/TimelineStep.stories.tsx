@@ -158,7 +158,7 @@ export const Summary: Story = {
   args: { kind: "read", verb: "Read" },
   render: () => <OneTurn startOpen={false} />,
   play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole("region", { name: "Agent turn" })).toBeVisible();
+    await expect(within(canvasElement).getByRole("group", { name: "Agent turn" })).toBeVisible();
   },
 };
 

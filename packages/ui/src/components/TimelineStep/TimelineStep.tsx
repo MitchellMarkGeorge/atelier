@@ -128,7 +128,7 @@ export function Steps({ className, ...props }: ComponentProps<"div">) {
   return <div data-slot="steps" className={cn(styles.steps, className)} {...props} />;
 }
 
-export interface TurnProps extends Omit<ComponentProps<"section">, "children"> {
+export interface TurnProps extends Omit<ComponentProps<"div">, "children"> {
   /** the agent's square. Left out when one person works alone, where it would only repeat */
   mark?: ReactNode;
   children: ReactNode;
@@ -136,8 +136,10 @@ export interface TurnProps extends Omit<ComponentProps<"section">, "children"> {
 
 /** Everything the agent did and said in answer to one prompt: its square, then the column. */
 export function Turn({ mark, className, children, ...props }: TurnProps) {
+  // a group and not a region: a long session would give the page dozens of landmarks
   return (
-    <section
+    <div
+      role="group"
       data-slot="turn"
       aria-label="Agent turn"
       className={cn(styles.turn, mark === undefined && styles.solo, className)}
@@ -145,7 +147,7 @@ export function Turn({ mark, className, children, ...props }: TurnProps) {
     >
       {mark}
       <div className={styles.turnMain}>{children}</div>
-    </section>
+    </div>
   );
 }
 

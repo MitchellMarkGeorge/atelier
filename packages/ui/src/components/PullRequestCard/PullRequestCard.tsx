@@ -343,9 +343,9 @@ export function PullRequestList({
     items.length === 0 ? null : (
       <>
         {both && (
-          <h4 id={`${id}-${key}`} className={styles.group}>
+          <h2 id={`${id}-${key}`} className={styles.group}>
             {heading}
-          </h4>
+          </h2>
         )}
         <ul
           className={styles.list}

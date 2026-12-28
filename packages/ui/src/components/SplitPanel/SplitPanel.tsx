@@ -10,7 +10,9 @@ import {
 import { Icon } from "../Icon/index.ts";
 import { Add, Close, type IconComponent } from "../Icon/icons.ts";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "../Resizable/index.ts";
-import { Tabs, TabsContent, TabsCount, TabsList, TabsTrigger } from "../Tabs/index.ts";
+import { Tabs, TabsContent, TabsCount, TabsTrigger } from "../Tabs/index.ts";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../Tooltip/index.ts";
+import { FittingTabs } from "./FittingTabs.tsx";
 import styles from "./SplitPanel.module.css";
 
 export interface PanelTab {
@@ -144,37 +146,51 @@ export function SplitPanel({
         >
           <div className={styles.strip}>
             {which === "upper" && lead}
-            <TabsList aria-label={which === "upper" ? "Panel views" : "Panel views, below"}>
-              {own.map((tab) => (
-                <ContextMenu key={tab.id}>
-                  <ContextMenuTrigger
-                    render={
-                      <TabsTrigger value={tab.id} data-tab={tab.id} onKeyDown={onKeyDown(tab)}>
-                        {tab.icon && <Icon icon={tab.icon} />}
-                        {tab.label}
-                        {tab.count !== undefined && (
-                          <TabsCount label={tab.countLabel ?? tab.count}>{tab.count}</TabsCount>
-                        )}
-                      </TabsTrigger>
-                    }
-                  />
-                  <ContextMenuContent>
-                    <DropdownMenuItem disabled={!canMove} onClick={() => move(tab, other)}>
-                      {which === "upper" ? "Move below" : "Move up"}
-                      <DropdownMenuShortcut>
-                        {which === "upper" ? "⌥⌘↓" : "⌥⌘↑"}
-                      </DropdownMenuShortcut>
-                    </DropdownMenuItem>
-                    {tab.onClose && (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={tab.onClose}>Close</DropdownMenuItem>
-                      </>
+            <FittingTabs
+              label={which === "upper" ? "Panel views" : "Panel views, below"}
+              ids={own.map((tab) => tab.id)}
+              selected={value}
+            >
+              {(id, short) => {
+                const tab = own.find((candidate) => candidate.id === id);
+                if (!tab) return null;
+                // without an icon there would be nothing left
+                const hidesWord = short && tab.icon !== undefined;
+                const trigger = (
+                  <TabsTrigger value={tab.id} data-tab={tab.id} onKeyDown={onKeyDown(tab)}>
+                    {tab.icon && <Icon icon={tab.icon} />}
+                    <span data-word className={hidesWord ? styles.srOnly : undefined}>
+                      {tab.label}
+                    </span>
+                    {tab.count !== undefined && (
+                      <TabsCount label={tab.countLabel ?? tab.count}>{tab.count}</TabsCount>
                     )}
-                  </ContextMenuContent>
-                </ContextMenu>
-              ))}
-            </TabsList>
+                  </TabsTrigger>
+                );
+                return (
+                  <ContextMenu key={tab.id}>
+                    <Tooltip disabled={!hidesWord}>
+                      <TooltipTrigger render={<ContextMenuTrigger render={trigger} />} />
+                      <TooltipContent side="bottom">{tab.label}</TooltipContent>
+                    </Tooltip>
+                    <ContextMenuContent>
+                      <DropdownMenuItem disabled={!canMove} onClick={() => move(tab, other)}>
+                        {which === "upper" ? "Move below" : "Move up"}
+                        <DropdownMenuShortcut>
+                          {which === "upper" ? "⌥⌘↓" : "⌥⌘↑"}
+                        </DropdownMenuShortcut>
+                      </DropdownMenuItem>
+                      {tab.onClose && (
+                        <>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem onClick={tab.onClose}>Close</DropdownMenuItem>
+                        </>
+                      )}
+                    </ContextMenuContent>
+                  </ContextMenu>
+                );
+              }}
+            </FittingTabs>
             {onAdd && (
               <IconButton
                 icon={Add}
@@ -183,7 +199,7 @@ export function SplitPanel({
                 onClick={() => onAdd(which)}
               />
             )}
-            <span className={styles.spacer} />
+            <span data-spacer className={styles.spacer} />
             {which === "upper"
               ? actions
               : onCloseSplit && (
