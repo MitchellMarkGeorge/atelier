@@ -136,6 +136,7 @@ export const SideBySide: Story = {
     const menu = within(document.body);
     await userEvent.click(await menu.findByRole("menuitemcheckbox", { name: "Side by side" }));
     await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(menu.queryByRole("menu")).toBeNull());
     await drawn(canvasElement, "return null;");
   },
 };

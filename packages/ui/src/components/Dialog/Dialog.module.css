@@ -1,9 +1,10 @@
 /* A panel on a scrim: 420px, `radius-xl`, a hairline ring, no shadow. From shadcn/ui's dialog and alert-dialog. */
+/* It shares one layer with menus and popovers, so whichever opened last is on top. */
 @layer components {
   .overlay {
     position: fixed;
     inset: 0;
-    z-index: 40;
+    z-index: 50;
     background: var(--overlay);
     transition: opacity var(--duration-quick) var(--ease-out);
   }
@@ -15,7 +16,7 @@
     position: fixed;
     top: 50%;
     left: 50%;
-    z-index: 40;
+    z-index: 50;
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
@@ -34,6 +35,10 @@
     transition:
       opacity var(--duration-quick) var(--ease-out),
       translate var(--duration-quick) var(--ease-out);
+  }
+  /* on top of another dialog it is narrower, so that the one behind shows around it */
+  .content[data-nested] {
+    width: 360px;
   }
   .content[data-starting-style],
   .content[data-ending-style] {

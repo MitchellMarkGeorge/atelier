@@ -1,0 +1,184 @@
+/* Sharing a session: sections with a hairline between them, in a dialog or under the people button. */
+@layer components {
+  .panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+  }
+  .section + .section,
+  .note + .section {
+    border-top: 1px solid var(--border);
+  }
+  .heading {
+    margin: 0;
+    color: var(--muted-foreground);
+    font: var(--type-label);
+    font-size: var(--text-caption);
+  }
+  .note {
+    margin: 0;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .panel > .note {
+    padding: 0 var(--space-4) var(--space-3);
+  }
+
+  .key {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--muted);
+  }
+  .keyWords {
+    margin: 0;
+    font: var(--type-body);
+    overflow-wrap: anywhere;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .people {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .person {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 34px;
+  }
+  .name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font: var(--type-body);
+    text-overflow: ellipsis;
+  }
+  .quiet,
+  .second {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .second {
+    display: block;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--size-control);
+    cursor: pointer;
+  }
+  .option:has([data-disabled]) {
+    cursor: not-allowed;
+  }
+  .option > svg,
+  .locked > svg {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .address {
+    flex: 1;
+    min-width: 0;
+    height: var(--size-control);
+    padding: 0 var(--space-2);
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    font: var(--type-code);
+    line-height: calc(var(--size-control) - 2px);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    user-select: all;
+  }
+  .locked {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    font: var(--type-body);
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@layer overrides {
+  /* the sections bring their own padding, so their lines reach both edges */
+  .surface {
+    gap: 0;
+    padding: 0;
+  }
+  .menu {
+    width: 380px;
+    max-width: calc(100vw - 2 * var(--space-4));
+    max-height: var(--available-height);
+    overflow-y: auto;
+  }
+  .title {
+    padding: var(--space-4) var(--space-12) var(--space-1) var(--space-4);
+    font: var(--type-title);
+  }
+  /* the invite field is an input until something is typed in it */
+  .invite {
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    background: transparent;
+  }
+  .invite > :first-child {
+    height: calc(var(--size-control) - 2px);
+    border-bottom: 0;
+  }
+  .invite:has(input:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: -1px;
+  }
+  /* invited, not here yet: a dashed outline in place of the fill, with initials that can be read */
+  .waiting {
+    border: 1px dashed var(--muted-foreground);
+    background: transparent;
+    color: var(--muted-foreground);
+  }
+  .toggle {
+    align-items: center;
+  }
+  .stop {
+    align-self: flex-start;
+    margin-left: calc(-1 * var(--space-2));
+    color: var(--danger);
+  }
+  .facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .facts strong {
+    color: var(--foreground);
+    font-weight: var(--font-weight-medium);
+  }
+}
