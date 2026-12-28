@@ -1,0 +1,164 @@
+import { useEffect, useRef, type ComponentProps } from "react";
+import type { FileTreeRowDecoration, GitStatusEntry } from "@pierre/trees";
+import { FileTree as TreePrimitive, useFileTree } from "@pierre/trees/react";
+import { cn } from "../../lib/cn.ts";
+import styles from "./FileTree.module.css";
+
+export interface FileChange {
+  /** a file, or a folder (ending in "/") for the sum of what is inside it */
+  path: string;
+  status: "new" | "modified" | "deleted";
+  added?: number;
+  removed?: number;
+}
+
+export interface FileTreeProps extends Omit<ComponentProps<"div">, "children" | "onSelect"> {
+  /** every file's path from the repository's root. An empty folder ends in "/" */
+  paths: readonly string[];
+  /** the tree's name: "Changed files", "Files" */
+  label: string;
+  /** what changed in the session. Each file shows its status letter and its `+N −M` */
+  changes?: readonly FileChange[];
+  /** the path of the file that is open */
+  selected?: string;
+  onSelect?: (path: string) => void;
+  /** the folders that start open, or "open" for all of them */
+  defaultExpanded?: readonly string[] | "open";
+  /** the path of the file the agent is in now */
+  editing?: string;
+  /** the runner is offline: the tree stays as last seen, and says so */
+  stale?: boolean;
+  /** folders (ending in "/") whose contents are read from the runner when they open */
+  unloaded?: readonly string[];
+  /** reads a folder's direct children from the runner, as full paths */
+  loadChildren?: (directory: string) => Promise<readonly string[]>;
+}
+
+const GIT_STATUS = { new: "added", modified: "modified", deleted: "deleted" } as const;
+
+// The tree marks each changed file with its status letter (A, M, D) and colours its name. A
+// folder's entry is only the sum of its files, so it has no status of its own.
+function gitStatusOf(changes: readonly FileChange[] | undefined): GitStatusEntry[] {
+  return (changes ?? [])
+    .filter((change) => !change.path.endsWith("/"))
+    .map((change) => ({ path: change.path, status: GIT_STATUS[change.status] }));
+}
+
+function decorationOf(
+  change: FileChange | undefined,
+  editing: boolean,
+): FileTreeRowDecoration | null {
+  const parts: { text: string; color?: string }[] = [];
+  const words: string[] = [];
+  if (editing) {
+    parts.push({ text: "●", color: "var(--working)" });
+    words.push("The agent is editing this file");
+  }
+  if (change) {
+    if (change.added !== undefined) {
+      parts.push({ text: `+${change.added}`, color: "var(--diff-add)" });
+      words.push(`${change.added} added`);
+    }
+    if (change.removed !== undefined) {
+      parts.push({ text: `−${change.removed}`, color: "var(--diff-remove)" });
+      words.push(`${change.removed} removed`);
+    }
+  }
+  if (parts.length === 0) return null;
+  // the tree lays parts out as flex items, which would swallow a plain space between them
+  const spaced = parts.flatMap((part, index) =>
+    index === 0 ? [part] : [{ text: "\u00A0" }, part],
+  );
+  return { text: parts.map((part) => part.text).join(" "), title: words.join(", "), parts: spaced };
+}
+
+/**
+ * The files of the session's working tree, or only the ones that changed. A changed file shows
+ * its status letter (A for new, M for changed, D for deleted) and `+N −M`. Folders with one child folder
+ * collapse into a single row ("src/cart"). The tree itself is `@pierre/trees`: it draws only
+ * the rows in view, so a whole repository stays fast, and arrow keys follow the tree pattern.
+ * Give it a height; it scrolls inside it.
+ */
+export function FileTree({
+  paths,
+  label,
+  changes,
+  selected,
+  onSelect,
+  defaultExpanded,
+  editing,
+  stale = false,
+  unloaded,
+  loadChildren,
+  className,
+  ...props
+}: FileTreeProps) {
+  // the tree keeps the callbacks it is first given, so they read what changes through a ref
+  const live = useRef({ changes, editing, onSelect, selected });
+  live.current = { changes, editing, onSelect, selected };
+
+  const { model } = useFileTree({
+    paths,
+    flattenEmptyDirectories: true,
+    density: "compact",
+    icons: "minimal",
+    ...(defaultExpanded === "open"
+      ? { initialExpansion: "open" as const }
+      : { initialExpandedPaths: defaultExpanded ?? [] }),
+    ...(selected === undefined ? {} : { initialSelectedPaths: [selected] }),
+    ...(unloaded ? { unloadedDirectories: unloaded } : {}),
+    gitStatus: gitStatusOf(changes),
+    renderRowDecoration: ({ row }) =>
+      decorationOf(
+        live.current.changes?.find((change) => change.path === row.path),
+        row.path === live.current.editing,
+      ),
+    onSelectionChange: (selection) => {
+      const path = selection.at(-1);
+      if (path === undefined || path.endsWith("/") || path === live.current.selected) return;
+      live.current.onSelect?.(path);
+    },
+  });
+
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) return;
+    model.resetPaths(paths);
+  }, [model, paths]);
+  useEffect(() => {
+    if (first.current) return;
+    model.setGitStatus(gitStatusOf(changes));
+    model.render({});
+  }, [model, changes, editing]);
+  useEffect(() => {
+    if (first.current) return;
+    if (selected === undefined) model.restoreSelection([], null);
+    else model.getItem(selected)?.select();
+  }, [model, selected]);
+  useEffect(() => {
+    first.current = false;
+  }, []);
+
+  useEffect(() => {
+    if (!loadChildren) return undefined;
+    const connection = model.loadOnExpand(async (directory) => ({
+      paths: [...(await loadChildren(directory))],
+    }));
+    return () => connection.dispose();
+  }, [model, loadChildren]);
+
+  return (
+    <div
+      data-slot="file-tree"
+      data-stale={stale || undefined}
+      className={cn(styles.root, className)}
+      {...props}
+    >
+      {stale && (
+        <p className={styles.stale}>The runner is offline. This is the tree as last seen.</p>
+      )}
+      {/* the tree inside takes no name of its own, so the group around it carries one */}
+      <TreePrimitive model={model} role="group" aria-label={label} className={styles.tree} />
+    </div>
+  );
+}

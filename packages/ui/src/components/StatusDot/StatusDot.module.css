@@ -1,0 +1,23 @@
+/* State: one dot, five colours. */
+@layer components {
+  .dot {
+    display: inline-block;
+    flex: none;
+    width: var(--space-2);
+    height: var(--space-2);
+    border-radius: var(--radius-full);
+    background: var(--idle);
+  }
+  .dot[data-state="working"] {
+    background: var(--working);
+  }
+  .dot[data-state="waiting"] {
+    background: var(--warning);
+  }
+  .dot[data-state="done"] {
+    background: var(--success);
+  }
+  .dot[data-state="failed"] {
+    background: var(--danger);
+  }
+}

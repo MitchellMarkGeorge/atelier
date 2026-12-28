@@ -73,9 +73,7 @@
     margin: 0;
     padding: var(--space-2) 0;
     overflow: auto;
-    font: var(--type-code-sm);
-    /* the spec gives code a 17px line, one more than `code-sm` */
-    line-height: 17px;
+    font: var(--type-code);
     text-align: start;
     white-space: pre;
     tab-size: 2;
@@ -105,44 +103,36 @@
   .code:not(:has(> .line)) {
     padding: 0 var(--space-3);
   }
-  .content[data-numbered] .code {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
   .line {
     display: block;
     min-width: 0;
     min-height: 1lh;
     padding: 0 var(--space-3);
   }
-  .lineContent {
+  /* the library's file view: our mono face and code size, and no fill of its own */
+  .fileFrame {
     min-width: 0;
+    padding: var(--space-1) 0;
+    overflow-x: auto;
   }
-  .content[data-numbered] .line {
-    display: grid;
-    grid-column: span 2;
-    grid-template-columns: subgrid;
-    column-gap: var(--space-3);
-    counter-increment: line;
+  /* the ring sits inside the block, where the block's own edge cannot clip it */
+  .fileFrame:focus-visible {
+    outline-offset: -2px;
+    border-radius: inherit;
   }
-  .content[data-numbered] .line::before {
-    /* the empty alternative keeps a screen reader from reading the number */
-    content: counter(line) / "";
-    min-width: 2ch;
-    color: var(--muted-foreground);
-    text-align: end;
-    user-select: none;
+  .file {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+    --diffs-font-family: var(--font-mono);
+    --diffs-font-size: var(--text-code);
+    --diffs-line-height: var(--text-code-leading);
+    --diffs-tab-size: 2;
+    --diffs-light-bg: transparent;
+    --diffs-dark-bg: transparent;
   }
-  .highlighted {
-    background: color-mix(in oklab, var(--muted) 50%, transparent);
-    box-shadow: inset 2px 0 0 var(--ring);
-  }
-
-  .keyword {
-    font-weight: var(--font-weight-medium);
-  }
-  .comment {
-    color: var(--muted-foreground);
+  .fileFrame[data-wrap] .file {
+    width: auto;
   }
 
   .footer {

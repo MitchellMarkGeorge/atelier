@@ -1,0 +1,52 @@
+/* A tree of files: 24px rows, indented 14px a level. The rows are drawn by @pierre/trees. */
+@layer components {
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+  }
+  .stale {
+    flex: none;
+    padding: 0 var(--space-2);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  /* the tree reads its look from these, which map it onto the tokens */
+  .tree {
+    flex: 1;
+    min-height: 0;
+    --trees-bg-override: transparent;
+    --trees-fg-override: var(--foreground);
+    --trees-fg-muted-override: var(--muted-foreground);
+    --trees-bg-muted-override: color-mix(in oklab, var(--muted) 60%, transparent);
+    --trees-accent-override: var(--muted);
+    --trees-border-color-override: var(--border);
+    --trees-selected-bg-override: var(--muted);
+    --trees-selected-fg-override: var(--foreground);
+    --trees-selected-focused-border-color-override: var(--ring);
+    --trees-focus-ring-color-override: var(--ring);
+    --trees-focus-ring-width-override: 2px;
+    --trees-focus-ring-offset-override: -2px;
+    --trees-border-radius-override: var(--radius-sm);
+    --trees-font-family-override: var(--font-sans);
+    --trees-font-size-override: var(--text-body);
+    /* the status letters take the diff's colours: A as added, D as removed, M quiet */
+    --trees-status-added-override: var(--diff-add);
+    --trees-status-untracked-override: var(--diff-add);
+    --trees-status-deleted-override: var(--diff-remove);
+    --trees-status-modified-override: var(--muted-foreground);
+    /* the spec's indent: 14px for each level */
+    --trees-level-gap-override: 14px;
+    --trees-icon-width-override: 14px;
+    --trees-item-row-gap-override: var(--space-1-5);
+    --trees-item-padding-x-override: var(--space-2);
+    --trees-padding-inline-override: 0;
+    --trees-item-margin-x-override: 0;
+  }
+  .root[data-stale] .tree {
+    --trees-fg-override: var(--muted-foreground);
+  }
+}

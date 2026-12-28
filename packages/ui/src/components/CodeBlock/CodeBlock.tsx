@@ -1,12 +1,12 @@
-import { useEffect, useId, useState, type ComponentProps, type ReactNode } from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { File } from "@pierre/diffs/react";
 import { cn } from "../../lib/cn.ts";
+import { useThemeType } from "../../lib/theme.ts";
 import { formatNumber } from "../../lib/time.ts";
 import { IconButton, type IconButtonProps } from "../Button/index.ts";
 import { Icon } from "../Icon/index.ts";
 import { Check, CodeFile, Copy, Expand, Wrap } from "../Icon/icons.ts";
-import type { CodeToken } from "./highlighter.ts";
-import { useHighlightedCode } from "./useHighlightedCode.ts";
+import { CODE_THEME } from "./theme.ts";
 import styles from "./CodeBlock.module.css";
 
 /**
@@ -90,24 +90,16 @@ export interface CodeBlockContentProps extends Omit<ComponentProps<"pre">, "aria
   label: string;
   /** long lines wrap; otherwise the block scrolls sideways */
   wrap?: boolean;
-  /** number the lines. The numbers are drawn by the stylesheet, so they are never copied */
-  lineNumbers?: boolean;
-  /** the number of the first line */
-  startLine?: number;
 }
 
 /**
  * The code itself, in Geist Mono. It is a named region that takes focus, so the keyboard can
- * scroll it. Its children are `CodeBlockLine`s, or plain text when the lines need no number
- * or mark.
+ * scroll it. Its children are `CodeBlockLine`s, or plain text.
  */
 export function CodeBlockContent({
   className,
   label,
   wrap = false,
-  lineNumbers = false,
-  startLine = 1,
-  style,
   children,
   ...props
 }: CodeBlockContentProps) {
@@ -115,12 +107,10 @@ export function CodeBlockContent({
     <pre
       data-slot="code-block-content"
       data-wrap={wrap || undefined}
-      data-numbered={lineNumbers || undefined}
       role="region"
       aria-label={label}
       dir="ltr"
       tabIndex={0}
-      style={{ counterReset: `line ${startLine - 1}`, ...style }}
       className={cn(styles.content, className)}
       {...props}
     >
@@ -131,24 +121,8 @@ export function CodeBlockContent({
   );
 }
 
-export const codeBlockLineVariants = cva(styles.line, {
-  variants: {
-    /** `highlighted` marks a line: a `ring` bar on its left */
-    variant: { default: undefined, highlighted: styles.highlighted },
-  },
-  defaultVariants: { variant: "default" },
-});
-
-export type CodeBlockLineProps = ComponentProps<"span"> &
-  VariantProps<typeof codeBlockLineVariants>;
-
 /** One line of code. */
-export function CodeBlockLine({
-  className,
-  variant = "default",
-  children,
-  ...props
-}: CodeBlockLineProps) {
+export function CodeBlockLine({ className, children, ...props }: ComponentProps<"span">) {
   // An empty line holds a newline, so copying a selection keeps blank lines.
   const empty =
     children === undefined ||
@@ -156,30 +130,9 @@ export function CodeBlockLine({
     children === "" ||
     (Array.isArray(children) && children.length === 0);
   return (
-    <span
-      data-slot="code-block-line"
-      data-variant={variant}
-      className={codeBlockLineVariants({ variant, className })}
-      {...props}
-    >
-      <span data-slot="code-block-line-content" className={styles.lineContent}>
-        {empty ? "\n" : children}
-      </span>
+    <span data-slot="code-block-line" className={cn(styles.line, className)} {...props}>
+      {empty ? "\n" : children}
     </span>
-  );
-}
-
-/** A line's tokens: a keyword is heavier and a comment is quieter. */
-export function CodeBlockTokens({ tokens }: { tokens: readonly CodeToken[] }) {
-  return tokens.map((token, index) =>
-    token.kind ? (
-      // oxlint-disable-next-line react/no-array-index-key -- tokens have no identity but their place
-      <span key={index} data-token={token.kind} className={styles[token.kind]}>
-        {token.text}
-      </span>
-    ) : (
-      token.text
-    ),
   );
 }
 
@@ -222,43 +175,26 @@ export function CodeBlockMore({
 
 export interface CodeSnippetProps extends Omit<ComponentProps<"div">, "children"> {
   code: string;
-  /** "tsx", "json", "bash". A language that is not known is drawn plain */
+  /** the file's extension or its language's usual one: "tsx", "json", "sh" */
   language?: string;
-  /** the file the code is from. It becomes a header with wrap and copy, and names the region */
+  /** the file the code is from. It becomes a header with wrap and copy, and names the block */
   path?: string;
-  lineNumbers?: boolean;
-  startLine?: number;
-  /** the numbers of the lines to mark */
-  marked?: readonly number[];
-  /** longer code than this is cut, with a row to show it all */
-  collapseAfter?: number;
-  /** the region's name when there is no path */
+  /** the block's name when there is no path */
   label?: string;
 }
 
 /**
- * Code as the thread, a step and the file viewer show it. With a `path` it has a header;
- * without one, copy shows on hover. It scrolls sideways, or wraps when toggled, and code past
- * 24 lines is cut until asked for.
+ * Code as a message and a step show it. The code itself is the `File` view of
+ * `@pierre/diffs`, the same one the file viewer and the diff are built on, so all three share
+ * one highlighter, theme and type. With a `path` it has a header; without one, copy shows on
+ * hover. It scrolls sideways, or wraps when toggled.
  */
-export function CodeSnippet({
-  code,
-  language,
-  path,
-  lineNumbers = false,
-  startLine = 1,
-  marked,
-  collapseAfter = 24,
-  label,
-  ...props
-}: CodeSnippetProps) {
+export function CodeSnippet({ code, language, path, label, ...props }: CodeSnippetProps) {
   const [wrap, setWrap] = useState(false);
-  const [expanded, setExpanded] = useState(false);
-  const contentId = useId();
-  const lines = useHighlightedCode(code, language);
-  const cut = lines.length > collapseAfter;
-  const shown = cut && !expanded ? lines.slice(0, collapseAfter) : lines;
+  const themeType = useThemeType();
   const copy = <CodeBlockCopyButton value={code} />;
+  // the view works out the language from the file's name
+  const name = path ?? (language === undefined ? "code.txt" : `code.${language}`);
 
   return (
     <CodeBlock {...props}>
@@ -282,31 +218,27 @@ export function CodeSnippet({
           </CodeBlockActions>
         </CodeBlockHeader>
       )}
-      <CodeBlockContent
-        id={contentId}
-        label={path ?? label ?? "Code"}
-        wrap={wrap}
-        lineNumbers={lineNumbers}
-        startLine={startLine}
+      <div
+        role="group"
+        aria-label={path ?? label ?? "Code"}
+        // a long line scrolls sideways here, so the keyboard must be able to reach it
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+        data-wrap={wrap || undefined}
+        className={styles.fileFrame}
       >
-        {shown.map((tokens, index) => (
-          <CodeBlockLine
-            // oxlint-disable-next-line react/no-array-index-key -- a line is its number
-            key={index}
-            variant={marked?.includes(startLine + index) ? "highlighted" : "default"}
-          >
-            <CodeBlockTokens tokens={tokens} />
-          </CodeBlockLine>
-        ))}
-      </CodeBlockContent>
-      {cut && (
-        <CodeBlockMore
-          expanded={expanded}
-          total={lines.length}
-          aria-controls={contentId}
-          onClick={() => setExpanded(!expanded)}
+        <File
+          file={{ name, contents: code.endsWith("\n") ? code.slice(0, -1) : code }}
+          className={cn(styles.file)}
+          options={{
+            theme: CODE_THEME,
+            themeType,
+            disableFileHeader: true,
+            disableLineNumbers: true,
+            overflow: wrap ? "wrap" : "scroll",
+          }}
         />
-      )}
+      </div>
     </CodeBlock>
   );
 }
