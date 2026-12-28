@@ -124,11 +124,6 @@
       rotate: 360deg;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .state[data-tone="busy"] svg {
-      animation: none;
-    }
-  }
 
   .facts {
     display: flex;

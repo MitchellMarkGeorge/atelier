@@ -96,11 +96,6 @@
       rotate: 360deg;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .saving > svg {
-      animation: none;
-    }
-  }
 
   /* narrow, or zoomed in: the list goes over the page */
   @container (max-width: 640px) {
