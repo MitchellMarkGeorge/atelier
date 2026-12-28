@@ -73,7 +73,7 @@ export function StatusLine({ state, children }: { state: StatusDotState; childre
 }
 
 /** The sidebar's button, at the start of the strip while the sidebar is hidden. */
-function Lead() {
+export function Lead() {
   const { open } = useSidebar();
   return open ? null : <SidebarTrigger />;
 }
@@ -142,6 +142,7 @@ export interface SessionScreenProps {
   ready?: boolean;
   onShare?: () => void;
   onReady?: () => void;
+  onNewSession?: () => void;
   /** a dialog over the screen */
   children?: ReactNode;
 }
@@ -167,6 +168,7 @@ export function SessionScreen({
   ready = false,
   onShare,
   onReady,
+  onNewSession = () => {},
   children,
 }: SessionScreenProps) {
   const [panel, setPanel] = useState<PanelState>(firstPanel);
@@ -297,13 +299,14 @@ export function SessionScreen({
         sidebar={
           <AppSidebar
             projects={sidebar.projects ?? projects()}
-            {...(shared ? { toReview, shared: sidebar.shared ?? sharedWithMe } : {})}
+            {...(shared
+              ? { toReview, shared: sidebar.shared ?? sharedWithMe, onInbox: () => {} }
+              : {})}
             currentSessionId="empty-cart"
             account={viewer}
             inboxCount={sidebar.inbox ?? 0}
-            onNewSession={() => {}}
+            onNewSession={onNewSession}
             onSearch={() => {}}
-            onInbox={() => {}}
             onOpenFolder={() => {}}
             onSettings={() => {}}
             onOpenSession={() => {}}
