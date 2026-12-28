@@ -70,7 +70,7 @@ const actions = (
   </>
 );
 
-/** The window, which shows between the two sheets. */
+/** The window, which shows between the two panes. */
 function Window({ children }: { children: ReactNode }) {
   return <div style={{ height: 520, padding: 8, background: "var(--sidebar)" }}>{children}</div>;
 }
@@ -84,7 +84,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The panel: one sheet of tabs, or two, one above the other, so Changes can sit over a terminal or Worklog over Tests. Each sheet has its own corners, outline and strip, and the window shows in the gap. The gap is a `separator` that drags and moves with the arrow keys; a double-click makes the sheets even, and each keeps at least 160px. A tab moves to the other sheet from its menu (right-click or Shift+F10) or with ⌥⌘↓ and ⌥⌘↑; the move is announced and focus goes with the tab. The upper strip keeps Open in your editor, Expand and Close workspace; the lower one ends with a ×. Resizing is `react-resizable-panels`. This is a first version: dragging a tab to split or to reorder, and tabs that lose their word when they do not fit, are not built.",
+          "The panel: one pane of tabs, or two, one above the other, so Changes can sit over a terminal or Worklog over Tests. Each pane has its own corners, outline and strip, and the window shows in the gap. The gap is a `separator` that drags and moves with the arrow keys; a double-click makes the panes even, and each keeps at least 160px. A tab moves to the other pane from its menu (right-click or Shift+F10) or with ⌥⌘↓ and ⌥⌘↑; the move is announced and focus goes with the tab. The upper strip keeps Open in your editor, Expand and Close workspace; the lower one ends with a ×. Resizing is `react-resizable-panels`. This is a first version: dragging a tab to split or to reorder, and tabs that lose their word when they do not fit, are not built.",
       },
     },
   },
@@ -101,8 +101,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** One sheet: the panel as it usually is. */
-export const OneSheet: Story = {
+/** One pane: the panel as it usually is. */
+export const OnePane: Story = {
   args: { selected: "changes" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -116,7 +116,7 @@ export const OneSheet: Story = {
   },
 };
 
-/** Two sheets: Changes with a terminal under it. */
+/** Two panes: Changes with a terminal under it. */
 export const Split: Story = {
   args: { selected: "changes", lower: ["tests", "terminal"], lowerSelected: "terminal" },
   play: async ({ args, canvasElement }) => {
@@ -130,7 +130,7 @@ export const Split: Story = {
     );
     // only the upper strip has the panel's own buttons
     await expect(within(below).queryByRole("button", { name: "Expand" })).toBeNull();
-    const gap = canvas.getByRole("separator", { name: "Resize the panel’s two sheets" });
+    const gap = canvas.getByRole("separator", { name: "Resize the panel’s two panes" });
     await expect(gap).toHaveAttribute("aria-valuenow");
     await userEvent.click(within(below).getByRole("button", { name: "Close the split" }));
     await expect(args.onCloseSplit).toHaveBeenCalled();

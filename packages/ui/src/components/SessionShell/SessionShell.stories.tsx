@@ -400,7 +400,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The frame of the session screen: the sidebar on the window, then two sheets, the conversation and the panel, 8px apart and from the edge. The conversation is always on the left and the panel on the right, and every participant gets the same frame. The gap between the sheets drags, and the panel keeps at least 480px. Either side can be hidden, and the panel can take the conversation's space. The frame answers to its own width: below 1280px the sidebar hides, and below 900px the panel becomes a sheet over the conversation. F6 moves between the sidebar, the conversation and the panel. The stories fill the frame with the real components; what they say is made up.",
+          "The frame of the session screen: the sidebar on the window, then two panes, the conversation and the panel, 8px apart and from the edge. The conversation is always on the left and the panel on the right, and every participant gets the same frame. The gap between the panes drags, and the panel keeps at least 480px. Either side can be hidden, and the panel can take the conversation's space. The frame answers to its own width: below 1280px the sidebar hides, and below 900px the panel becomes a sheet over the conversation. F6 moves between the sidebar, the conversation and the panel. The stories fill the frame with the real components; what they say is made up.",
       },
     },
   },
@@ -505,7 +505,7 @@ export const PanelSplit: Story = {
   },
 };
 
-/** Narrower than 1280px: the sidebar hides and both sheets stay. */
+/** Narrower than 1280px: the sidebar hides and both panes stay. */
 export const Narrower: Story = {
   args: { width: 1100 },
   play: async ({ canvasElement }) => {

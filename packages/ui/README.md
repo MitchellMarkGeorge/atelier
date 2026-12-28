@@ -21,6 +21,7 @@ import { PlatformProvider, TooltipProvider } from "@atelier/ui";
 - **Light is the default theme.** Dark follows the system, or `data-theme="dark"` on `<html>`. `data-motion="reduce"` does what the system's reduced motion setting does.
 - **`src/styles/reset.css` is the global reset.** It also paints the page, sets the one 13px text size and draws the focus ring: 2px of `ring`, 2px away, on everything that takes keyboard focus. A component does not remove it.
 - **Styles are CSS Modules.** Each `*.module.css` puts its rules in `@layer components { … }`, so an app's plain class beats a component's whatever order the stylesheets load in. A component that restyles a part of another component puts those rules in `@layer overrides`. The order is in `src/styles/layers.css`.
+- **A pane is a surface; a `Sheet` is a component.** The conversation and the panel are panes: `background`, a `border` outline and `radius-xl`, lying on the window `size-pane-gap` apart. `Sheet` is only what slides over the page from an edge.
 - **A number that is not a token is the exception.** Where a spec gives one (a badge is 20px tall), it is written once with a comment saying why.
 
 ## A component's folder

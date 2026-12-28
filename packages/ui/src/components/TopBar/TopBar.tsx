@@ -21,7 +21,7 @@ export interface TopBarProps extends ComponentProps<"header"> {
 }
 
 /**
- * The strip at the top of a sheet. On the conversation it names the session and holds what is
+ * The strip at the top of a pane. On the conversation it names the session and holds what is
  * true of the whole session: its branch, its people, and Share, Request review and Mark ready
  * as icon buttons. A Settings page uses it for its name, and Home leaves it empty. It never
  * scrolls. In the desktop app its empty part moves the window; its controls never do.
@@ -201,7 +201,7 @@ export interface TopBarWindowButtonsProps extends Omit<ComponentProps<"span">, "
 
 /**
  * The window's own buttons on Linux, where Atelier draws them: they end the strip of whichever
- * sheet touches the right edge, after a divider, and come last in the tab order.
+ * pane touches the right edge, after a divider, and come last in the tab order.
  */
 export function TopBarWindowButtons({
   buttons = ["minimise", "maximise", "close"],

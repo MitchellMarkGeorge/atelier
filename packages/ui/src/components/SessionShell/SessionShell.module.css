@@ -1,4 +1,4 @@
-/* The session screen's frame: the sidebar on the window, and sheets beside it. */
+/* The session screen's frame: the sidebar on the window, and panes beside it. */
 @layer components {
   /* the window */
   .shell {
@@ -12,15 +12,15 @@
     color: var(--foreground);
     overflow: hidden;
   }
-  /* sheets sit `size-sheet-gap` from the edge, and from the sidebar when it is hidden */
-  .sheets {
+  /* panes sit `size-pane-gap` from the edge, and from the sidebar when it is hidden */
+  .panes {
     display: flex;
     flex: 1;
     min-width: 0;
     min-height: 0;
-    padding: var(--size-sheet-gap);
+    padding: var(--size-pane-gap);
   }
-  .shell:has(> [data-slot="sidebar"][data-state="open"]) .sheets {
+  .shell:has(> [data-slot="sidebar"][data-state="open"]) .panes {
     padding-left: 0;
   }
   .whole {
@@ -49,7 +49,7 @@
   .thread:focus-visible {
     outline-offset: -2px;
   }
-  /* wider sheets add margin, not line length */
+  /* wider panes add margin, not line length */
   .column {
     width: 100%;
     max-width: var(--size-thread-max);
@@ -75,7 +75,7 @@
     gap: var(--space-2);
   }
 
-  /* the panel draws its own sheets */
+  /* the panel draws its own panes */
   .output {
     display: flex;
     flex: 1;
@@ -87,7 +87,7 @@
   /* expanded: the composer sits under the panel, on the window */
   .expandedFooter {
     flex: none;
-    padding: var(--size-sheet-gap) var(--space-4) var(--space-2);
+    padding: var(--size-pane-gap) var(--space-4) var(--space-2);
   }
   .expandedFooter > .column {
     display: flex;
@@ -97,7 +97,7 @@
   /* narrow: the panel is a sheet over the conversation, as wide as it needs */
   .narrowPanel {
     width: min(90vw, var(--size-output-min));
-    padding: var(--size-sheet-gap);
+    padding: var(--size-pane-gap);
     background: var(--sidebar);
   }
   .srOnly {

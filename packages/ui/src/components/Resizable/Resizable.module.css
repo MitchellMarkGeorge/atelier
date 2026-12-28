@@ -1,4 +1,4 @@
-/* Regions resized against each other, with the sheet gap as the handle. From shadcn/ui's resizable. */
+/* Regions resized against each other, with the pane gap as the handle. From shadcn/ui's resizable. */
 @layer components {
   .group {
     width: 100%;
@@ -32,10 +32,10 @@
   }
   /* a separator's own orientation is across the group's */
   .handle[aria-orientation="vertical"] {
-    width: var(--size-sheet-gap);
+    width: var(--size-pane-gap);
   }
   .handle[aria-orientation="horizontal"] {
-    height: var(--size-sheet-gap);
+    height: var(--size-pane-gap);
   }
   .handle[aria-orientation="vertical"]::after {
     width: 2px;

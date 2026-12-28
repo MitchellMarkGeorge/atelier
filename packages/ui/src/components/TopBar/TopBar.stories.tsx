@@ -45,7 +45,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The strip at the top of a sheet: 44px, with a hairline under it. On the conversation it holds the session's title, which is one button that opens the session menu, the branch, then the people and Share, Request review and Mark ready as icon buttons whose tooltips say what is true as well as what they do. A Settings page uses the strip for its name and Home leaves it empty. In the desktop app the empty part moves the window, and at least 64px of it always stays. This is a first version: moving the branch and the actions into the title menu when the strip runs short comes with the session shell.",
+          "The strip at the top of a pane: 44px, with a hairline under it. On the conversation it holds the session's title, which is one button that opens the session menu, the branch, then the people and Share, Request review and Mark ready as icon buttons whose tooltips say what is true as well as what they do. A Settings page uses the strip for its name and Home leaves it empty. In the desktop app the empty part moves the window, and at least 64px of it always stays. This is a first version: moving the branch and the actions into the title menu when the strip runs short comes with the session shell.",
       },
     },
   },
@@ -269,7 +269,7 @@ export const Home: Story = {
   ),
 };
 
-/** On Linux the window buttons end the strip of the sheet that touches the right edge. */
+/** On Linux the window buttons end the strip of the pane that touches the right edge. */
 export const LinuxWindowButtons: Story = {
   render: () => (
     <TopBar>

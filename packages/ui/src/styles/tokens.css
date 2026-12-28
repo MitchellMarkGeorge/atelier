@@ -254,7 +254,7 @@
   --radius-sm: 8px; /* tabs, menu items, chips, step rows */
   --radius-md: 10px; /* buttons, fields, sidebar rows */
   --radius-lg: 14px; /* cards, bubbles, requests, menus */
-  --radius-xl: 18px; /* sheets, the message box, dialogs */
+  --radius-xl: 18px; /* panes, the message box, dialogs */
   --radius-full: 9999px; /* badges, switches, and people */
 
   /* Shadows */
@@ -268,8 +268,8 @@
   --size-row: 26px; /* steps, small buttons, the parts of a segmented control */
   --size-tab: 28px; /* tabs and inline pickers */
   --size-control: 30px; /* buttons, fields, selects, menu items, sidebar rows */
-  --size-topbar: 44px; /* the strip at the top of every sheet */
-  --size-sheet-gap: 8px; /* between sheets, and between a sheet and the window's edge */
+  --size-topbar: 44px; /* the strip at the top of every pane */
+  --size-pane-gap: 8px; /* between panes, and between a pane and the window's edge */
   --size-rail: 268px; /* the sidebar */
   --size-output-min: 480px; /* the output pane, before it becomes a sheet */
   --size-thread-max: 720px; /* the thread column */

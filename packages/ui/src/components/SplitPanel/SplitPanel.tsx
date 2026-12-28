@@ -28,31 +28,31 @@ export interface PanelTab {
   onClose?: () => void;
 }
 
-type Sheet = "upper" | "lower";
+type Pane = "upper" | "lower";
 
 export interface SplitPanelProps {
-  /** every tab of the panel, in order. A view is in one sheet only */
+  /** every tab of the panel, in order. A view is in one pane only */
   tabs: readonly PanelTab[];
-  /** the ids of the tabs in the lower sheet. Empty, or left out: one sheet */
+  /** the ids of the tabs in the lower pane. Empty, or left out: one pane */
   lower?: readonly string[];
-  /** the tab shown in the upper sheet. Left out, the first one */
+  /** the tab shown in the upper pane. Left out, the first one */
   selected?: string;
   onSelectedChange?: (id: string) => void;
-  /** the tab shown in the lower sheet */
+  /** the tab shown in the lower pane */
   lowerSelected?: string;
   onLowerSelectedChange?: (id: string) => void;
-  /** a tab was sent to the other sheet, from its menu or with ⌥⌘↓ and ⌥⌘↑ */
-  onMove?: (id: string, to: Sheet) => void;
-  /** the lower sheet's ×: its tabs go back up, and nothing is stopped */
+  /** a tab was sent to the other pane, from its menu or with ⌥⌘↓ and ⌥⌘↑ */
+  onMove?: (id: string, to: Pane) => void;
+  /** the lower pane's ×: its tabs go back up, and nothing is stopped */
   onCloseSplit?: () => void;
-  /** `+` on a sheet's strip: opens any other view there */
-  onAdd?: (sheet: Sheet) => void;
-  /** how much of the height the upper sheet takes at first, as a percentage */
+  /** `+` on a pane's strip: opens any other view there */
+  onAdd?: (pane: Pane) => void;
+  /** how much of the height the upper pane takes at first, as a percentage */
   defaultPosition?: number;
   onPositionChange?: (position: number) => void;
   /** before the upper tabs, while the panel is expanded: the session's title and a divider */
   lead?: ReactNode;
-  /** the end of the upper strip: Open in your editor, Expand, Close workspace. They act on both sheets */
+  /** the end of the upper strip: Open in your editor, Expand, Close workspace. They act on both panes */
   actions?: ReactNode;
   /** what the panel says with nothing open */
   empty?: ReactNode;
@@ -60,11 +60,11 @@ export interface SplitPanelProps {
 }
 
 /**
- * The panel: one sheet of tabs, or two, one above the other. Each sheet is `background` with a
+ * The panel: one pane of tabs, or two, one above the other. Each pane is `background` with a
  * `border` outline and `radius-xl`, and its strip is its tabs and a `+`. The gap between two
- * sheets drags, and a double-click makes them even; each keeps at least 160px. A tab moves to
- * the other sheet from its menu (right-click, or Shift+F10) or with ⌥⌘↓ and ⌥⌘↑; the move is
- * announced and focus goes with the tab. Two sheets at most, never side by side.
+ * panes drags, and a double-click makes them even; each keeps at least 160px. A tab moves to
+ * the other pane from its menu (right-click, or Shift+F10) or with ⌥⌘↓ and ⌥⌘↑; the move is
+ * announced and focus goes with the tab. Two panes at most, never side by side.
  */
 export function SplitPanel({
   tabs,
@@ -100,7 +100,7 @@ export function SplitPanel({
     moved.current = undefined;
   });
 
-  const move = (tab: PanelTab, to: Sheet) => {
+  const move = (tab: PanelTab, to: Pane) => {
     if (!onMove) return;
     moved.current = tab.id;
     setAnnouncement(`${tab.label} moved ${to === "lower" ? "below" : "up"}`);
@@ -110,11 +110,11 @@ export function SplitPanel({
     onMove(tab.id, to);
   };
 
-  const sheet = (which: Sheet, own: readonly PanelTab[]) => {
+  const pane = (which: Pane, own: readonly PanelTab[]) => {
     const wanted = which === "upper" ? (selected ?? innerUpper) : (lowerSelected ?? innerLower);
     const value = own.some((tab) => tab.id === wanted) ? wanted : own[0]?.id;
-    const other: Sheet = which === "upper" ? "lower" : "upper";
-    // a sheet's last tab stays: the split closes when it leaves, and one sheet cannot empty itself
+    const other: Pane = which === "upper" ? "lower" : "upper";
+    // a pane's last tab stays: the split closes when it leaves, and one pane cannot empty itself
     const canMove = onMove !== undefined && (which === "lower" || own.length > 1);
     const onKeyDown = (tab: PanelTab) => (event: KeyboardEvent) => {
       const key = which === "upper" ? "ArrowDown" : "ArrowUp";
@@ -125,9 +125,9 @@ export function SplitPanel({
     };
     return (
       <section
-        data-slot="split-panel-sheet"
+        data-slot="split-panel-pane"
         aria-label={which === "upper" ? "Panel" : "Panel, below"}
-        className={styles.sheet}
+        className={styles.pane}
       >
         <Tabs
           value={value ?? null}
@@ -221,17 +221,17 @@ export function SplitPanel({
             if (layout.upper !== undefined) onPositionChange?.(layout.upper);
           }}
         >
-          <ResizablePanel id="upper" minSize={MIN_SHEET}>
-            {sheet("upper", upperTabs)}
+          <ResizablePanel id="upper" minSize={MIN_PANE}>
+            {pane("upper", upperTabs)}
           </ResizablePanel>
-          <ResizableHandle aria-label="Resize the panel’s two sheets" />
-          <ResizablePanel id="lower" minSize={MIN_SHEET}>
-            {sheet("lower", lowerTabs)}
+          <ResizableHandle aria-label="Resize the panel’s two panes" />
+          <ResizablePanel id="lower" minSize={MIN_PANE}>
+            {pane("lower", lowerTabs)}
           </ResizablePanel>
         </ResizablePanelGroup>
       ) : (
-        // one sheet holds every tab, wherever it was
-        sheet("upper", tabs)
+        // one pane holds every tab, wherever it was
+        pane("upper", tabs)
       )}
       <span aria-live="polite" className={styles.srOnly}>
         {announcement}
@@ -240,5 +240,5 @@ export function SplitPanel({
   );
 }
 
-/** each sheet keeps at least this many pixels */
-const MIN_SHEET = 160;
+/** each pane keeps at least this many pixels */
+const MIN_PANE = 160;

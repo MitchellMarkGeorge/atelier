@@ -1,4 +1,4 @@
-/* The strip at the top of a sheet: 44px, on the sheet, with a hairline under it. */
+/* The strip at the top of a pane: 44px, on the pane, with a hairline under it. */
 @layer components {
   .bar {
     display: flex;
@@ -8,7 +8,7 @@
     min-width: 0;
     height: var(--size-topbar);
     padding: 0 var(--space-3);
-    /* the avatars' rings are cut from the sheet */
+    /* the avatars' rings are cut from the pane */
     --stack-surface: var(--background);
     /* the empty part moves the window in the desktop app */
     -webkit-app-region: drag;

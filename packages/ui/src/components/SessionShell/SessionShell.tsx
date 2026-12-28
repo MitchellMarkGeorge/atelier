@@ -46,7 +46,7 @@ export interface SessionShellProps {
   sidebarOpen?: boolean;
   defaultSidebarOpen?: boolean;
   onSidebarOpenChange?: (open: boolean) => void;
-  /** how much of the width the panel takes at first, as a percentage of the two sheets */
+  /** how much of the width the panel takes at first, as a percentage of the two panes */
   defaultPanelSize?: number;
   onPanelSizeChange?: (size: number) => void;
   className?: string;
@@ -54,9 +54,9 @@ export interface SessionShellProps {
 
 /**
  * The frame of the session screen. The window is `sidebar`; the sidebar lies directly on it, and
- * the conversation and the panel are two sheets, `size-sheet-gap` apart and from the edge. The
+ * the conversation and the panel are two panes, `size-pane-gap` apart and from the edge. The
  * conversation is always on the left and the panel on the right. Every participant gets this
- * same frame. The gap between the two sheets drags, and the panel never goes below
+ * same frame. The gap between the two panes drags, and the panel never goes below
  * `size-output-min`. Below 1280px of its own width the sidebar hides, and below 900px the panel
  * becomes a sheet over the conversation. F6 moves between the sidebar, the conversation and the
  * panel.
@@ -78,12 +78,12 @@ export function SessionShell({
   );
 }
 
-/** F6 moves between the sidebar, the conversation and the panel's sheets. */
+/** F6 moves between the sidebar, the conversation and the panel's panes. */
 function moveBetweenRegions(event: KeyboardEvent<HTMLDivElement>) {
   if (event.key !== "F6") return;
   const regions = [
     ...event.currentTarget.querySelectorAll<HTMLElement>(
-      '[data-slot="sidebar"], [data-slot="session-thread"], [data-slot="split-panel-sheet"]',
+      '[data-slot="sidebar"], [data-slot="session-thread"], [data-slot="split-panel-pane"]',
     ),
   ];
   if (regions.length === 0) return;
@@ -151,7 +151,7 @@ function Frame({
       onKeyDown={moveBetweenRegions}
     >
       {sidebar}
-      <div className={styles.sheets}>
+      <div className={styles.panes}>
         {beside ? (
           <ResizablePanelGroup
             orientation="horizontal"
@@ -219,9 +219,9 @@ export interface SessionThreadProps extends Omit<ComponentProps<"main">, "childr
 }
 
 /**
- * The conversation's sheet: `main`, with its strip at the top, the conversation scrolling under
+ * The conversation's pane: `main`, with its strip at the top, the conversation scrolling under
  * it, and the composer pinned to the bottom. The column is capped at `size-thread-max`: a wider
- * sheet adds margin, not line length.
+ * pane adds margin, not line length.
  */
 export function SessionThread({
   header,
