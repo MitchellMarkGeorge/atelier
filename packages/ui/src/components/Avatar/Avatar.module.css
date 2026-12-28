@@ -1,0 +1,47 @@
+/* A person: a circle with initials, in one of six presence colours. */
+@layer components {
+  .avatar {
+    --presence: var(--idle);
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    /* 24px, and 18px and 32px for the small and large ones */
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-full);
+    background: var(--presence);
+    color: var(--presence-foreground);
+    font: var(--type-label);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    user-select: none;
+  }
+  .avatar[data-size="sm"] {
+    width: 18px;
+    height: 18px;
+    font-size: 8px;
+  }
+  .avatar[data-size="lg"] {
+    width: 32px;
+    height: 32px;
+    font-size: var(--text-body);
+  }
+  .avatar[data-presence="1"] {
+    --presence: var(--presence-1);
+  }
+  .avatar[data-presence="2"] {
+    --presence: var(--presence-2);
+  }
+  .avatar[data-presence="3"] {
+    --presence: var(--presence-3);
+  }
+  .avatar[data-presence="4"] {
+    --presence: var(--presence-4);
+  }
+  .avatar[data-presence="5"] {
+    --presence: var(--presence-5);
+  }
+  .avatar[data-presence="6"] {
+    --presence: var(--presence-6);
+  }
+}

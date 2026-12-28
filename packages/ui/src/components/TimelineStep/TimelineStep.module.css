@@ -1,0 +1,136 @@
+/* One thing the agent did, as a 26px row, and the rail that joins a turn's steps. */
+@layer components {
+  .turn {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    column-gap: var(--space-2);
+  }
+  .solo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .turnMain {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: fit-content;
+    max-width: 100%;
+    height: var(--size-row);
+    margin-left: calc(-1 * var(--space-2));
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--muted-foreground);
+    font: var(--type-body);
+    text-align: left;
+    cursor: pointer;
+  }
+  .summary:hover {
+    background: var(--muted);
+  }
+  .summaryText {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+    margin-left: calc(var(--space-2) - 1px);
+    padding-left: var(--space-3);
+    border-left: 1px solid var(--border);
+  }
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    border-radius: var(--radius-sm);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-width: 0;
+    min-height: var(--size-row);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--muted-foreground);
+    text-align: left;
+  }
+  .row > svg {
+    flex: none;
+  }
+  .trigger {
+    cursor: pointer;
+  }
+  .trigger:hover {
+    background: var(--muted);
+  }
+  .verb {
+    flex: none;
+    color: var(--foreground);
+    font: var(--type-body);
+  }
+  .target {
+    min-width: 0;
+    overflow: hidden;
+    font: var(--type-body);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .meta {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-2);
+    margin-left: auto;
+    font: var(--type-caption);
+    font-variant-numeric: tabular-nums;
+  }
+  .chevron {
+    display: inline-flex;
+    flex: none;
+    transition: rotate var(--duration-quick) var(--ease-out);
+  }
+  :is(.trigger, .summary)[aria-expanded="true"] .chevron {
+    rotate: 90deg;
+  }
+
+  /* live: the row sits on `agent-subtle` inside a hairline */
+  .step[data-state="live"] .row {
+    background: var(--agent-subtle);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .step[data-state="live"] .verb {
+    color: var(--agent);
+  }
+  .step[data-state="failed"] :is(.verb, .row > svg) {
+    color: var(--danger);
+  }
+  /* rolled back: struck through, and still readable */
+  .step[data-state="rolled-back"] :is(.verb, .target) {
+    color: var(--rolledback);
+    text-decoration: line-through;
+  }
+
+  /* under the verb: past the row's padding, its icon and the gap after it */
+  .body {
+    min-width: 0;
+    margin: 0 var(--space-2) var(--space-1) calc(var(--space-2) + var(--space-4) + var(--space-2));
+  }
+  .prose {
+    padding-left: var(--space-3);
+    border-left: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font: var(--type-body);
+  }
+}

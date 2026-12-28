@@ -1,0 +1,88 @@
+/* A checkpoint under its prompt, and the band around what a rollback undid. */
+@layer components {
+  .list {
+    display: contents;
+  }
+  .marker {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    min-width: 0;
+    min-height: var(--size-row);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  /* the only diamond in the product: hollow when saved by itself, filled when named */
+  .diamond {
+    flex: none;
+    width: var(--space-2);
+    height: var(--space-2);
+    margin: 0 1px;
+    border-radius: 1px;
+    background: var(--background);
+    box-shadow: inset 0 0 0 1.5px var(--checkpoint);
+    rotate: 45deg;
+  }
+  .marker[data-variant="named"] .diamond {
+    background: var(--checkpoint);
+  }
+  .marker[data-variant="target"] .diamond {
+    background: var(--warning);
+    box-shadow: 0 0 0 3px var(--warning-subtle);
+  }
+  .marker[data-variant="target"],
+  .number,
+  .strong {
+    color: var(--foreground);
+  }
+  .number {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .line {
+    flex: 1 1 var(--space-6);
+    min-width: var(--space-3);
+    border-top: 1px dashed var(--border);
+  }
+  .action,
+  .undo {
+    min-height: var(--size-hit);
+    padding: 0 var(--space-0-5);
+    border-radius: var(--radius-xs);
+    color: var(--foreground);
+    font: var(--type-control);
+    font-size: var(--text-caption);
+    cursor: pointer;
+  }
+  .action:hover,
+  .undo:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .band {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+    padding: var(--space-2);
+    border-radius: var(--radius-md);
+    background:
+      repeating-linear-gradient(135deg, transparent 0 7px, var(--rolledback-border) 7px 8px),
+      var(--rolledback-subtle);
+  }
+  .bandLabel {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1-5);
+    padding: 0 var(--space-2);
+    color: var(--rolledback);
+    font: var(--type-caption);
+  }
+}

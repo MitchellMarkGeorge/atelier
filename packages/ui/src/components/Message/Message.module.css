@@ -1,0 +1,105 @@
+/* A message: the author's mark, a header, the body, and a line beneath. From shadcn/ui's message. */
+@layer components {
+  .message {
+    position: relative;
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: var(--space-1) var(--space-2);
+    min-width: 0;
+  }
+  .message > :not(.avatar) {
+    grid-column: 2;
+  }
+  .avatar {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    align-items: flex-start;
+  }
+  /* yours, alone: on the right, with no avatar */
+  .message[data-align="end"] {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: end;
+  }
+  .message[data-align="end"] > * {
+    grid-column: 1;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-width: 0;
+    min-height: 24px;
+  }
+  .name {
+    font: var(--type-name);
+  }
+  .time {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    font-variant-numeric: tabular-nums;
+  }
+  .body {
+    min-width: 0;
+    font: var(--type-body);
+    overflow-wrap: anywhere;
+  }
+  .message[data-from="person"] .body {
+    justify-self: start;
+    max-width: 100%;
+    padding: var(--space-1-5) var(--space-3);
+    border-radius: var(--radius-lg);
+    background: var(--human-subtle);
+  }
+  .message[data-align="end"] .body {
+    justify-self: end;
+    max-width: 90%;
+  }
+  .proposal {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    font: var(--type-body);
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1-5);
+    min-width: 0;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .actions {
+    display: flex;
+    gap: var(--space-0-5);
+    color: var(--muted-foreground);
+    opacity: 0;
+    transition: opacity var(--duration-instant) var(--ease-out);
+  }
+  .message:is(:hover, :focus-within) .actions {
+    opacity: 1;
+  }
+  @media (pointer: coarse) {
+    .actions {
+      opacity: 1;
+    }
+  }
+  .mention {
+    padding: 0 3px;
+    border-radius: var(--space-1);
+    background: color-mix(in oklab, var(--foreground) 8%, transparent);
+    color: inherit;
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+  }
+  .mention[data-agent] {
+    background: var(--agent-subtle);
+    color: var(--agent);
+    box-shadow: inset 0 0 0 1px var(--agent-border);
+  }
+}
