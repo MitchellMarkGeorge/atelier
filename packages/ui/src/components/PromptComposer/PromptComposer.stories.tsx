@@ -28,7 +28,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Where anyone writes: the owner to their agent, everyone to each other. A typing line, the owner's queue, the input, a bar with one add button, the agent picker (or an `@` button for everyone else) and one round button that is Send or Stop, and for the owner a row beneath for what is true of the whole session. Enter sends, or queues while the agent works; Shift+Enter adds a line; Esc stops the owner's agent. The input is a Tiptap editor whose value stays a plain Markdown string: code between backticks, fenced code blocks and `@name` mentions show as they will in the thread, and nothing else is read as Markdown. This is a first version: the mention menu, slash commands and the row's own controls come with their components.",
+          "Where anyone writes: the owner to their agent, everyone to each other. A typing line, the owner's queue, the input, a bar with one add button, the agent picker (or an `@` button for everyone else) and one round button that is Send or Stop, and for the owner a row beneath for what is true of the whole session. Enter sends, or queues while the agent works; Shift+Enter adds a line; Esc stops the owner's agent. The input is a Tiptap editor whose value stays a plain Markdown string: code between backticks, fenced code blocks, lists, links and `@name` mentions show as they will in the thread. Nothing else is read as Markdown and nothing is escaped, so `*`, `_` and `<` are sent as typed. This is a first version: the mention menu, slash commands and the row's own controls come with their components.",
       },
     },
   },
@@ -90,7 +90,7 @@ export const Keyboard: Story = {
     const input = within(canvasElement).getByRole("textbox");
     await userEvent.click(input);
     await userEvent.keyboard("Add tests{Shift>}{Enter}{/Shift}for both places.");
-    await expect(input.querySelectorAll("p")).toHaveLength(2);
+    await expect(input.querySelectorAll("br:not(.ProseMirror-trailingBreak)")).toHaveLength(1);
     await userEvent.keyboard("{Enter}");
     await expect(args.onSubmit).toHaveBeenCalledWith("Add tests\nfor both places.");
     await expect(input).toHaveTextContent("");
@@ -260,5 +260,36 @@ export const SomeoneTyping: Story = {
   args: { ...owner, typing: "Maya is writing" },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("status")).toHaveTextContent("Maya is writing");
+  },
+};
+
+const withList =
+  "Before you finish:\n\n- run the whole suite\n- update the changelog\n\nThe steps are in [the guide](https://example.com/releasing).";
+
+/** A list and a link. What is sent is the same Markdown, with nothing escaped. */
+export const ListsAndLinks: Story = {
+  args: { ...owner, defaultValue: withList },
+  play: async ({ args, canvasElement }) => {
+    const input = within(canvasElement).getByRole("textbox");
+    await expect(within(input).getAllByRole("listitem")).toHaveLength(2);
+    await expect(within(input).getByRole("link", { name: "the guide" })).toBeVisible();
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Send" }));
+    await expect(args.onSubmit).toHaveBeenCalledWith(withList);
+  },
+};
+
+/** Typing "- " starts a list. Enter adds an item, Enter on an empty item leaves it, then sends. */
+export const TypingAList: Story = {
+  args: owner,
+  play: async ({ args, canvasElement }) => {
+    const input = within(canvasElement).getByRole("textbox");
+    await userEvent.click(input);
+    await userEvent.keyboard("- one{Enter}two * 2{Enter}");
+    await expect(within(input).getAllByRole("listitem")).toHaveLength(3);
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Enter}");
+    await expect(within(input).getAllByRole("listitem")).toHaveLength(2);
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+    await expect(args.onSubmit).toHaveBeenCalledWith("- one\n- two * 2");
   },
 };

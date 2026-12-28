@@ -1,10 +1,8 @@
-import { Extension, Node, mergeAttributes, type Editor } from "@tiptap/core";
-import { Code } from "@tiptap/extension-code";
-import { CodeBlock } from "@tiptap/extension-code-block";
-import { Document } from "@tiptap/extension-document";
-import { Paragraph } from "@tiptap/extension-paragraph";
-import { Text } from "@tiptap/extension-text";
+import { Extension, type Editor } from "@tiptap/core";
 import { Placeholder, UndoRedo } from "@tiptap/extensions";
+import { Fragment, Slice, type ResolvedPos } from "@tiptap/pm/model";
+import { Mention, documentExtensions } from "./document.ts";
+import { toDocument } from "./markdown.ts";
 import styles from "./PromptComposer.module.css";
 
 /** What the keys do. Read through a ref, so the editor is made once. */
@@ -15,40 +13,22 @@ export interface ComposerKeys {
   placeholder: string;
 }
 
-/** A person, an agent or a file named with `@`: one chip that is typed over and deleted whole. */
-const Mention = Node.create({
-  name: "mention",
-  group: "inline",
-  inline: true,
-  atom: true,
-  selectable: false,
-  addAttributes() {
-    return {
-      label: {
-        default: "",
-        parseHTML: (element) => element.getAttribute("data-label") ?? "",
-        renderHTML: (attributes) => ({ "data-label": String(attributes.label) }),
-      },
-    };
-  },
-  parseHTML() {
-    return [{ tag: 'span[data-slot="mention"]' }];
-  },
-  renderHTML({ node, HTMLAttributes }) {
-    return [
-      "span",
-      mergeAttributes(HTMLAttributes, { "data-slot": "mention", class: styles.mention }),
-      `@${String(node.attrs.label)}`,
-    ];
-  },
-  renderText({ node }) {
-    return `@${String(node.attrs.label)}`;
-  },
-});
-
 const FENCE_LINE = /^```([\w+#.-]*)$/;
 const inCodeBlock = (editor: Editor) =>
   editor.state.selection.$from.parent.type.name === "codeBlock";
+const inList = (editor: Editor) => editor.isActive("listItem");
+
+/**
+ * Pasted text is read as the same Markdown as the value, so a pasted list or code block arrives
+ * as one and its lines keep their breaks. Inside a code block it stays plain text.
+ */
+export function pastedText(text: string, mentions: readonly string[], context: ResolvedPos): Slice {
+  const { schema } = context.doc.type;
+  if (context.parent.type.spec.code) {
+    return new Slice(text === "" ? Fragment.empty : Fragment.from(schema.text(text)), 0, 0);
+  }
+  return Slice.maxOpen(toDocument(text, mentions, schema).content);
+}
 
 /** A line that is only a fence becomes a code block when Enter is pressed on it. */
 function openCodeBlock(editor: Editor): boolean {
@@ -63,18 +43,18 @@ function openCodeBlock(editor: Editor): boolean {
 }
 
 /**
- * The composer's editor: lines of text, code between backticks, fenced code blocks and mention
- * chips. Enter sends and Shift+Enter adds a line. Inside a code block Enter adds a line, as it
- * does in an editor, and Mod+Enter sends.
+ * The composer's editor: lines of text, code between backticks, fenced code blocks, lists, links
+ * and mention chips. Enter sends and Shift+Enter adds a line. In a list Enter adds an item, and
+ * on an empty item it leaves the list. In a code block Enter adds a line, as it does in an
+ * editor. Mod+Enter sends from anywhere.
  */
 export function composerExtensions(keys: { readonly current: ComposerKeys }) {
   return [
-    Document,
-    Paragraph,
-    Text,
-    Code,
-    CodeBlock,
-    Mention,
+    ...documentExtensions.map((extension) =>
+      extension.name === Mention.name
+        ? Mention.configure({ HTMLAttributes: { class: styles.mention } })
+        : extension,
+    ),
     UndoRedo,
     Placeholder.configure({
       placeholder: () => keys.current.placeholder,
@@ -87,7 +67,7 @@ export function composerExtensions(keys: { readonly current: ComposerKeys }) {
         return {
           Enter: ({ editor }) => {
             // Enter also accepts a word from an input method
-            if (editor.view.composing || inCodeBlock(editor)) return false;
+            if (editor.view.composing || inCodeBlock(editor) || inList(editor)) return false;
             if (!openCodeBlock(editor)) keys.current.submit();
             return true;
           },
@@ -95,8 +75,9 @@ export function composerExtensions(keys: { readonly current: ComposerKeys }) {
             keys.current.submit();
             return true;
           },
+          // a hard break would leave the block, so a line in code is added by hand
           "Shift-Enter": ({ editor }) =>
-            inCodeBlock(editor) ? editor.commands.newlineInCode() : editor.commands.splitBlock(),
+            inCodeBlock(editor) ? editor.commands.newlineInCode() : false,
           Escape: () => keys.current.stop(),
         };
       },

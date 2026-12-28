@@ -111,6 +111,23 @@
     background: var(--muted);
     white-space: pre-wrap;
   }
+  .input :is(ul, ol) {
+    margin: var(--space-1) 0;
+    padding-left: var(--space-6);
+  }
+  .input ul {
+    list-style: disc;
+  }
+  .input ol {
+    list-style: decimal;
+  }
+  /* a link is told apart by its underline, not by colour */
+  .input a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: text;
+  }
   /* a mention is one chip, the same as in a sent message */
   .mention {
     padding: 0 3px;

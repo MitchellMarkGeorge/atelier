@@ -4,9 +4,9 @@ import { cn } from "../../lib/cn.ts";
 import { IconButton } from "../Button/index.ts";
 import { Icon } from "../Icon/index.ts";
 import { AddToQueue, Close, MoveUp, Rename, Send, Stop } from "../Icon/icons.ts";
-import { composerExtensions, type ComposerKeys } from "./editor.ts";
+import { composerExtensions, pastedText, type ComposerKeys } from "./editor.ts";
 import styles from "./PromptComposer.module.css";
-import { toDocument, toText } from "./text.ts";
+import { toDocument, toText } from "./markdown.ts";
 
 /**
  * `idle` is free to take a prompt. `working` is in a turn. `subagents` has replied but left
@@ -98,7 +98,7 @@ export interface PromptComposerProps extends Omit<
 > {
   /**
    * the text, when the parent holds it. It is the Markdown string that is sent: code between
-   * backticks, fenced code blocks, and `@name` for a mention
+   * backticks, fenced code blocks, lists, links, and `@name` for a mention
    */
   value?: string;
   defaultValue?: string;
@@ -134,8 +134,9 @@ export interface PromptComposerProps extends Omit<
  * The one round button is Send, Stop or Add to queue, by what the agent is doing and whether
  * there is text.
  *
- * The input is a Tiptap editor, so code and mentions show as they will in the thread. Its value
- * stays a plain Markdown string. Inside a code block Enter adds a line and Mod+Enter sends.
+ * The input is a Tiptap editor, so code, lists, links and mentions show as they will in the
+ * thread. Its value stays a plain Markdown string, with nothing escaped. In a list Enter adds an
+ * item, in a code block it adds a line, and Mod+Enter sends from anywhere.
  */
 export function PromptComposer({
   value,
@@ -160,10 +161,12 @@ export function PromptComposer({
   // what the editor last said, so a value the parent only echoes back does not reset it
   const written = useRef(text);
   const keys = useRef<ComposerKeys>({ submit: () => {}, stop: () => false, placeholder });
+  const names = useRef(mentions);
+  names.current = mentions;
 
   const editor = useEditor({
     extensions: composerExtensions(keys),
-    content: toDocument(text, mentions),
+    content: toDocument(text, mentions).toJSON(),
     shouldRerenderOnTransaction: false,
     editorProps: {
       attributes: {
@@ -172,9 +175,10 @@ export function PromptComposer({
         "aria-label": placeholder,
         class: styles.input ?? "",
       },
+      clipboardTextParser: (pasted, context) => pastedText(pasted, names.current, context),
     },
     onUpdate: ({ editor: updated }) => {
-      const next = toText(updated.getJSON());
+      const next = toText(updated.state.doc);
       written.current = next;
       setText(next);
       onValueChange?.(next);
@@ -202,7 +206,7 @@ export function PromptComposer({
     if (value === undefined || value === written.current) return;
     written.current = value;
     setText(value);
-    editor.commands.setContent(toDocument(value, mentions), { emitUpdate: false });
+    editor.commands.setContent(toDocument(value, mentions, editor.schema), { emitUpdate: false });
   }, [editor, value, mentions]);
 
   // with no text, a busy agent can only be stopped; with text, the button sends or queues
