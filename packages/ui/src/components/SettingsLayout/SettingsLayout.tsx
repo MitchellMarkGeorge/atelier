@@ -1,9 +1,9 @@
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { cn } from "../../lib/cn.ts";
-import { Button } from "../Button/index.ts";
+import { Button, type ButtonProps } from "../Button/index.ts";
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "../Field/index.ts";
 import { Icon } from "../Icon/index.ts";
-import { Back, Busy, Submenu, type IconComponent } from "../Icon/icons.ts";
+import { Add, Back, Busy, Submenu, type IconComponent } from "../Icon/icons.ts";
 import { ScrollArea } from "../ScrollArea/index.ts";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "../Sidebar/index.ts";
 import { TopBar, TopBarHeading, TopBarSpacer } from "../TopBar/index.ts";
@@ -13,6 +13,8 @@ export interface SettingsSection {
   id: string;
   label: string;
   icon: IconComponent;
+  /** the heading it is listed under: "You", or "This Mac". Sections of one group come together */
+  group?: string;
 }
 
 export interface SettingsLayoutProps extends Omit<ComponentProps<"div">, "children"> {
@@ -26,6 +28,16 @@ export interface SettingsLayoutProps extends Omit<ComponentProps<"div">, "childr
   onClose?: () => void;
   /** a `SettingsPage` */
   children: ReactNode;
+}
+
+function groupsOf(sections: readonly SettingsSection[]) {
+  const groups: { group: string | undefined; items: SettingsSection[] }[] = [];
+  for (const item of sections) {
+    const last = groups.at(-1);
+    if (last && last.group === item.group) last.items.push(item);
+    else groups.push({ group: item.group, items: [item] });
+  }
+  return groups;
 }
 
 /**
@@ -63,20 +75,30 @@ export function SettingsLayout({
               Back to Atelier
             </Button>
           )}
-          <SidebarMenu className={styles.sections}>
-            {sections.map((item) => (
-              <SidebarMenuItem key={item.id}>
-                <SidebarMenuButton
-                  isActive={item.id === section}
-                  {...(renderSection ? { render: renderSection(item) } : {})}
-                  onClick={() => onSectionChange?.(item.id)}
-                >
-                  <Icon icon={item.icon} />
-                  {item.label}
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
+          {groupsOf(sections).map(({ group, items }) => (
+            <div key={group ?? ""} className={styles.sections}>
+              {/* the list is named after it, so it is not read twice */}
+              {group !== undefined && (
+                <span aria-hidden className={styles.groupName}>
+                  {group}
+                </span>
+              )}
+              <SidebarMenu {...(group === undefined ? {} : { "aria-label": group })}>
+                {items.map((item) => (
+                  <SidebarMenuItem key={item.id}>
+                    <SidebarMenuButton
+                      isActive={item.id === section}
+                      {...(renderSection ? { render: renderSection(item) } : {})}
+                      onClick={() => onSectionChange?.(item.id)}
+                    >
+                      <Icon icon={item.icon} />
+                      {item.label}
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </div>
+          ))}
         </nav>
         <main className={styles.pane}>{children}</main>
       </div>
@@ -129,12 +151,15 @@ export interface SettingsGroupProps extends ComponentProps<"section"> {
   heading?: string;
   /** beside the heading: a button that adds a row */
   action?: ReactNode;
+  /** no card around them: what is inside draws its own, as a list of MCP servers does */
+  plain?: boolean;
 }
 
-/** Rows that belong together, under a heading. */
+/** Rows that belong together, on one card under a heading. */
 export function SettingsGroup({
   heading,
   action,
+  plain = false,
   className,
   children,
   ...props
@@ -152,7 +177,7 @@ export function SettingsGroup({
           {action}
         </div>
       )}
-      {children}
+      {plain ? children : <div className={styles.card}>{children}</div>}
     </section>
   );
 }
@@ -160,9 +185,14 @@ export function SettingsGroup({
 export interface SettingsRowProps {
   label: string;
   description?: ReactNode;
+  /** before the words: an icon, or a person's avatar */
+  mark?: ReactNode;
   /** exactly one control: a `Switch`, a `Select`, or a button. The label names it */
   children?: ReactNode;
-  /** the control has no label of its own to find: a button, whose words name it */
+  /**
+   * there is no field here to name: only words, or a button, whose own words name it. Two
+   * buttons may share a row
+   */
   button?: boolean;
   /** the change is on its way */
   saving?: boolean;
@@ -180,6 +210,7 @@ export interface SettingsRowProps {
 export function SettingsRow({
   label,
   description,
+  mark,
   children,
   button = false,
   saving = false,
@@ -190,11 +221,12 @@ export function SettingsRow({
   if (button) {
     return (
       <div data-slot="settings-row" className={styles.row}>
+        {mark !== undefined && <span className={styles.mark}>{mark}</span>}
         <div className={styles.words}>
           <span className={styles.label}>{label}</span>
           {about !== undefined && <span className={styles.about}>{about}</span>}
         </div>
-        {children}
+        {children !== undefined && <div className={styles.control}>{children}</div>}
       </div>
     );
   }
@@ -206,6 +238,7 @@ export function SettingsRow({
       aria-busy={saving || undefined}
       className={cn(styles.row)}
     >
+      {mark !== undefined && <span className={styles.mark}>{mark}</span>}
       <FieldContent>
         <FieldLabel className={cn(styles.label)}>{label}</FieldLabel>
         {about !== undefined && <FieldDescription>{about}</FieldDescription>}
@@ -219,5 +252,17 @@ export function SettingsRow({
       )}
       <div className={styles.control}>{children}</div>
     </Field>
+  );
+}
+
+/** The last row of a list: adds to it. "Add a file" */
+export function SettingsAdd({ children, ...props }: ButtonProps) {
+  return (
+    <div data-slot="settings-row" className={styles.add}>
+      <Button variant="ghost" size="sm" {...props}>
+        <Icon icon={Add} />
+        {children}
+      </Button>
+    </div>
   );
 }

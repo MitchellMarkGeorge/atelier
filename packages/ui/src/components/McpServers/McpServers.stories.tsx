@@ -145,12 +145,13 @@ export const InSettings: Story = {
           description="Other tools Claude can use. They also work in Claude Code in your terminal."
         >
           <SettingsGroup
+            plain
             heading="All your projects"
             action={<Button size="sm">Add a server</Button>}
           >
             <McpServerList {...args} servers={servers.slice(1, 3)} />
           </SettingsGroup>
-          <SettingsGroup heading="acme/storefront">
+          <SettingsGroup plain heading="acme/storefront">
             <McpServerList
               {...args}
               aria-label="acme/storefront"

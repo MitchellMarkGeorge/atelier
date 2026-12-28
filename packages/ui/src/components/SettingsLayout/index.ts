@@ -1,4 +1,5 @@
 export {
+  SettingsAdd,
   SettingsGroup,
   SettingsLayout,
   SettingsPage,
