@@ -17,6 +17,7 @@ import {
 import { FileTree, type FileChange } from "../FileTree/index.ts";
 import { Icon } from "../Icon/index.ts";
 import { Comments, Expand, FileList, ViewOptions } from "../Icon/icons.ts";
+import { ScrollArea } from "../ScrollArea/index.ts";
 import { StatusDot } from "../StatusDot/index.ts";
 import styles from "./DiffView.module.css";
 
@@ -290,32 +291,32 @@ export function DiffView({
         />
       </div>
       <div className={styles.body}>
-        {/* the code scrolls here, so the keyboard must be able to reach it */}
-        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
-        <div role="group" aria-label="Changes" tabIndex={0} className={styles.code}>
-          {files.map((file) => {
-            const fold = folds[file.path];
-            return (
-              <DiffFile
-                key={file.path}
-                id={`diff-file-${file.path}`}
-                file={file}
-                layout={layout}
-                wrap={wrap}
-                {...(fold === undefined ? {} : { open: fold })}
-                onOpenChange={(open) => setFolds({ ...folds, [file.path]: open })}
-                {...(onViewedChange
-                  ? {
-                      onViewedChange: (viewed: boolean) => {
-                        if (viewed) setFolds({ ...folds, [file.path]: false });
-                        onViewedChange(file.path, viewed);
-                      },
-                    }
-                  : {})}
-              />
-            );
-          })}
-        </div>
+        <ScrollArea aria-label="Changes" className={styles.scroll}>
+          <div className={styles.code}>
+            {files.map((file) => {
+              const fold = folds[file.path];
+              return (
+                <DiffFile
+                  key={file.path}
+                  id={`diff-file-${file.path}`}
+                  file={file}
+                  layout={layout}
+                  wrap={wrap}
+                  {...(fold === undefined ? {} : { open: fold })}
+                  onOpenChange={(open) => setFolds({ ...folds, [file.path]: open })}
+                  {...(onViewedChange
+                    ? {
+                        onViewedChange: (viewed: boolean) => {
+                          if (viewed) setFolds({ ...folds, [file.path]: false });
+                          onViewedChange(file.path, viewed);
+                        },
+                      }
+                    : {})}
+                />
+              );
+            })}
+          </div>
+        </ScrollArea>
         {filesOpen && (
           <nav aria-label="Files" className={styles.files}>
             <FileTree
