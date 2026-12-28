@@ -1,0 +1,72 @@
+/* The owner's terminal: the shell itself on `background`, with no header and no chrome. */
+@layer components {
+  .root {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    background: var(--background);
+  }
+  .shell {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    /* the spec's 14px and 16px around the shell */
+    padding: 14px var(--space-4);
+    overflow: hidden;
+  }
+  .starting {
+    margin: 0;
+    padding: 14px var(--space-4) 0;
+    color: var(--muted-foreground);
+    font: var(--type-code);
+  }
+  /* Add to prompt and Copy, while text is selected */
+  .selection {
+    position: absolute;
+    bottom: var(--space-3);
+    left: var(--space-3);
+    display: inline-flex;
+    padding: var(--space-0-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--popover);
+    box-shadow: var(--shadow-overlay);
+  }
+  .root:has(.foot) .selection {
+    bottom: calc(var(--size-topbar) + var(--space-3));
+  }
+  /* how it ended: an icon and words */
+  .foot {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-2);
+    min-height: var(--size-topbar);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    border-top: 1px solid var(--border);
+    font: var(--type-body);
+  }
+  .foot > svg {
+    flex: none;
+    color: var(--success);
+  }
+  .foot[data-failed] > svg {
+    color: var(--danger);
+  }
+  .ending {
+    flex: 1;
+    min-width: 0;
+    font-weight: var(--font-weight-semibold);
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
