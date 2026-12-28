@@ -1,0 +1,156 @@
+/* The first screen: the name, one button, and four pieces of real work around them. */
+@layer components {
+  .window {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 480px;
+    background: var(--sidebar);
+    color: var(--foreground);
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  .pictures {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+  .field {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--border);
+  }
+
+  .piece {
+    /* each lies a little askew, and settles from slightly below */
+    --turn: 0deg;
+    position: absolute;
+    padding: 14px var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--card);
+    box-shadow: var(--shadow-overlay);
+    color: var(--card-foreground);
+    font: var(--type-body);
+    rotate: var(--turn);
+    animation: settle 400ms var(--ease-out) backwards;
+  }
+  /*
+   * As the window narrows the pieces move outward and are cut by its edge. 530px is from the
+   * middle to where they start in a window 1200px wide.
+   */
+  .asks {
+    --turn: -3deg;
+    top: 11.5%;
+    left: min(70px, calc(50cqw - 530px));
+    width: 290px;
+  }
+  .mentions {
+    --turn: 3deg;
+    top: 10.5%;
+    right: min(70px, calc(50cqw - 530px));
+    width: 290px;
+    animation-delay: 120ms;
+  }
+  .answers {
+    --turn: 2.5deg;
+    bottom: 11.5%;
+    left: min(48px, calc(50cqw - 552px));
+    width: 310px;
+    animation-delay: 240ms;
+  }
+  .reviews {
+    --turn: -2.5deg;
+    right: min(48px, calc(50cqw - 552px));
+    bottom: 11%;
+    width: 330px;
+    animation-delay: 360ms;
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+      translate: 0 var(--space-4);
+      rotate: calc(var(--turn) * 2);
+    }
+  }
+  @container (max-width: 900px) {
+    .piece {
+      display: none;
+    }
+  }
+  .who {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-2);
+    font: var(--type-control);
+  }
+  .piece strong {
+    font-weight: var(--font-weight-medium);
+  }
+  .quiet,
+  .result {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .result {
+    margin: var(--space-2) 0 0;
+  }
+  .added {
+    color: var(--diff-add);
+  }
+  .removed {
+    color: var(--diff-remove);
+  }
+  .owned {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .words {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--space-4);
+    text-align: center;
+  }
+  .name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    font: var(--font-weight-medium) 24px / 30px var(--font-display);
+    letter-spacing: var(--text-display-lg-tracking);
+  }
+  /* the spec's 40px, which only the welcome uses */
+  .heading {
+    margin: var(--space-6) 0 28px;
+    font: var(--font-weight-medium) 40px / 48px var(--font-display);
+    letter-spacing: var(--text-display-lg-tracking);
+  }
+}
+
+@layer overrides {
+  .owner {
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+    width: 14px;
+    height: 14px;
+    box-shadow: 0 0 0 1.5px var(--card);
+    font-size: 6px;
+  }
+  .verdict {
+    margin-left: auto;
+  }
+  .start {
+    width: 168px;
+    height: 40px;
+  }
+}
