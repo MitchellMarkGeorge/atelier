@@ -16,7 +16,20 @@ catalog:
   "@storybook/addon-docs": ^11.1.0
   "@storybook/addon-vitest": ^11.1.0
   "@storybook/react-vite": ^11.1.0
+  "@tiptap/core": ^3.35.3
+  "@tiptap/extension-code": ^3.35.3
+  "@tiptap/extension-code-block": ^3.35.3
+  "@tiptap/extension-document": ^3.35.3
+  "@tiptap/extension-hard-break": ^3.35.3
+  "@tiptap/extension-link": ^3.35.3
+  "@tiptap/extension-list": ^3.35.3
+  "@tiptap/extension-paragraph": ^3.35.3
+  "@tiptap/extension-text": ^3.35.3
+  "@tiptap/extensions": ^3.35.3
+  "@tiptap/pm": ^3.35.3
+  "@tiptap/react": ^3.35.3
   "@turbo/gen": ^2.11.17
+  "@types/markdown-it": ^14.2.0
   "@types/node": ^22.0.0
   "@types/react": ^19.3.4
   "@types/react-dom": ^19.3.0
@@ -26,10 +39,12 @@ catalog:
   class-variance-authority: ^0.7.1
   clsx: ^2.1.1
   lucide-react: ^1.96.0
+  markdown-it: ^15.2.2
   oxfmt: ^0.84.0
   oxlint: ^1.99.0
   oxlint-tsgolint: ^7.1.2000
   playwright: ^1.66.1
+  prosemirror-markdown: ^1.14.3
   react: ^19.3.1
   react-dom: ^19.3.1
   react-markdown: ^10.1.0

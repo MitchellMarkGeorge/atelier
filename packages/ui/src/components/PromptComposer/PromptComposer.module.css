@@ -1,0 +1,198 @@
+/* The message box: a queue, the input, a bar, and a row beneath. From shadcn/ui's prompt input. */
+@layer components {
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    min-width: 0;
+  }
+  .typing {
+    padding: 0 var(--space-3);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .composer {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-xl);
+    background: var(--card);
+    box-shadow: var(--shadow-lifted);
+    transition: border-color var(--duration-instant) var(--ease-out);
+  }
+  /* focus turns the outline to `ring`, so it reads as the thing to use */
+  .composer:has(.input:focus-visible) {
+    border-color: var(--ring);
+    outline: 2px solid var(--ring);
+    outline-offset: -1px;
+  }
+
+  .queue {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+    margin: 0;
+    padding: var(--space-1-5);
+    border-bottom: 1px solid var(--border);
+    list-style: none;
+  }
+  .queued {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--size-tab);
+    padding-left: var(--space-2);
+    border-radius: var(--radius-sm);
+    font: var(--type-body);
+  }
+  .position {
+    flex: none;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    font-variant-numeric: tabular-nums;
+  }
+  .queuedText {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .above {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3) 0;
+  }
+  .editor {
+    min-width: 0;
+  }
+  .input {
+    min-height: calc(var(--text-body-leading) + var(--space-3) + var(--space-1));
+    /* it grows with what is written, up to about eight lines */
+    max-height: 200px;
+    padding: var(--space-3) var(--space-3) var(--space-1);
+    overflow-y: auto;
+    color: var(--foreground);
+    font: var(--type-body);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  /* the box around it carries the ring */
+  .input:focus-visible {
+    outline: none;
+  }
+  .input p {
+    margin: 0;
+  }
+  /* what the input says while it is empty */
+  .input .empty::before {
+    float: left;
+    height: 0;
+    color: var(--muted-foreground);
+    content: attr(data-placeholder);
+    pointer-events: none;
+  }
+  .input :is(code, pre) {
+    font-family: var(--font-mono);
+    font-size: var(--text-code);
+  }
+  .input :not(pre) > code {
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-sm);
+    background: var(--muted);
+  }
+  .input pre {
+    margin: var(--space-1) 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--muted);
+    white-space: pre-wrap;
+  }
+  .input :is(ul, ol) {
+    margin: var(--space-1) 0;
+    padding-left: var(--space-6);
+  }
+  .input ul {
+    list-style: disc;
+  }
+  .input ol {
+    list-style: decimal;
+  }
+  /* a link is told apart by its underline, not by colour */
+  .input a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: text;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1-5);
+  }
+  .start {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+  .note {
+    min-width: 0;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  /* Send and Stop are round */
+  .submit :is(button, [data-slot="button"]) {
+    border-radius: var(--radius-full);
+  }
+  .below {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--size-row);
+    padding: 0 var(--space-2);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    height: var(--size-hit);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-full);
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    font: var(--type-control);
+    font-size: var(--text-caption);
+    white-space: nowrap;
+  }
+  .pillRemove {
+    display: inline-grid;
+    place-items: center;
+    width: var(--size-hit);
+    height: var(--size-hit);
+    margin-right: calc(-1 * var(--space-2));
+    border-radius: var(--radius-full);
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .pillRemove:hover {
+    color: var(--foreground);
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

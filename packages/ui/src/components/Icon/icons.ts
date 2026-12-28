@@ -4,12 +4,14 @@
  * Add an icon under a name that says what it means.
  */
 export {
+  AtSign as MentionSign,
   ArrowDown as Latest,
   ArrowUp as Send,
   Archive,
   CalendarDays as Day,
   Check,
   ChevronDown as Expand,
+  ChevronUp as MoveUp,
   ChevronRight as Submenu,
   ChevronsUpDown as Choose,
   CircleAlert as Problem,
@@ -37,6 +39,7 @@ export {
   Info,
   Columns2 as SideBySide,
   ListChecks as Plan,
+  ListPlus as AddToQueue,
   LogIn as Joined,
   LoaderCircle as Busy,
   Lock as OnlyYou,
