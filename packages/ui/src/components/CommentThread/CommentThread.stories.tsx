@@ -1,9 +1,10 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Column } from "../../storybook/layout.tsx";
 import { DiffView } from "../DiffView/index.ts";
 import { Tests } from "../Icon/icons.ts";
+import { SuggestedEdit, type CodeLines } from "../SuggestedEdit/index.ts";
 import {
   CommentActions,
   CommentBox,
@@ -244,28 +245,112 @@ export const BoxReviewing: Story = {
   },
 };
 
-/** Suggesting an edit opens the lines inside the box. */
+const lines: CodeLines = {
+  path: "src/cart/EmptyCart.tsx",
+  start: 7,
+  text: `  const label = "Browse the shop";
+  return <a href="/shop">{label}</a>;`,
+};
+
+/** The code being written, which the diffs library draws in a shadow root. */
+const code = (canvasElement: HTMLElement) =>
+  waitFor(() => {
+    const found = canvasElement
+      .querySelector('[data-slot="suggest-editor"] diffs-container')
+      ?.shadowRoot?.querySelector<HTMLElement>('[role="textbox"]');
+    if (!found) throw new Error("the editor is not ready");
+    return found;
+  });
+
+/** Types as a browser does. The editor listens for this, which simulated keys do not send. */
+function typeInto(editor: HTMLElement, data: string) {
+  editor.dispatchEvent(
+    new InputEvent("beforeinput", {
+      inputType: "insertText",
+      data,
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+    }),
+  );
+}
+
+/**
+ * Suggesting an edit opens the lines inside the box, in a code editor. What changes is marked
+ * while you type. Esc goes back to the comment, and Mod+Enter does the last button.
+ */
 export const SuggestingAnEdit: Story = {
-  render: () => (
-    <CommentBox mode="reviewing" lines={'  return <a href="/shop">Browse the shop</a>;'} {...box} />
-  ),
+  render: () => <CommentBox mode="reviewing" lines={lines} {...box} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Suggest an edit" }));
-    const lines = canvas.getByRole("textbox", { name: "Your version of these lines" });
+    const editor = await code(canvasElement);
+    await expect(editor).toHaveAccessibleName("Your version of lines 7 to 8");
     // the lines as they were are not a suggestion yet
     await expect(canvas.getByRole("button", { name: "Add to review" })).toBeDisabled();
-    await userEvent.clear(lines);
-    await userEvent.type(lines, '  return <Link to="/shop">Browse the shop</Link>;');
-    await expect(canvas.getByRole("button", { name: "Add to review" })).toBeEnabled();
+    await waitFor(() => expect(editor.getRootNode()).toHaveProperty("activeElement", editor));
+    typeInto(editor, "// ");
+    await waitFor(() =>
+      expect(canvas.getByRole("button", { name: "Add to review" })).toBeEnabled(),
+    );
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.getByRole("textbox", { name: "Comment" })).toHaveFocus();
+    await expect(box.onCancel).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+    await expect(box.onAddToReview).toHaveBeenLastCalledWith({
+      text: "",
+      suggestion: `// ${lines.text}`,
+    });
+    await expect(canvas.getByRole("button", { name: "Suggest an edit" })).toBeVisible();
+    // left open for the picture
+    await userEvent.click(canvas.getByRole("button", { name: "Suggest an edit" }));
+    const again = await code(canvasElement);
+    await waitFor(() => expect(again.getRootNode()).toHaveProperty("activeElement", again));
+    typeInto(again, "// ");
+    // the colours are the tokens' own, and not the stand-ins the library numbers them with
+    await waitFor(() => {
+      const word = again.querySelector('[data-line-type="change-addition"] span[style]');
+      if (!word) throw new Error("the new line is not drawn");
+      const solid = /^rgb\(|^oklch\([^/]*\)$/;
+      return expect(getComputedStyle(word).color).toMatch(solid);
+    });
   },
+};
+
+/** A suggested edit in a thread: what it takes out and what it puts in. */
+export const WithASuggestedEdit: Story = {
+  args: {
+    comments: [
+      {
+        id: "1",
+        author: { name: "Jonas Weber", presence: 4 },
+        time: "10:18",
+        body: (
+          <>
+            <p style={{ margin: "0 0 8px" }}>So it does not reload the page.</p>
+            <SuggestedEdit
+              lines={lines}
+              suggestion={`  const label = "Browse the shop";
+  return <Link to="/shop">{label}</Link>;`}
+            />
+          </>
+        ),
+      },
+    ],
+    children: <CommentActions />,
+  },
+};
+
+/** With the lines it is on, the box can suggest an edit to them. */
+export const BoxWithLines: Story = {
+  render: () => <CommentBox mode="alone" lines={lines} {...box} />,
 };
 
 /** In a narrow panel, Suggest an edit is a pencil. */
 export const NarrowBox: Story = {
   render: () => (
     <div style={{ width: 340 }}>
-      <CommentBox mode="reviewing" lines="const a = 1;" {...box} />
+      <CommentBox mode="reviewing" lines={lines} {...box} />
     </div>
   ),
 };
@@ -334,5 +419,51 @@ export const InADiff: Story = {
         name: "Comment thread on EmptyCart.tsx line 2",
       }),
     ).toBeVisible();
+  },
+};
+
+/** The box under a line in the Changes tab, where an edit is written beside the code it is for. */
+export const SuggestingInADiff: Story = {
+  render: () => (
+    <div style={{ height: 420 }}>
+      <DiffView
+        defaultFilesOpen={false}
+        files={[
+          {
+            path: "src/cart/EmptyCart.tsx",
+            patch,
+            added: 1,
+            removed: 1,
+            comments: [
+              {
+                side: "additions",
+                lineNumber: 2,
+                content: (
+                  <div style={{ padding: 8 }}>
+                    <CommentBox
+                      mode="alone"
+                      lines={{
+                        path: "src/cart/EmptyCart.tsx",
+                        start: 2,
+                        text: '  return <a href="/shop">Browse the shop</a>;',
+                      }}
+                      {...box}
+                    />
+                  </div>
+                ),
+              },
+            ],
+          },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: "Suggest an edit" }));
+    const editor = await code(canvasElement);
+    await expect(editor).toHaveAccessibleName("Your version of line 2");
+    typeInto(editor, "// ");
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Send" })).toBeEnabled());
   },
 };

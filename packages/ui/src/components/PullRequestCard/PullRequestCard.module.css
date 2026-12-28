@@ -101,7 +101,13 @@
   .row {
     display: flex;
     align-items: center;
-    padding-right: var(--space-2);
+  }
+  /* the row lights up as one, its menu button with it */
+  .row:has(> .open:hover) {
+    background: var(--muted);
+  }
+  .row > :not(.open) {
+    margin-right: var(--space-2);
   }
   .open {
     display: flex;
@@ -113,8 +119,9 @@
     text-align: left;
     cursor: pointer;
   }
-  .open:hover {
-    background: var(--muted);
+  /* with no menu button after it, the row goes to the card's edge */
+  .open:last-child {
+    padding-right: var(--space-4);
   }
   .open:focus-visible {
     outline-offset: -2px;
