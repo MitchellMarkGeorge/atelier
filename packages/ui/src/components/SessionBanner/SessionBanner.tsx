@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "../../lib/cn.ts";
 import { Icon } from "../Icon/index.ts";
-import { Busy, Key, Offline, TrustAsk, type IconComponent } from "../Icon/icons.ts";
+import { Busy, Key, Offline, Problem, TrustAsk, type IconComponent } from "../Icon/icons.ts";
 import styles from "./SessionBanner.module.css";
 
 /**
- * `offline`: the computer with the files is away. `account`: the agent is signed out, or its
+ * `offline`: the computer with the files is away. `stuck`: the session can be read and not gone on
+ * with, because of its folder or its agent. `account`: the agent is signed out, or its
  * key was refused. `reconnecting`: the connection is coming back. `trust`: what the viewer can
  * do here.
  */
-export type BannerKind = "offline" | "account" | "reconnecting" | "trust";
+export type BannerKind = "offline" | "stuck" | "account" | "reconnecting" | "trust";
 
 export interface BannerFact {
   kind: BannerKind;
@@ -19,9 +20,10 @@ export interface BannerFact {
   actions?: ReactNode;
 }
 
-const ORDER: readonly BannerKind[] = ["offline", "account", "reconnecting", "trust"];
+const ORDER: readonly BannerKind[] = ["offline", "stuck", "account", "reconnecting", "trust"];
 const ICON: Record<BannerKind, IconComponent> = {
   offline: Offline,
+  stuck: Problem,
   account: Key,
   reconnecting: Busy,
   trust: TrustAsk,

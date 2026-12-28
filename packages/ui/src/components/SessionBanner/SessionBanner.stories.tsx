@@ -37,7 +37,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "One line above the composer when something the session depends on is not there. It states the fact, then what the person can still do. One shows at a time, by how serious it is: offline, account, reconnecting, trust. It cannot be dismissed, and leaves by itself when its cause does.",
+          "One line above the composer when something the session depends on is not there. It states the fact, then what the person can still do. One shows at a time, by how serious it is: offline, stuck, account, reconnecting, trust. It cannot be dismissed, and leaves by itself when its cause does.",
       },
     },
   },
@@ -57,6 +57,40 @@ export const SignedOut: Story = { args: { facts: [signedOut] } };
 export const SignedOutForOthers: Story = {
   args: { facts: [{ kind: "account", words: "Sam needs to sign in to Claude Code." }] },
 };
+
+const stuck = (words: string, action: string): Story => ({
+  args: {
+    facts: [
+      {
+        kind: "stuck",
+        words,
+        actions: (
+          <Button variant="outline" size="sm">
+            {action}
+          </Button>
+        ),
+      },
+    ],
+  },
+});
+
+/** Brought in from the terminal, and still open there. */
+export const OpenInATerminalToo: Story = stuck(
+  "This session is open in a terminal. Close it there first, or it would split in two.",
+  "Check again",
+);
+
+/** Its folder is somewhere else now. */
+export const FolderHasMoved: Story = stuck(
+  "~/code/storefront is not there any more. You can read this. To carry on, say where it went.",
+  "Find it",
+);
+
+/** The agent's own copy is gone, and Atelier's is not. */
+export const AgentHasForgotten: Story = stuck(
+  "Claude no longer remembers this one. You can read it, or start a new session from a summary.",
+  "Start from it",
+);
 
 /** The connection is coming back. It says nothing for the first five seconds. */
 export const Reconnecting: Story = {

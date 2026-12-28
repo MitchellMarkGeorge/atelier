@@ -1,0 +1,72 @@
+/* Sessions from the agent's own program: which folders, how it is going, and where they end. */
+@layer components {
+  .folders {
+    /* the list scrolls, and what is said about it and the buttons stay */
+    max-height: 300px;
+    margin: 0;
+    padding: var(--space-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    list-style: none;
+    overflow-y: auto;
+  }
+  .folder {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-1-5) var(--space-2);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .folder:hover {
+    background: var(--muted);
+  }
+  .text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .name {
+    overflow: hidden;
+    font: var(--type-control);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .quiet,
+  .note {
+    margin: 0;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    overflow-wrap: anywhere;
+  }
+  .unread {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    color: var(--foreground);
+    list-style: none;
+  }
+  .unread > li {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  @keyframes turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+}
+
+@layer overrides {
+  .content {
+    /* the spec's width: a path and a date fit on one line */
+    width: 500px;
+  }
+  .busy {
+    animation: turn 1000ms linear infinite;
+  }
+}
