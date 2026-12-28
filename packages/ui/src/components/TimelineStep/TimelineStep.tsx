@@ -30,6 +30,8 @@ const KIND_ICON: Record<StepKind, IconComponent> = {
 
 export interface TimelineStepProps extends Omit<ComponentProps<"div">, "children"> {
   kind: StepKind;
+  /** in place of the kind's icon: the logo of the server whose tool was called, at 14px */
+  mark?: ReactNode;
   /** past tense when done ("Read", "Created", "Ran"), present while live ("Editing") */
   verb: string;
   /** what it acted on: a path, a command, "4 files in src/cart" */
@@ -54,6 +56,7 @@ export interface TimelineStepProps extends Omit<ComponentProps<"div">, "children
  */
 export function TimelineStep({
   kind,
+  mark,
   verb,
   target,
   meta,
@@ -73,7 +76,7 @@ export function TimelineStep({
   const isOpen = open ?? chosen ?? defaultOpen ?? state === "failed";
   const row = (
     <>
-      <Icon icon={KIND_ICON[kind]} />
+      {mark ?? <Icon icon={KIND_ICON[kind]} />}
       <span className={styles.verb}>{verb}</span>
       <span className={styles.target}>{target}</span>
       <span className={styles.meta}>

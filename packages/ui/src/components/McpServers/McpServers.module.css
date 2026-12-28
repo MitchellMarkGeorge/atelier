@@ -1,0 +1,192 @@
+/* MCP servers: rows of servers and tools, and the cards that come before one runs or asks. */
+@layer components {
+  .logo {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    color: var(--muted-foreground);
+    overflow: hidden;
+  }
+  .logo > :is(img, svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    list-style: none;
+    overflow: hidden;
+  }
+  .server {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 48px;
+    padding: var(--space-2) var(--space-3);
+  }
+  .server + .server {
+    border-top: 1px solid var(--border);
+  }
+  .server:has(.open:hover) {
+    background: var(--muted);
+  }
+  .server > svg {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .words {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+  .name,
+  .open {
+    max-width: 100%;
+    overflow: hidden;
+    font: var(--type-control);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .open {
+    text-align: left;
+    cursor: pointer;
+  }
+  /* the whole row opens the server; its one button lies over that */
+  .open::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+  .open:focus-visible {
+    outline: none;
+  }
+  .open:focus-visible::after {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+    border-radius: inherit;
+  }
+  .detail {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    overflow-wrap: anywhere;
+  }
+  .action {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+  }
+  .action:empty {
+    display: none;
+  }
+  .state {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-1-5);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    white-space: nowrap;
+  }
+  .state[data-state="waiting"] {
+    color: var(--warning);
+  }
+  .state[data-state="failed"] {
+    color: var(--danger);
+  }
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .groupHead {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-right: var(--space-3);
+  }
+  .heading {
+    margin: 0;
+    font: var(--type-name);
+  }
+  .count {
+    flex: 1;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-4);
+  }
+  .buttons {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .warning {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1-5);
+    margin: 0;
+    font: var(--type-body);
+  }
+  .warning > svg {
+    flex: none;
+    margin-top: 3px;
+    color: var(--warning);
+  }
+  .quote {
+    margin: 0;
+    font: var(--type-body);
+  }
+  .sessionList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sessionServer {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@layer overrides {
+  /* the whole command, never shortened: it wraps, so nothing is out of sight at the side */
+  .whole {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
+  }
+  .sessionPill {
+    font-size: var(--text-caption);
+  }
+}
