@@ -1,0 +1,17 @@
+export {
+  CommentActions,
+  CommentBox,
+  CommentSent,
+  CommentThread,
+  OwnComment,
+  SendToAgent,
+  type Comment,
+  type CommentActionsProps,
+  type CommentAnchor,
+  type CommentBoxProps,
+  type CommentDraft,
+  type CommentSentProps,
+  type CommentThreadProps,
+  type OwnCommentProps,
+  type SendToAgentProps,
+} from "./CommentThread.tsx";

@@ -1,0 +1,221 @@
+/* A conversation on a line or a step: its place, the comments, and what comes next. */
+@layer components {
+  .thread,
+  .box,
+  .own {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    color: var(--card-foreground);
+    font: var(--type-body);
+    /* in a diff the lines around it are code, and may not wrap */
+    white-space: normal;
+    overflow: hidden;
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+  }
+  .anchor {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1-5) var(--space-3);
+    border-bottom: 1px solid var(--border);
+  }
+  .go {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-1-5);
+    min-width: 0;
+    min-height: var(--size-hit);
+    border-radius: var(--radius-sm);
+    color: var(--muted-foreground);
+    font: var(--type-code-sm);
+    text-align: left;
+  }
+  button.go {
+    cursor: pointer;
+  }
+  button.go:hover {
+    color: var(--foreground);
+  }
+  .go > svg {
+    flex: none;
+  }
+  .place {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .repository {
+    flex: none;
+    margin-left: auto;
+  }
+
+  .comments {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: var(--space-3);
+    list-style: none;
+  }
+  .comment {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-0-5) var(--space-2);
+  }
+  .who {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-1-5);
+  }
+  .name {
+    font: var(--type-control);
+  }
+  .quiet {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .text {
+    grid-column: 2;
+    overflow-wrap: anywhere;
+  }
+  .text p {
+    margin: 0;
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1-5);
+    padding: 0 var(--space-3) var(--space-3);
+  }
+  .foot > :is(form) {
+    flex: 1 1 100%;
+  }
+  .resolved {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    width: 100%;
+    min-height: var(--size-control);
+    padding: 0 var(--space-3);
+    font: var(--type-body);
+    text-align: left;
+    cursor: pointer;
+  }
+  .resolved:hover {
+    background: var(--muted);
+  }
+  .resolved:focus-visible {
+    outline-offset: -2px;
+  }
+  .resolved > svg {
+    flex: none;
+    color: var(--success);
+  }
+  .resolved + .body {
+    border-top: 1px solid var(--border);
+  }
+
+  .sent {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-top: 1px solid var(--agent-border);
+    background: var(--agent-subtle);
+    font: var(--type-caption);
+  }
+  .sent + .foot {
+    padding-top: var(--space-3);
+  }
+  .sentText {
+    min-width: 0;
+  }
+  .sent[data-state="working"] .agent {
+    animation: breathe var(--duration-pulse, 1600ms) var(--ease-in-out) infinite alternate;
+  }
+  @keyframes breathe {
+    to {
+      opacity: 0.5;
+    }
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-1-5);
+  }
+  .line > .quiet {
+    flex: 1 1 120px;
+  }
+  /* it answers to its own width: in a narrow panel Suggest an edit is a pencil */
+  .box {
+    padding: var(--space-2);
+    container-type: inline-size;
+  }
+  .box .line {
+    padding-top: var(--space-2);
+  }
+  .box:focus-within {
+    border-color: var(--ring);
+  }
+  @container (max-width: 380px) {
+    .suggestWord {
+      display: none;
+    }
+  }
+  .suggestion {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-1);
+    padding-top: var(--space-2);
+  }
+
+  .own {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-1-5) var(--space-1) var(--space-3);
+  }
+  .own > svg {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .ownText {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@layer overrides {
+  /* the box around it is the field */
+  .field {
+    min-height: 48px;
+    padding: var(--space-1);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .field:focus-visible {
+    outline: none;
+  }
+  .code {
+    flex: 1;
+    font: var(--type-code);
+  }
+}
