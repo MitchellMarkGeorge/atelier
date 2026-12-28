@@ -40,17 +40,16 @@
     flex: 1;
     min-height: 0;
   }
+  /* the code scrolls here, under the thin thumb every other scrolling region has */
+  .scroll {
+    flex: 1;
+  }
   .code {
     display: flex;
-    flex: 1;
     flex-direction: column;
     gap: var(--space-3);
     min-width: 0;
     padding: var(--space-3);
-    overflow-y: auto;
-  }
-  .code:focus-visible {
-    outline-offset: -2px;
   }
   /* the list sits on the outside edge, so the code keeps its place when it opens */
   .files {
@@ -71,7 +70,7 @@
   /* a `muted` bar that stays at the top while its file scrolls */
   .header {
     position: sticky;
-    top: calc(-1 * var(--space-3));
+    top: 0;
     z-index: 1;
     display: flex;
     align-items: center;
@@ -114,9 +113,9 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* a viewed file's name goes quiet in colour only, so the header does not shift */
   .file[data-viewed] .name {
     color: var(--muted-foreground);
-    font-weight: var(--font-weight-regular);
   }
   .folder {
     min-width: 0;
