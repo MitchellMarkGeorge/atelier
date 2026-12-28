@@ -1,0 +1,195 @@
+/* The setup screens: words on the left in a column that keeps its place, a picture on the right. */
+@layer components {
+  .window {
+    width: 100%;
+    height: 100%;
+    background: var(--background);
+    color: var(--foreground);
+    container-type: inline-size;
+  }
+  .halves {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+  }
+  .words {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    /* the spec's 456px column, and its place from the top */
+    width: 528px;
+    max-width: 100%;
+    padding: 72px 36px 40px;
+    overflow-y: auto;
+  }
+  .words > svg {
+    flex: none;
+  }
+  .heading {
+    margin: var(--space-6) 0 0;
+    font: var(--type-display-lg);
+    letter-spacing: var(--text-display-lg-tracking);
+  }
+  .lead {
+    margin: var(--space-2) 0 0;
+    color: var(--muted-foreground);
+    font: var(--type-body);
+  }
+  .heading + :not(.lead),
+  .lead + * {
+    margin-top: var(--space-6);
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-top: 20px;
+  }
+  .spacer {
+    flex: 1;
+  }
+  .footnote {
+    margin: 20px 0 0;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .picture {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    min-width: 0;
+    border-left: 1px solid var(--border);
+    background: var(--sidebar);
+    overflow: hidden;
+  }
+  /* in a narrow window the picture goes, and the words take the middle */
+  @container (max-width: 900px) {
+    .picture {
+      display: none;
+    }
+    .words {
+      margin: 0 auto;
+    }
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: 14px var(--space-4);
+  }
+  .row + .row {
+    border-top: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .tile {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    color: var(--muted-foreground);
+  }
+  /* an icon has a tile of its own; an agent's mark brings one */
+  .tile:has(> svg) {
+    background: var(--muted);
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .name {
+    font: var(--type-control);
+  }
+  .detail {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    overflow-wrap: anywhere;
+  }
+  .end {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .more {
+    grid-column: 2 / -1;
+    min-width: 0;
+  }
+  .state[data-tone="busy"] svg {
+    animation: turn 1000ms linear infinite;
+  }
+  @keyframes turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .state[data-tone="busy"] svg {
+      animation: none;
+    }
+  }
+
+  .facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+    margin: 0;
+    font: var(--type-caption);
+  }
+  .fact {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+  .fact > dt {
+    color: var(--muted-foreground);
+  }
+  .fact > dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .method {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+  .method > [role="radio"] {
+    margin-top: 3px;
+  }
+  .method:has([data-checked]) {
+    border-color: var(--foreground);
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@layer overrides {
+  .card {
+    flex: none;
+    padding: 0;
+    gap: 0;
+  }
+  .tile > [data-slot="agent-mark"] {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    font-size: var(--text-caption);
+  }
+  .methods {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+}

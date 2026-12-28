@@ -65,6 +65,7 @@ export * from "./components/Toast/index.ts";
 export * from "./components/ToggleGroup/index.ts";
 export * from "./components/TopBar/index.ts";
 export * from "./components/Tooltip/index.ts";
+export * from "./components/YourAgents/index.ts";
 export { cn, mergeClassName } from "./lib/cn.ts";
 export {
   PlatformProvider,
