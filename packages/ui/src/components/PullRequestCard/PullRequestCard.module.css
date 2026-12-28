@@ -1,0 +1,196 @@
+/* A session's pull requests: a card for one, and a card of rows for three or more. */
+@layer components {
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .head > svg {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font: var(--type-name);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .number,
+  .branches {
+    color: var(--muted-foreground);
+    font: var(--type-code-sm);
+    overflow-wrap: anywhere;
+  }
+  .quiet {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+  }
+  .text {
+    margin: 0;
+    font: var(--type-body);
+  }
+  .lines {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1-5);
+    margin: 0;
+    font: var(--type-body);
+  }
+  .line > svg {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .line[data-state="passed"] > svg {
+    color: var(--success);
+  }
+  .line[data-state="failed"] > svg {
+    color: var(--danger);
+  }
+  .line[data-state="running"] > svg {
+    animation: turn 1000ms linear infinite;
+  }
+  @keyframes turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1-5);
+    padding: 0 var(--space-4) var(--space-3);
+  }
+  .foot:empty {
+    display: none;
+  }
+
+  .group {
+    margin: 0;
+    padding: 10px var(--space-4) var(--space-1);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .item + .item,
+  .list + .group {
+    border-top: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+  }
+  /* the row lights up as one, its menu button with it */
+  .row:has(> .open:hover) {
+    background: var(--muted);
+  }
+  .row > :not(.open) {
+    margin-right: var(--space-2);
+  }
+  .open {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    text-align: left;
+    cursor: pointer;
+  }
+  /* with no menu button after it, the row goes to the card's edge */
+  .open:last-child {
+    padding-right: var(--space-4);
+  }
+  .open:focus-visible {
+    outline-offset: -2px;
+  }
+  .open > svg,
+  .chevron {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .chevron {
+    display: inline-flex;
+    transition: rotate var(--duration-quick) var(--ease-out);
+  }
+  .open[aria-expanded="true"] .chevron {
+    rotate: 90deg;
+  }
+  .words {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .name {
+    overflow: hidden;
+    font: var(--type-control);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .state {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-1-5);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .added {
+    color: var(--diff-add);
+  }
+  .removed {
+    color: var(--diff-remove);
+  }
+  .details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    /* under the row's words, past its icon */
+    padding: var(--space-1) var(--space-4) var(--space-3)
+      calc(var(--space-4) + 16px + var(--space-2));
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1-5);
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@layer overrides {
+  .card {
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+}
