@@ -50,6 +50,7 @@ export * from "./components/Switch/index.ts";
 export * from "./components/Table/index.ts";
 export * from "./components/Tabs/index.ts";
 export * from "./components/Terminal/index.ts";
+export * from "./components/TerminalTab/index.ts";
 export * from "./components/TimelineStep/index.ts";
 export * from "./components/TestResults/index.ts";
 export * from "./components/Textarea/index.ts";
