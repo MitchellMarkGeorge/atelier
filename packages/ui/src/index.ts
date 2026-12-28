@@ -33,6 +33,7 @@ export * from "./components/Popover/index.ts";
 export * from "./components/PromptComposer/index.ts";
 export * from "./components/RadioGroup/index.ts";
 export * from "./components/Reasoning/index.ts";
+export * from "./components/RepoPicker/index.ts";
 export * from "./components/Resizable/index.ts";
 export * from "./components/ScrollArea/index.ts";
 export * from "./components/Select/index.ts";
