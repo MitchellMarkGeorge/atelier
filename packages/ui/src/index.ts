@@ -1,5 +1,6 @@
 export * from "./components/AgentPicker/index.ts";
 export * from "./components/Alert/index.ts";
+export * from "./components/AppSidebar/index.ts";
 export * from "./components/Attachment/index.ts";
 export * from "./components/Avatar/index.ts";
 export * from "./components/Badge/index.ts";
@@ -34,7 +35,9 @@ export * from "./components/Reasoning/index.ts";
 export * from "./components/ScrollArea/index.ts";
 export * from "./components/Select/index.ts";
 export * from "./components/Separator/index.ts";
+export * from "./components/SessionListItem/index.ts";
 export * from "./components/Sheet/index.ts";
+export * from "./components/Sidebar/index.ts";
 export * from "./components/Skeleton/index.ts";
 export * from "./components/Sources/index.ts";
 export * from "./components/StackTrace/index.ts";

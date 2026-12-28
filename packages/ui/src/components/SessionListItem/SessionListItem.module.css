@@ -1,0 +1,127 @@
+/* One session in the sidebar: a 30px line for your own, 44px for someone else's. */
+@layer components {
+  .row {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    border-radius: var(--radius-md);
+    --row-surface: var(--stack-surface, var(--sidebar));
+  }
+  .row:hover,
+  .row:focus-within,
+  .row[data-current] {
+    background: var(--sidebar-accent);
+    --row-surface: var(--sidebar-accent);
+  }
+  .link {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-2);
+    width: 100%;
+    min-width: 0;
+    min-height: var(--size-control);
+    padding: 5px var(--space-2);
+    border-radius: inherit;
+    color: var(--sidebar-foreground);
+    font: var(--type-body);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  /* the ring sits inside the row, where the scrolling list cannot clip it */
+  .link:focus-visible {
+    outline-offset: -2px;
+  }
+  .row[data-kind="shared"] .link {
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    column-gap: 10px;
+    /* the spec's height for someone else's session */
+    min-height: 44px;
+  }
+
+  /* the agent's mark or the owner's avatar, with the state dot on its lower right */
+  .who {
+    position: relative;
+    display: inline-flex;
+    align-self: start;
+    width: 20px;
+    height: 20px;
+  }
+  .row[data-kind="shared"] .who {
+    align-self: center;
+    width: 26px;
+    height: 26px;
+  }
+  .dot {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 7px;
+    height: 7px;
+    box-shadow: 0 0 0 1.5px var(--row-surface);
+  }
+  .row[data-kind="shared"] .dot {
+    width: var(--space-2);
+    height: var(--space-2);
+    box-shadow: 0 0 0 2px var(--row-surface);
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .title,
+  .note {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .title {
+    font-weight: var(--font-weight-medium);
+  }
+  .row:is([data-unread], [data-current]) .title {
+    font-weight: var(--font-weight-semibold);
+  }
+  .note {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .time {
+    align-self: start;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    line-height: var(--text-body-leading);
+    font-variant-numeric: tabular-nums;
+  }
+  .row[data-kind="shared"] .time {
+    align-self: center;
+  }
+
+  /* row actions take the time's place while the row is pointed at or focused */
+  .actions {
+    position: absolute;
+    top: 2px;
+    right: var(--space-1);
+    display: none;
+    align-items: center;
+  }
+  .row[data-kind="shared"] .actions {
+    top: 9px;
+  }
+  .row[data-actions]:is(:hover, :focus-within) .actions {
+    display: inline-flex;
+  }
+  .row[data-actions]:is(:hover, :focus-within) .time {
+    visibility: hidden;
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
