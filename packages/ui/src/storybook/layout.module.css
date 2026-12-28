@@ -31,4 +31,13 @@
 /* tall enough for an open menu or dialog to show in the docs page and in a screenshot */
 .stage {
   min-height: 420px;
+  .frame {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--background);
+    overflow: hidden;
+  }
 }

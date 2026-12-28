@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { Row } from "../../storybook/layout.tsx";
-import { Avatar } from "./Avatar.tsx";
+import { Avatar, AvatarStack } from "./Avatar.tsx";
 
 const meta = {
   title: "Thread/Avatar",
@@ -56,4 +56,43 @@ export const Sizes: Story = {
       <Avatar name="Maya Lindqvist" presence={2} size="lg" />
     </Row>
   ),
+};
+
+/** Away: still in the session, not looking at it. The name says so. */
+export const Away: Story = {
+  args: { name: "Noor Haddad", presence: 3, away: true },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("img", { name: "Noor Haddad, away" }),
+    ).toBeVisible();
+  },
+};
+
+const people = [
+  { name: "Sam Okafor", presence: 1 },
+  { name: "Maya Lindqvist", presence: 2 },
+  { name: "Noor Haddad", presence: 3, away: true },
+  { name: "Jonas Weber", presence: 4 },
+  { name: "Ines Duarte", presence: 5 },
+] as const;
+
+/** A stack: who is in the session. */
+export const Stack: Story = {
+  args: { name: "Maya Lindqvist" },
+  render: () => <AvatarStack people={people.slice(0, 3)} />,
+  play: async ({ canvasElement }) => {
+    const list = within(canvasElement).getByRole("list", { name: "In this session" });
+    await expect(within(list).getAllByRole("img")).toHaveLength(3);
+  },
+};
+
+/** More than three: the rest are a count that names them. */
+export const StackWithMore: Story = {
+  args: { name: "Maya Lindqvist" },
+  render: () => <AvatarStack people={people} />,
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("img", { name: "and Jonas Weber, Ines Duarte" }),
+    ).toHaveTextContent("+2");
+  },
 };

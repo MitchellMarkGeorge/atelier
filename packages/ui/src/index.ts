@@ -49,6 +49,7 @@ export * from "./components/TestResults/index.ts";
 export * from "./components/Textarea/index.ts";
 export * from "./components/Toast/index.ts";
 export * from "./components/ToggleGroup/index.ts";
+export * from "./components/TopBar/index.ts";
 export * from "./components/Tooltip/index.ts";
 export { cn, mergeClassName } from "./lib/cn.ts";
 export {

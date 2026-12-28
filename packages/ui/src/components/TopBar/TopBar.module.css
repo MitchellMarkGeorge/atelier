@@ -1,0 +1,139 @@
+/* The strip at the top of a sheet: 44px, on the sheet, with a hairline under it. */
+@layer components {
+  .bar {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-2);
+    min-width: 0;
+    height: var(--size-topbar);
+    padding: 0 var(--space-3);
+    /* the avatars' rings are cut from the sheet */
+    --stack-surface: var(--background);
+    /* the empty part moves the window in the desktop app */
+    -webkit-app-region: drag;
+  }
+  .bar[data-hairline] {
+    border-bottom: 1px solid var(--border);
+  }
+  /* buttons, tabs, menus and fields never move the window */
+  .bar > * {
+    -webkit-app-region: no-drag;
+  }
+  .bar > .spacer {
+    -webkit-app-region: drag;
+  }
+  .spacer {
+    flex: 1;
+    align-self: stretch;
+    /* always somewhere to take hold of the window */
+    min-width: 64px;
+  }
+
+  .heading {
+    display: flex;
+    min-width: 0;
+    margin: 0;
+    font: var(--type-title);
+  }
+  .name {
+    padding: 0 var(--space-1);
+  }
+  /* title and chevron are one button */
+  .title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
+    height: var(--size-control);
+    padding: 0 var(--space-1-5) 0 var(--space-2);
+    margin-left: calc(-1 * var(--space-1));
+    border-radius: var(--radius-md);
+    color: var(--foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+  .title:hover,
+  .title[data-popup-open] {
+    background: var(--muted);
+  }
+  /* the title is the last thing to give way */
+  .titleText {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .chevron {
+    display: inline-flex;
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .rename {
+    width: 100%;
+    min-width: 12ch;
+    height: var(--size-control);
+    padding: 0 var(--space-2);
+    margin-left: calc(-1 * var(--space-1));
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+  }
+
+  .branch {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 40%;
+  }
+  .branchText {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .branchButton {
+    cursor: pointer;
+  }
+  .branchButton:hover {
+    background: var(--muted);
+  }
+
+  .bar > .divider {
+    flex: none;
+    align-self: center;
+    height: 16px;
+    margin: 0 var(--space-1);
+  }
+  .window {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-2);
+    padding-right: var(--space-1);
+  }
+  /* 24px circles on `muted` */
+  .windowButton {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--size-hit);
+    height: var(--size-hit);
+    border-radius: var(--radius-full);
+    background: var(--muted);
+    color: var(--foreground);
+    cursor: pointer;
+  }
+  .windowButton:hover {
+    background: var(--accent);
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
