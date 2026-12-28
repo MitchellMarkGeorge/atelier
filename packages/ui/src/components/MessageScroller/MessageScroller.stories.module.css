@@ -1,0 +1,22 @@
+/* a thread region of a fixed height, so the stories have something to scroll */
+.frame {
+  height: 320px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+.unread {
+  margin-bottom: var(--space-4);
+}
+.older {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.line {
+  height: var(--space-4);
+}
+.shortLine {
+  width: 60%;
+  height: var(--space-4);
+}
