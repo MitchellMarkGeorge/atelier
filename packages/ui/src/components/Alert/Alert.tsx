@@ -6,11 +6,12 @@ import styles from "./Alert.module.css";
 const alertVariants = cva(styles.alert, {
   variants: {
     /**
-     * `default`: information that changes how to read the page. `destructive`: something
-     * failed. The icon and the words carry the meaning; the colour supports them.
+     * `default`: information that changes how to read the page. `warning`: something to know
+     * before going on. `destructive`: something failed. The icon and the words carry the meaning; the colour supports them.
      */
     variant: {
       default: undefined,
+      warning: styles.warning,
       destructive: styles.destructive,
     },
   },
