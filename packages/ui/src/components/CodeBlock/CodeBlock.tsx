@@ -6,7 +6,7 @@ import { formatNumber } from "../../lib/time.ts";
 import { IconButton, type IconButtonProps } from "../Button/index.ts";
 import { Icon } from "../Icon/index.ts";
 import { Check, CodeFile, Copy, Expand, Wrap } from "../Icon/icons.ts";
-import { CODE_THEME } from "./theme.ts";
+import { CODE_THEME, codeViewClass } from "../CodeView/index.ts";
 import styles from "./CodeBlock.module.css";
 
 /**
@@ -229,7 +229,7 @@ export function CodeSnippet({ code, language, path, label, ...props }: CodeSnipp
       >
         <File
           file={{ name, contents: code.endsWith("\n") ? code.slice(0, -1) : code }}
-          className={cn(styles.file)}
+          className={cn(codeViewClass, styles.file)}
           options={{
             theme: CODE_THEME,
             themeType,
