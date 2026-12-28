@@ -38,6 +38,7 @@
     "markdown-it": "catalog:",
     "prosemirror-markdown": "catalog:",
     "react-markdown": "catalog:",
+    "react-resizable-panels": "catalog:",
     "remark-gfm": "catalog:"
   },
   "devDependencies": {
