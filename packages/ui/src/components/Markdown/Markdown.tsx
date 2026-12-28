@@ -72,7 +72,8 @@ export function Markdown({
       onOpenPath(path);
     };
     const heading = ({ children: content }: { children?: ReactNode }) => (
-      <h3 className={styles.heading}>{content}</h3>
+      // under the session's title, which is the page's first level
+      <h2 className={styles.heading}>{content}</h2>
     );
     return {
       h1: heading,

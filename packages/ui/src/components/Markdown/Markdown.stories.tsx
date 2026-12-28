@@ -59,7 +59,7 @@ export const Complete: Story = {
   args: { children: prose, resolvePath, sources },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("heading", { level: 3, name: "What changed" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { level: 2, name: "What changed" })).toBeVisible();
     await expect(canvas.getByRole("table")).toBeVisible();
     await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
     await expect(canvas.getByRole("link", { name: /^Source 1/ })).toBeVisible();

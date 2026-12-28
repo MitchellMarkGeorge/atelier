@@ -61,10 +61,10 @@ export function HeldApprovalHeader({ className, ...props }: ComponentProps<"div"
 }
 
 /** What is wanted: "Claude wants to run a command", "Waiting for you: push to origin". */
-export function HeldApprovalTitle({ className, ...props }: ComponentProps<"h3">) {
+export function HeldApprovalTitle({ className, ...props }: ComponentProps<"h2">) {
   const id = use(TitleId);
   return (
-    <h3
+    <h2
       id={id}
       data-slot="held-approval-title"
       className={cn(styles.title, className)}

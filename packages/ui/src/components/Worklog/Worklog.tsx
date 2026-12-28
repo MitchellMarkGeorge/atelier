@@ -108,7 +108,7 @@ export function Worklog({
       >
         {turns.map((turn) => (
           <section key={turn.id} className={styles.turn}>
-            <h3 className={styles.heading}>
+            <h2 className={styles.heading}>
               <CheckpointDiamond />
               <span className={styles.number}>#{turn.checkpoint}</span>
               {onGoToTurn ? (
@@ -127,7 +127,7 @@ export function Worklog({
                   ? `${formatDuration(turn.durationMs)} · ${count(turn.steps.length, "step")}`
                   : turn.time}
               </span>
-            </h3>
+            </h2>
             {detail !== "summary" && turn.steps.length > 0 && (
               <Steps role="list">
                 {turn.steps.map(({ id, children, ...step }) => (
