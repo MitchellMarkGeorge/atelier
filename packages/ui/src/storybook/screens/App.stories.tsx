@@ -16,7 +16,6 @@ import {
   Account,
   Add,
   Appearance,
-  Desktop,
   Key,
   NewSession,
   Tool,
@@ -30,7 +29,6 @@ import { ProjectSettings } from "../../components/ProjectSettings/index.ts";
 import { PromptComposer, PromptComposerTray } from "../../components/PromptComposer/index.ts";
 import { BranchPicker, ProjectPicker } from "../../components/RepoPicker/index.ts";
 import { AgentAccountRow, AgentAccounts } from "../../components/ProviderKeys/index.ts";
-import { RunnerCard } from "../../components/RunnerCard/index.ts";
 import { SessionShell, SessionThread } from "../../components/SessionShell/index.ts";
 import {
   SettingsGroup,
@@ -480,18 +478,6 @@ function Settings({ start = "agent" }: { start?: string }) {
         />
       </SettingsPage>
     ),
-    computers: (
-      <SettingsPage title="Computers" description="Where your sessions run.">
-        <RunnerCard
-          name="Sam’s MacBook"
-          thisOne
-          state={{ kind: "busy", sessions: 2 }}
-          agents={[{ name: "Claude", installed: true }]}
-          repositories={["acme/storefront"]}
-          version="0.9.2"
-        />
-      </SettingsPage>
-    ),
   };
   return (
     <div className={styles.screen}>
@@ -501,7 +487,6 @@ function Settings({ start = "agent" }: { start?: string }) {
           { id: "appearance", label: "Appearance", icon: Appearance, group: "You" },
           { id: "agent", label: "Agent and account", icon: Key, group: "This Mac" },
           { id: "sessions", label: "New sessions", icon: NewSession, group: "This Mac" },
-          { id: "computers", label: "Computers", icon: Desktop, group: "This Mac" },
           { id: "trust", label: "Trust defaults", icon: Trust, group: "This Mac" },
           { id: "mcp", label: "MCP servers", icon: Tool, group: "This Mac" },
         ]}
@@ -528,7 +513,6 @@ export const SettingsScreen: Story = {
       "New sessions",
       "Trust defaults",
       "MCP servers",
-      "Computers",
       "Agent and account",
     ]) {
       await userEvent.click(canvas.getByRole("button", { name }));
