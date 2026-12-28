@@ -1,0 +1,154 @@
+/* The pickers under the Home composer: a pill each, and a searchable list or checkboxes in a popover. */
+@layer components {
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    min-width: 0;
+    max-width: 100%;
+    height: var(--size-control);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-md);
+    color: var(--foreground);
+    font: var(--type-control);
+    font-size: var(--text-caption);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .pill > svg {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  /* on the tray, which is `muted`, a pill that is pointed at lifts onto `background` */
+  .pill:is(:hover, [data-popup-open]) {
+    background: var(--background);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .value,
+  .name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .notice {
+    margin: 0;
+    padding: var(--space-2) var(--space-3) var(--space-1);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .name {
+    font-weight: var(--font-weight-medium);
+  }
+  .description,
+  .end {
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    text-overflow: ellipsis;
+  }
+  .end {
+    flex: none;
+  }
+  .progress {
+    display: block;
+    height: 2px;
+    margin-top: var(--space-1);
+    border-radius: var(--radius-full);
+    background: var(--border);
+    overflow: hidden;
+  }
+  .progress > span {
+    display: block;
+    height: 100%;
+    background: var(--foreground);
+  }
+
+  .explanation {
+    margin: 0;
+    padding: var(--space-3);
+    font: var(--type-body);
+  }
+  .repositories {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-2);
+  }
+  .repositoryList {
+    display: flex;
+    flex-direction: column;
+    max-height: 320px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+  .repository {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 34px;
+    padding: 0 var(--space-1);
+  }
+  .repositoryName {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: var(--space-2);
+    min-width: 0;
+    font: var(--type-body);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .footnote {
+    margin: 0;
+    padding: var(--space-2) var(--space-1) 0;
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@layer overrides {
+  .popover {
+    width: 340px;
+    max-width: calc(100vw - 2 * var(--space-4));
+    padding: 0;
+    overflow: hidden;
+  }
+  /* what is open takes focus when nothing in it can: the surface itself needs no ring */
+  .popover:focus-visible {
+    outline: none;
+  }
+  .command {
+    border-radius: inherit;
+  }
+  /* a group with no label is told apart by a line */
+  .apart:not(:first-child) {
+    margin-top: var(--space-1);
+    padding-top: var(--space-1);
+    border-top: 1px solid var(--border);
+  }
+  /* a row with a second line is taller than a menu's */
+  .row {
+    padding-block: 3px;
+  }
+  .elsewhere {
+    justify-content: flex-start;
+  }
+}
