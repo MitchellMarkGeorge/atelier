@@ -28,6 +28,7 @@ export * from "./components/Message/index.ts";
 export * from "./components/MessageScroller/index.ts";
 export * from "./components/Plan/index.ts";
 export * from "./components/Popover/index.ts";
+export * from "./components/PromptComposer/index.ts";
 export * from "./components/RadioGroup/index.ts";
 export * from "./components/Reasoning/index.ts";
 export * from "./components/ScrollArea/index.ts";
