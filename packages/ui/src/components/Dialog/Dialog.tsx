@@ -38,7 +38,8 @@ export function DialogContent({
 }: DialogContentProps) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Backdrop data-slot="dialog-overlay" className={styles.overlay} />
+      {/* Base UI leaves the scrim out of a dialog on top of another, which then looks part of it */}
+      <DialogPrimitive.Backdrop forceRender data-slot="dialog-overlay" className={styles.overlay} />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={mergeClassName(styles.content, className)}
@@ -105,7 +106,12 @@ export function AlertDialogTrigger(props: AlertDialogPrimitive.Trigger.Props) {
 export function AlertDialogContent({ className, ...props }: AlertDialogPrimitive.Popup.Props) {
   return (
     <AlertDialogPrimitive.Portal>
-      <AlertDialogPrimitive.Backdrop data-slot="alert-dialog-overlay" className={styles.overlay} />
+      {/* on top of another dialog too, as in `DialogContent` */}
+      <AlertDialogPrimitive.Backdrop
+        forceRender
+        data-slot="alert-dialog-overlay"
+        className={styles.overlay}
+      />
       <AlertDialogPrimitive.Popup
         data-slot="alert-dialog-content"
         className={mergeClassName(styles.content, className)}
