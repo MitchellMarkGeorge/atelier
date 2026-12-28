@@ -1,0 +1,121 @@
+import { z } from "zod";
+
+/**
+ * What an agent adapter reports while it works. These are the first shapes:
+ * the runner adds the author, the session, the turn and the sequence number
+ * before an event is stored, so none of those are here.
+ *
+ * Nothing in these shapes belongs to one agent. An adapter turns its agent's
+ * own messages into them, and the rest of Atelier reads only these.
+ */
+
+/** The agent started, or picked up, a conversation of its own. */
+export const SessionStarted = z.object({
+  type: z.literal("session.started"),
+  /** The agent's own id for the conversation, used to resume it. */
+  agentSessionId: z.string().min(1),
+  /** The folder the agent is working in. */
+  folder: z.string().min(1),
+  model: z.string().optional(),
+  /** The version of the agent's program, as it reports it. */
+  programVersion: z.string().optional(),
+  permissionMode: z.string().optional(),
+});
+
+/** Text the agent wrote for the person. */
+export const Message = z.object({
+  type: z.literal("message"),
+  /** The agent's id for the reply this text is part of. */
+  messageId: z.string().min(1),
+  text: z.string(),
+  /** Set when a subagent wrote it: the tool call that started the subagent. */
+  parentToolCallId: z.string().optional(),
+});
+
+/** A summary of the agent's reasoning. Agents give summaries, not the reasoning itself. */
+export const Reasoning = z.object({
+  type: z.literal("reasoning"),
+  messageId: z.string().min(1),
+  summary: z.string(),
+  parentToolCallId: z.string().optional(),
+});
+
+/** The agent asked to use a tool. */
+export const ToolCall = z.object({
+  type: z.literal("tool.call"),
+  toolCallId: z.string().min(1),
+  tool: z.string().min(1),
+  input: z.unknown(),
+  parentToolCallId: z.string().optional(),
+});
+
+/** What a tool call came back with. */
+export const ToolResult = z.object({
+  type: z.literal("tool.result"),
+  toolCallId: z.string().min(1),
+  failed: z.boolean(),
+  /** The text the agent was given. Large output is cut by the runner, not here. */
+  output: z.string(),
+  parentToolCallId: z.string().optional(),
+});
+
+/** The agent is waiting for someone to allow or refuse a tool call. */
+export const PermissionRequest = z.object({
+  type: z.literal("permission.request"),
+  /** Made by the adapter. The answer names it. */
+  requestId: z.string().min(1),
+  toolCallId: z.string().optional(),
+  tool: z.string().min(1),
+  input: z.unknown(),
+  /** A sentence from the agent saying what it wants to do, when it gives one. */
+  title: z.string().optional(),
+  /** Set when a subagent is asking. */
+  subagentId: z.string().optional(),
+});
+
+/** Tokens used, reported by the agent. The runner never works these out. */
+export const Usage = z.object({
+  type: z.literal("usage"),
+  inputTokens: z.number().int().nonnegative(),
+  outputTokens: z.number().int().nonnegative(),
+  cacheReadTokens: z.number().int().nonnegative().optional(),
+  cacheWriteTokens: z.number().int().nonnegative().optional(),
+  /** What the agent says the turn cost, in US dollars. */
+  costUsd: z.number().nonnegative().optional(),
+});
+
+/** Where the person stands against a limit of their plan. Every field may be missing. */
+export const RateLimit = z.object({
+  type: z.literal("rate-limit"),
+  /** `allowed`, `warning` or `rejected`, as the agent reports it. */
+  status: z.string().min(1),
+  /** Which limit this is, such as a five-hour or a weekly one. */
+  window: z.string().optional(),
+  /** Seconds since 1970 at which the limit resets. */
+  resetsAt: z.number().optional(),
+  /** How much is used, from 0 to 1. */
+  used: z.number().optional(),
+});
+
+/** The turn is over. */
+export const TurnEnded = z.object({
+  type: z.literal("turn.ended"),
+  outcome: z.enum(["completed", "failed", "interrupted"]),
+  /** The agent's own word for why it stopped. */
+  reason: z.string().optional(),
+});
+
+export const AgentEvent = z.discriminatedUnion("type", [
+  SessionStarted,
+  Message,
+  Reasoning,
+  ToolCall,
+  ToolResult,
+  PermissionRequest,
+  Usage,
+  RateLimit,
+  TurnEnded,
+]);
+
+export type AgentEvent = z.infer<typeof AgentEvent>;
+export type PermissionRequest = z.infer<typeof PermissionRequest>;
