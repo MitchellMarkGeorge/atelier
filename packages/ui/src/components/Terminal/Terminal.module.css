@@ -1,0 +1,42 @@
+/* A command and its output in a code block, with how it ended beneath. */
+@layer components {
+  /* the prompt is not part of what ran, so it is never selected or copied */
+  .prompt {
+    color: var(--muted-foreground);
+    user-select: none;
+  }
+  .bold {
+    font-weight: var(--font-weight-medium);
+  }
+  .dim {
+    color: var(--muted-foreground);
+  }
+
+  .spin,
+  .success,
+  .danger,
+  .idle {
+    display: inline-flex;
+    flex: none;
+  }
+  .spin {
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+  .success {
+    color: var(--success);
+  }
+  .danger {
+    color: var(--danger);
+  }
+  .exit {
+    color: var(--danger);
+  }
+  .idle {
+    color: var(--idle);
+  }
+}

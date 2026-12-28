@@ -3,6 +3,7 @@ export * from "./components/Badge/index.ts";
 export * from "./components/Button/index.ts";
 export * from "./components/Card/index.ts";
 export * from "./components/Checkbox/index.ts";
+export * from "./components/CodeBlock/index.ts";
 export * from "./components/Collapsible/index.ts";
 export * from "./components/Command/index.ts";
 export * from "./components/Dialog/index.ts";
@@ -19,9 +20,12 @@ export * from "./components/Select/index.ts";
 export * from "./components/Separator/index.ts";
 export * from "./components/Sheet/index.ts";
 export * from "./components/Skeleton/index.ts";
+export * from "./components/StackTrace/index.ts";
 export * from "./components/Switch/index.ts";
 export * from "./components/Table/index.ts";
 export * from "./components/Tabs/index.ts";
+export * from "./components/Terminal/index.ts";
+export * from "./components/TestResults/index.ts";
 export * from "./components/Textarea/index.ts";
 export * from "./components/Toast/index.ts";
 export * from "./components/ToggleGroup/index.ts";
@@ -34,3 +38,4 @@ export {
   usePlatform,
   type Platform,
 } from "./lib/platform.tsx";
+export { formatClock, formatDuration, formatNumber } from "./lib/time.ts";

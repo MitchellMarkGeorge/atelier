@@ -1,0 +1,198 @@
+/* Code in an `input` outline with a faint fill. From shadcn/ui's code-block. */
+@layer components {
+  .root {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-lg);
+    background: color-mix(in oklab, var(--input) 20%, transparent);
+    color: var(--foreground);
+  }
+  /* inside a card it takes the smaller corner */
+  [data-slot="card"] .root {
+    border-radius: var(--radius-md);
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-2);
+    min-width: 0;
+    height: var(--size-tab);
+    padding: 0 var(--space-1) 0 var(--space-2);
+    border-bottom: 1px solid var(--input);
+    color: var(--muted-foreground);
+  }
+  .title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    overflow: hidden;
+    font: var(--type-code-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .title svg {
+    flex: none;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-0-5);
+    margin-left: auto;
+  }
+  /* with no header, the actions float over the corner and show on hover or focus */
+  .root > .actions {
+    position: absolute;
+    top: var(--space-1);
+    right: var(--space-1);
+    z-index: 1;
+    border-radius: var(--radius-md);
+    background: var(--background);
+    opacity: 0;
+    transition: opacity var(--duration-instant) var(--ease-out);
+  }
+  .root:is(:hover, :focus-within) > .actions,
+  .root > .actions:has([data-copied]) {
+    opacity: 1;
+  }
+  @media (pointer: coarse) {
+    .root > .actions {
+      opacity: 1;
+    }
+  }
+
+  .content {
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-2) 0;
+    overflow: auto;
+    font: var(--type-code-sm);
+    /* the spec gives code a 17px line, one more than `code-sm` */
+    line-height: 17px;
+    text-align: start;
+    white-space: pre;
+    tab-size: 2;
+  }
+  /* the ring sits inside the block, where the block's own edge cannot clip it */
+  .content:focus-visible {
+    outline-offset: -2px;
+    border-radius: inherit;
+  }
+  .content[data-wrap] {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .code {
+    display: block;
+    min-width: max-content;
+    font: inherit;
+  }
+  /* lines stack, each as wide as the longest, so a mark runs the whole width */
+  .code:has(> .line) {
+    display: grid;
+  }
+  .content[data-wrap] .code {
+    min-width: 0;
+  }
+  /* text straight in the block, with no lines, takes the lines' padding */
+  .code:not(:has(> .line)) {
+    padding: 0 var(--space-3);
+  }
+  .content[data-numbered] .code {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .line {
+    display: block;
+    min-width: 0;
+    min-height: 1lh;
+    padding: 0 var(--space-3);
+  }
+  .lineContent {
+    min-width: 0;
+  }
+  .content[data-numbered] .line {
+    display: grid;
+    grid-column: span 2;
+    grid-template-columns: subgrid;
+    column-gap: var(--space-3);
+    counter-increment: line;
+  }
+  .content[data-numbered] .line::before {
+    /* the empty alternative keeps a screen reader from reading the number */
+    content: counter(line) / "";
+    min-width: 2ch;
+    color: var(--muted-foreground);
+    text-align: end;
+    user-select: none;
+  }
+  .highlighted {
+    background: color-mix(in oklab, var(--muted) 50%, transparent);
+    box-shadow: inset 2px 0 0 var(--ring);
+  }
+
+  .keyword {
+    font-weight: var(--font-weight-medium);
+  }
+  .comment {
+    color: var(--muted-foreground);
+  }
+
+  .footer {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-2);
+    min-width: 0;
+    min-height: var(--size-tab);
+    padding: 0 var(--space-1) 0 var(--space-2);
+    border-top: 1px solid var(--input);
+    color: var(--muted-foreground);
+    font: var(--type-code-sm);
+  }
+
+  .more {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: var(--size-tab);
+    padding: 0 var(--space-3);
+    border-top: 1px solid var(--input);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    text-align: left;
+    cursor: pointer;
+  }
+  .more:hover {
+    color: var(--foreground);
+  }
+  .more:focus-visible {
+    outline-offset: -2px;
+  }
+  .moreChevron {
+    display: inline-flex;
+    flex: none;
+    transition: rotate var(--duration-quick) var(--ease-out);
+  }
+  .more[aria-expanded="true"] .moreChevron {
+    rotate: 180deg;
+  }
+
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

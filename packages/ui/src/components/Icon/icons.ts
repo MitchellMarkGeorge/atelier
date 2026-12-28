@@ -16,7 +16,9 @@ export {
   Eye as TrustAsk,
   FileDiff as Changes,
   Copy,
+  CornerDownRight as AskAgent,
   File,
+  FileCode as CodeFile,
   Files,
   FlaskConical as Tests,
   Folder as Repository,
@@ -45,6 +47,7 @@ export {
   SquareTerminal as TrustRun,
   Undo2 as RollBack,
   Users as Share,
+  WrapText as Wrap,
   X as Close,
 } from "lucide-react";
 export type { LucideIcon as IconComponent } from "lucide-react";
