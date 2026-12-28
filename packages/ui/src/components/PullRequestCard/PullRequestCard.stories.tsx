@@ -260,4 +260,12 @@ export const SomeMerged: Story = {
       openedBy="Opened by Claude"
     />
   ),
+  play: async ({ canvasElement }) => {
+    // with no menu, a row reaches both edges of its card
+    const canvas = within(canvasElement);
+    const row = canvas.getByRole("button", { name: /^Store how often/ }).getBoundingClientRect();
+    const list = canvas.getByRole("list", { name: "Pull requests" }).getBoundingClientRect();
+    await expect(row.right).toBe(list.right);
+    await expect(row.left).toBe(list.left);
+  },
 };

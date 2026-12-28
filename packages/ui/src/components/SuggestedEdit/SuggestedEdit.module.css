@@ -1,0 +1,39 @@
+/* A few lines of code and a change to them, inside a comment. */
+@layer components {
+  .frame {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--background);
+    overflow: hidden;
+  }
+  .editor:focus-within {
+    border-color: var(--ring);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--size-control);
+    padding: 0 var(--space-1) 0 var(--space-3);
+    border-bottom: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .heading {
+    flex: 1;
+  }
+  .code {
+    max-height: 240px;
+    overflow: auto;
+  }
+  .hint {
+    margin: 0;
+    padding: 0 var(--space-3) var(--space-1);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .editor:not(:focus-within) .hint {
+    display: none;
+  }
+}
