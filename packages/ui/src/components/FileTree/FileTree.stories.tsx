@@ -22,7 +22,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The files of the session\'s working tree, or only the ones that changed. Changed files (the default in the Files tab and beside the diff): each file shows `+N −M`, new files "New", deleted files struck through. All files: the repository tree, read through the runner. 24px rows indented 14px per level; a folder with one child folder collapses into a single row ("src/cart"). The rows are drawn by `@pierre/trees`, which renders only those in view and follows the tree pattern for the keyboard. It draws inside a shadow root, themed from the tokens.',
+          'The files of the session\'s working tree, or only the ones that changed. Changed files (the default in the Files tab and beside the diff): each file shows its status letter (A, M or D) and `+N −M`. All files: the repository tree, read through the runner. 24px rows indented 14px per level; a folder with one child folder collapses into a single row ("src/cart"). The rows are drawn by `@pierre/trees`, which renders only those in view and follows the tree pattern for the keyboard. It draws inside a shadow root, themed from the tokens.',
       },
     },
   },
@@ -87,9 +87,9 @@ export const ChangedFiles: Story = {
     const { root, row } = await tree(canvasElement);
     await expect(root.host).toHaveAttribute("aria-label", "Changed files");
     await expect(row("EmptyCart.tsx")).toHaveAttribute("aria-selected", "true");
-    await expect(row("EmptyCart.tsx")).toHaveAccessibleName(/EmptyCart\.tsx.*new file/);
     await expect(row("CartPage.tsx")).toHaveTextContent("+1");
-    await expect(row("CartPlaceholder.tsx")).toHaveAttribute("data-deleted");
+    await expect(row("CartPlaceholder.tsx")).toHaveTextContent("D");
+    await expect(row("EmptyCart.tsx")).toHaveTextContent("A");
   },
 };
 

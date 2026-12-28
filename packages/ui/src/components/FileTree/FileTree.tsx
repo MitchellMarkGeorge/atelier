@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ComponentProps } from "react";
-import type { FileTreeRowDecoration } from "@pierre/trees";
+import type { FileTreeRowDecoration, GitStatusEntry } from "@pierre/trees";
 import { FileTree as TreePrimitive, useFileTree } from "@pierre/trees/react";
 import { cn } from "../../lib/cn.ts";
 import styles from "./FileTree.module.css";
@@ -17,7 +17,7 @@ export interface FileTreeProps extends Omit<ComponentProps<"div">, "children" | 
   paths: readonly string[];
   /** the tree's name: "Changed files", "Files" */
   label: string;
-  /** what changed in the session. Each row shows its `+N −M`, or "New" */
+  /** what changed in the session. Each file shows its status letter and its `+N −M` */
   changes?: readonly FileChange[];
   /** the path of the file that is open */
   selected?: string;
@@ -34,15 +34,15 @@ export interface FileTreeProps extends Omit<ComponentProps<"div">, "children" | 
   loadChildren?: (directory: string) => Promise<readonly string[]>;
 }
 
-// The one rule the tree's own variables cannot express. It draws its rows inside a shadow root,
-// where a CSS Module cannot reach, so this goes in through its style hook.
-const TREE_CSS = `
-  /* a deleted file's name is struck through; its stats are not */
-  [data-deleted] [data-item-section="content"] > [data-truncate-container] {
-    color: var(--muted-foreground);
-    text-decoration: line-through;
-  }
-`;
+const GIT_STATUS = { new: "added", modified: "modified", deleted: "deleted" } as const;
+
+// The tree marks each changed file with its status letter (A, M, D) and colours its name. A
+// folder's entry is only the sum of its files, so it has no status of its own.
+function gitStatusOf(changes: readonly FileChange[] | undefined): GitStatusEntry[] {
+  return (changes ?? [])
+    .filter((change) => !change.path.endsWith("/"))
+    .map((change) => ({ path: change.path, status: GIT_STATUS[change.status] }));
+}
 
 function decorationOf(
   change: FileChange | undefined,
@@ -54,11 +54,7 @@ function decorationOf(
     parts.push({ text: "●", color: "var(--working)" });
     words.push("The agent is editing this file");
   }
-  if (change?.status === "new") {
-    parts.push({ text: "New", color: "var(--success)" });
-    words.push("new file");
-  } else if (change) {
-    if (change.status === "deleted") words.push("deleted");
+  if (change) {
     if (change.added !== undefined) {
       parts.push({ text: `+${change.added}`, color: "var(--diff-add)" });
       words.push(`${change.added} added`);
@@ -78,7 +74,7 @@ function decorationOf(
 
 /**
  * The files of the session's working tree, or only the ones that changed. A changed file shows
- * `+N −M`, a new one "New", and a deleted one is struck through. Folders with one child folder
+ * its status letter (A for new, M for changed, D for deleted) and `+N −M`. Folders with one child folder
  * collapse into a single row ("src/cart"). The tree itself is `@pierre/trees`: it draws only
  * the rows in view, so a whole repository stays fast, and arrow keys follow the tree pattern.
  * Give it a height; it scrolls inside it.
@@ -111,13 +107,7 @@ export function FileTree({
       : { initialExpandedPaths: defaultExpanded ?? [] }),
     ...(selected === undefined ? {} : { initialSelectedPaths: [selected] }),
     ...(unloaded ? { unloadedDirectories: unloaded } : {}),
-    unsafeCSS: TREE_CSS,
-    getRowAttributes: (row) =>
-      live.current.changes?.some(
-        (change) => change.path === row.path && change.status === "deleted",
-      )
-        ? { "data-deleted": "" }
-        : undefined,
+    gitStatus: gitStatusOf(changes),
     renderRowDecoration: ({ row }) =>
       decorationOf(
         live.current.changes?.find((change) => change.path === row.path),
@@ -137,6 +127,7 @@ export function FileTree({
   }, [model, paths]);
   useEffect(() => {
     if (first.current) return;
+    model.setGitStatus(gitStatusOf(changes));
     model.render({});
   }, [model, changes, editing]);
   useEffect(() => {

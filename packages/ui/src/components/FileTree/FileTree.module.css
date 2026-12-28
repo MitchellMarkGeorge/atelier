@@ -33,6 +33,11 @@
     --trees-border-radius-override: var(--radius-sm);
     --trees-font-family-override: var(--font-sans);
     --trees-font-size-override: var(--text-body);
+    /* the status letters take the diff's colours: A as added, D as removed, M quiet */
+    --trees-status-added-override: var(--diff-add);
+    --trees-status-untracked-override: var(--diff-add);
+    --trees-status-deleted-override: var(--diff-remove);
+    --trees-status-modified-override: var(--muted-foreground);
     /* the spec's indent: 14px for each level */
     --trees-level-gap-override: 14px;
     --trees-icon-width-override: 14px;
