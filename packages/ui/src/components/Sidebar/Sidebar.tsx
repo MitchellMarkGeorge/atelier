@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -14,6 +15,7 @@ import {
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cn } from "../../lib/cn.ts";
+import { usePresence } from "../../lib/usePresence.ts";
 import { IconButton, type IconButtonProps } from "../Button/index.ts";
 import { Sidebar as SidebarIcon } from "../Icon/icons.ts";
 import { ScrollArea } from "../ScrollArea/index.ts";
@@ -22,7 +24,9 @@ import styles from "./Sidebar.module.css";
 
 interface SidebarContextValue {
   open: boolean;
-  setOpen: (open: boolean) => void;
+  /** `still`: the page did it and not the person, as when it first opens, so nothing moves */
+  setOpen: (open: boolean, still?: boolean) => void;
+  still: boolean;
   toggle: () => void;
   /** shown over the page while the toggle is pointed at or focused */
   peeking: boolean;
@@ -30,6 +34,8 @@ interface SidebarContextValue {
   sidebar: RefObject<HTMLElement | null>;
   /** the toggle's wrapper: the button itself is inside a tooltip */
   trigger: RefObject<HTMLSpanElement | null>;
+  /** when it was last hidden: its toggle may then arrive under the pointer, which nobody moved */
+  hiddenAt: RefObject<number>;
   /** focus is being handed back to the toggle, which must not bring the sidebar out again */
   returning: RefObject<boolean>;
 }
@@ -64,12 +70,16 @@ export function SidebarProvider({
 }: SidebarProviderProps) {
   const [inner, setInner] = useState(defaultOpen);
   const [peeking, setPeeking] = useState(false);
+  const [still, setStill] = useState(false);
   const open = controlled ?? inner;
   const sidebar = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLSpanElement>(null);
   const returning = useRef(false);
+  const hiddenAt = useRef(-Infinity);
   const setOpen = useCallback(
-    (next: boolean) => {
+    (next: boolean, isStill = false) => {
+      setStill(isStill);
+      if (!next) hiddenAt.current = performance.now();
       setInner(next);
       setPeeking(false);
       onOpenChange?.(next);
@@ -90,8 +100,19 @@ export function SidebarProvider({
   }, [toggle]);
 
   const value = useMemo(
-    () => ({ open, setOpen, toggle, peeking, setPeeking, sidebar, trigger, returning }),
-    [open, setOpen, toggle, peeking],
+    () => ({
+      open,
+      setOpen,
+      still,
+      toggle,
+      peeking,
+      setPeeking,
+      sidebar,
+      trigger,
+      returning,
+      hiddenAt,
+    }),
+    [open, setOpen, still, toggle, peeking],
   );
   return <SidebarContext value={value}>{children}</SidebarContext>;
 }
@@ -103,18 +124,32 @@ export interface SidebarProps extends ComponentProps<"nav"> {
 
 /**
  * The sidebar: a column on the window itself, `size-rail` wide, with no edge of its own. Hidden
- * means gone: there is no strip of icons. While its toggle is pointed at or focused it lies
+ * means gone: there is no strip of icons. The panes close over it, and its words keep their
+ * places meanwhile. While its toggle is pointed at or focused it lies
  * over the page, and leaves when the pointer or focus does, or on Esc.
  */
 export function Sidebar({ className, onMouseLeave, onBlur, ...props }: SidebarProps) {
-  const { open, peeking, setPeeking, sidebar, trigger, returning } = useSidebar();
-  if (!open && !peeking) return null;
+  const { open, still, peeking, setPeeking, sidebar, trigger, returning } = useSidebar();
+  // lying over the page, it comes and goes at once
+  const wasOpen = useRef(open);
+  useLayoutEffect(() => {
+    wasOpen.current = open;
+  });
+  const { present, phase } = usePresence(
+    open || peeking,
+    sidebar,
+    still || !(open || wasOpen.current),
+  );
+  if (!present) return null;
   return (
     <InsideSidebarContext value>
       <nav
         ref={sidebar}
         data-slot="sidebar"
-        data-state={open ? "open" : "peek"}
+        data-state={open ? "open" : peeking ? "peek" : "closed"}
+        data-phase={phase}
+        data-still={still || undefined}
+        inert={phase === "leaving"}
         className={cn(styles.sidebar, className)}
         onMouseLeave={(event) => {
           onMouseLeave?.(event);
@@ -141,6 +176,9 @@ export function Sidebar({ className, onMouseLeave, onBlur, ...props }: SidebarPr
   );
 }
 
+/** in milliseconds: a little more than the sidebar takes to go */
+const JUST_HIDDEN = 400;
+
 export interface SidebarTriggerProps extends Omit<IconButtonProps, "icon" | "label"> {
   /** another session waits for the viewer: a dot shows while the sidebar is hidden */
   needsYou?: boolean;
@@ -152,7 +190,7 @@ export interface SidebarTriggerProps extends Omit<IconButtonProps, "icon" | "lab
  * and the button's name says so.
  */
 export function SidebarTrigger({ needsYou = false, className, ...props }: SidebarTriggerProps) {
-  const { open, toggle, setPeeking, sidebar, trigger, returning } = useSidebar();
+  const { open, toggle, setPeeking, sidebar, trigger, returning, hiddenAt } = useSidebar();
   const showDot = needsYou && !open;
   const inside = useContext(InsideSidebarContext);
   return (
@@ -169,7 +207,7 @@ export function SidebarTrigger({ needsYou = false, className, ...props }: Sideba
         aria-expanded={open}
         onClick={toggle}
         onMouseEnter={() => {
-          if (!open) setPeeking(true);
+          if (!open && performance.now() - hiddenAt.current > JUST_HIDDEN) setPeeking(true);
         }}
         onFocus={() => {
           if (!open && !returning.current) setPeeking(true);

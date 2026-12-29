@@ -11,6 +11,25 @@
     color: var(--sidebar-foreground);
     /* rings around dots and avatars are cut from the sidebar */
     --stack-surface: var(--sidebar);
+    transition:
+      margin var(--duration-settle) var(--ease-in-out),
+      opacity var(--duration-settle) var(--ease-in-out);
+  }
+  .sidebar:is([data-still], [data-state="peek"]) {
+    transition: none;
+  }
+  /* it gives up its place and not its width, so nothing in it wraps on the way */
+  .sidebar:is([data-state="closed"], [data-state="peek"]) {
+    margin-right: calc(-1 * var(--size-rail));
+  }
+  .sidebar[data-state="closed"] {
+    opacity: 0;
+  }
+  @starting-style {
+    .sidebar[data-phase="arriving"] {
+      margin-right: calc(-1 * var(--size-rail));
+      opacity: 0;
+    }
   }
   /* over the page while the toggle is pointed at or focused */
   .sidebar[data-state="peek"] {

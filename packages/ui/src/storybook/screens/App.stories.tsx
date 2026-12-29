@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { startTransition, useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 import {
@@ -27,7 +27,11 @@ import { Inbox, InboxEmpty, InboxItem } from "../../components/InboxItem/index.t
 import { McpServerList } from "../../components/McpServers/index.ts";
 import { PermissionMenu } from "../../components/PermissionMenu/index.ts";
 import { ProjectSettings } from "../../components/ProjectSettings/index.ts";
-import { PromptComposer, PromptComposerTray } from "../../components/PromptComposer/index.ts";
+import {
+  PromptComposer,
+  PromptComposerTravel,
+  PromptComposerTray,
+} from "../../components/PromptComposer/index.ts";
 import { BranchPicker, ProjectPicker } from "../../components/RepoPicker/index.ts";
 import { AgentAccountRow, AgentAccounts } from "../../components/ProviderKeys/index.ts";
 import { SessionShell, SessionThread } from "../../components/SessionShell/index.ts";
@@ -133,23 +137,26 @@ function HomePage({ onStart, notice }: { onStart?: (text: string) => void; notic
           </>
         }
       >
-        <PromptComposer
-          variant="home"
-          placeholder="Describe a change, a bug to fix or a question about the code"
-          {...(onStart ? { onSubmit: onStart } : {})}
-          start={
-            <>
-              <IconButton icon={Add} label="Add a file, a mention or a command" size="sm" />
-              <AgentPicker
-                agents={[{ id: "claude", name: "Claude", account: "Claude Max" }]}
-                agent="claude"
-                models={[{ id: "medium", name: "Medium" }]}
-                model="medium"
-              />
-              <PermissionMenu mode="edits" />
-            </>
-          }
-        />
+        <PromptComposerTravel>
+          {" "}
+          <PromptComposer
+            variant="home"
+            placeholder="Describe a change, a bug to fix or a question about the code"
+            {...(onStart ? { onSubmit: onStart } : {})}
+            start={
+              <>
+                <IconButton icon={Add} label="Add a file, a mention or a command" size="sm" />
+                <AgentPicker
+                  agents={[{ id: "claude", name: "Claude", account: "Claude Max" }]}
+                  agent="claude"
+                  models={[{ id: "medium", name: "Medium" }]}
+                  model="medium"
+                />
+                <PermissionMenu mode="edits" />
+              </>
+            }
+          />
+        </PromptComposerTravel>{" "}
       </PromptComposerTray>
     </Home>
   );
@@ -626,8 +633,11 @@ function FirstRunFlow() {
       >
         <HomePage
           onStart={(text) => {
-            setPrompt(text);
-            setStep("session");
+            // the message box goes with it
+            startTransition(() => {
+              setPrompt(text);
+              setStep("session");
+            });
           }}
           notice={
             importing === "reading" ? (
@@ -734,5 +744,9 @@ export const FirstRunToTheEnd: Story = {
       ),
     );
     await expect(canvas.getByText("Nothing changed yet")).toBeVisible();
+    // the box that travelled there works where it landed
+    await userEvent.click(canvas.getByRole("textbox"));
+    await userEvent.keyboard("And test it");
+    await expect(canvas.getByRole("textbox")).toHaveTextContent("And test it");
   },
 };
