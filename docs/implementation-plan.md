@@ -362,7 +362,7 @@ The only code that knows Claude Code. Packages: agent-core, agent-claude, agent-
 **Testing (agent-testing)**
 
 - Recorded sessions replayed through the whole runner in CI, with no tokens spent.
-- One set of tests every adapter must pass, ready for Codex after v1.
+- One set of tests every adapter must pass, ready for Codex after v1. What Codex can do, and what it asks of the adapter interface, is in [codex-integration.md](codex-integration.md).
 - A scheduled job that runs a few real prompts against the newest Claude Code release and reports any change in its messages.
 
 **Done when** the replayed sessions pass, a risky command is held in every permission mode, and a command that tries to read `~/atelier/data` fails.
