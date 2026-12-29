@@ -91,6 +91,8 @@ export * from "./components/Toast/index.ts";
 export * from "./components/ToggleGroup/index.ts";
 export * from "./components/TopBar/index.ts";
 export * from "./components/Tooltip/index.ts";
+export * from "./components/UpdateRow/index.ts";
+export * from "./components/Usage/index.ts";
 export * from "./components/UsageReadout/index.ts";
 export * from "./components/Welcome/index.ts";
 export * from "./components/Worklog/index.ts";
