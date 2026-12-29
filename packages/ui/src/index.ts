@@ -15,6 +15,7 @@ export * from "./components/CodeBlock/index.ts";
 export * from "./components/CodeView/index.ts";
 export * from "./components/Collapsible/index.ts";
 export * from "./components/Command/index.ts";
+export * from "./components/CommentList/index.ts";
 export * from "./components/CommentThread/index.ts";
 export * from "./components/ContextStrip/index.ts";
 export * from "./components/ContextMenu/index.ts";
