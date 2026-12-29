@@ -9,8 +9,17 @@ export interface Reviewer {
   verdict: Verdict;
   /** their comments that are still open */
   open?: number;
-  /** files changed since they approved */
+  /** when they were asked, or last said something: "10:29" */
+  time?: string;
+  /** what they were asked to look at, in the owner's words */
+  note?: string;
+  /** the checkpoint they approved: "#6" */
+  checkpoint?: string;
+  /** turns, and files changed, since they approved */
+  turns?: number;
   since?: number;
+  /** they commented without being asked */
+  unasked?: boolean;
 }
 
 export interface ReviewProgress {
@@ -41,14 +50,17 @@ const ORDER: readonly Verdict[] = ["changes", "out-of-date", "commented", "asked
  * next follows it: "Jonas wants changes · Dev approved".
  */
 export function describeReview(
-  reviewers: readonly Reviewer[],
+  everyone: readonly Reviewer[],
   { fixing = 0, fixed = 0 }: ReviewProgress = {},
 ): ReviewSaid | undefined {
+  // a comment from someone who was not asked does not outrank an answer from someone who was
+  const asked = everyone.filter((item) => item.unasked !== true);
+  const reviewers = asked.length > 0 ? asked : everyone;
   const worst = ORDER.find((verdict) => reviewers.some((item) => item.verdict === verdict));
   if (worst === undefined) return undefined;
   const those = reviewers.filter((item) => item.verdict === worst);
   const names = list(those.map((item) => first(item.name)));
-  const open = reviewers.reduce((sum, item) => sum + (item.open ?? 0), 0);
+  const open = everyone.reduce((sum, item) => sum + (item.open ?? 0), 0);
   const many = those.length > 1;
 
   if (fixing > 0) {

@@ -66,6 +66,12 @@ describe("describeReview", () => {
     });
   });
 
+  it("does not let someone who was not asked lead", () => {
+    const maya: Reviewer = { name: "Maya Lindqvist", verdict: "commented", unasked: true };
+    expect(describeReview([jonas("approved"), maya])?.words).toBe("Jonas approved");
+    expect(describeReview([maya])?.words).toBe("Maya commented");
+  });
+
   it("says who approved", () => {
     expect(describeReview([jonas("approved"), dev("approved")])).toEqual({
       dot: "done",
