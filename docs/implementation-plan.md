@@ -138,7 +138,7 @@ Rules 1 to 5 are import restrictions in the Oxlint configuration, plus a check t
 
 A command-line script that drives the user’s installed Claude Code and answers every open question the design rests on, before anything is built on those answers. It needs a test repository and a computer with Claude Code signed in. The minimum version is 2.1.349.
 
-**Status on 29 December 2026:** run on Linux and on the owner’s Mac with Claude Code 2.1.358, in six pull requests awaiting review. Nearly every question applies to any agent, so they are now shared probes in `agent-testing`, one for each of 39 abilities, which see only the adapter interface. A new agent needs an adapter, and gets a column in `packages/agent-testing/ABILITIES.md`. For Claude Code, 35 work and 4 do not, the same on both systems. The four are: keeping its file tools out of a closed folder, loading hooks and MCP servers from several repositories, telling a failure behind a pipe, and holding an approval from a subagent. `packages/agent-claude/RESULTS.md` has every answer and the changes they ask of the design, which are not agreed yet.
+**Status on 29 December 2026:** run on Linux and on the owner’s Mac with Claude Code 2.1.358, in seven pull requests awaiting review. Nearly every question applies to any agent, so they are now shared probes in `agent-testing`, one for each of 41 abilities, which see only the adapter interface. A new agent needs an adapter, and gets a column in `packages/agent-testing/ABILITIES.md`. For Claude Code, 37 work and 4 do not. The two newest, about trusting a project, were tried on Linux only; the rest gave the same answers on both systems. The four are: keeping its file tools out of a closed folder, loading hooks and MCP servers from several repositories, telling a failure behind a pipe, and holding an approval from a subagent. `packages/agent-claude/RESULTS.md` has every answer and what was decided about each change they ask of the design.
 
 Each test ends in a written result and a recorded session that later tests replay without spending tokens.
 
@@ -354,7 +354,7 @@ The only code that knows Claude Code. Packages: agent-core, agent-claude, agent-
 - Permission modes, plan approval, deny with a reason, and receipts in the conversation.
 - A request that outlives the process is kept and comes back, unless a subagent asked it.
 - Git push hooks shown to the user before a push by the agent.
-- Found by the Claude Code tests on 28 December 2026: the sandbox covers commands but not Claude Code’s own file tools. The hook must also refuse Read, Write and Edit on any path under the Atelier folder except the session’s own, and must be set to block if it fails.
+- Found by the Claude Code tests on 28 December 2026: the sandbox covers commands but not Claude Code’s own file tools. By the decision above they stay open. The hook that classifies actions must be set to block if it fails, because by default Claude Code runs the action anyway.
 
 **MCP servers**
 
@@ -608,14 +608,14 @@ Twelve milestones, each ending in something that can be shown. The first eight n
 
 The largest risk is that Claude Code, driven by another app, cannot do something the design assumes. Workstream 1 exists to find that out in the first weeks.
 
-| Risk                                     | Why it matters                                                           | What limits it                                                                                                                               |
-| ---------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude Code’s interface changes          | Parts of it are undocumented, such as plan limits and the sign-in fields | Every field treated as optional; replayed sessions in CI; a scheduled run against each new release; a minimum and a tested range of versions |
-| The sandbox cannot close off `~/atelier` | An agent could read other conversations or give itself permissions       | Tested in workstream 1. The fallback is a sandbox in the runner, which is more work                                                          |
-| Scope                                    | V1 holds a great deal for one release                                    | Milestone 8 is a complete product for one person, so the shared half can slip without stranding it                                           |
-| Putting a folder back                    | Run in my folder changes the user’s own files                            | Record before touching; kill tests before release                                                                                            |
-| Lost keys                                | Atelier cannot recover an encrypted session                              | Recovery code at sign-up; approval from another device; the owner can invite again                                                           |
-| A second database later                  | Hosted runners will need Postgres                                        | The storage interface and its shared tests exist from the start                                                                              |
+| Risk                                         | Why it matters                                                                                 | What limits it                                                                                                                                                               |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code’s interface changes              | Parts of it are undocumented, such as plan limits and the sign-in fields                       | Every field treated as optional; replayed sessions in CI; a scheduled run against each new release; a minimum and a tested range of versions                                 |
+| The agent’s file tools can reach `~/atelier` | An agent could read other conversations, or change `settings.json` and give itself permissions | Commands are kept out by Claude Code’s sandbox, tested on Linux and macOS. The file tools are left open by a decision of 29 December 2026, so this risk is accepted for them |
+| Scope                                        | V1 holds a great deal for one release                                                          | Milestone 8 is a complete product for one person, so the shared half can slip without stranding it                                                                           |
+| Putting a folder back                        | Run in my folder changes the user’s own files                                                  | Record before touching; kill tests before release                                                                                                                            |
+| Lost keys                                    | Atelier cannot recover an encrypted session                                                    | Recovery code at sign-up; approval from another device; the owner can invite again                                                                                           |
+| A second database later                      | Hosted runners will need Postgres                                                              | The storage interface and its shared tests exist from the start                                                                                                              |
 
 **Questions that need an answer before the work reaches them**
 
