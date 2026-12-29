@@ -1,8 +1,8 @@
-import { useId, useState, type ReactElement, type ReactNode } from "react";
+import { useId, useState, type ReactElement } from "react";
 import { cn } from "../../lib/cn.ts";
 import { Avatar, type AvatarProps } from "../Avatar/index.ts";
 import { Badge, type BadgeVariant } from "../Badge/index.ts";
-import { Button } from "../Button/index.ts";
+import { Button, IconButton } from "../Button/index.ts";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,15 +13,21 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "../Dialog/index.ts";
-import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel } from "../DropdownMenu/index.ts";
+import { DropdownMenuItem } from "../DropdownMenu/index.ts";
 import { Icon } from "../Icon/index.ts";
 import {
+  AddPerson,
   Check,
+  Close,
   Comments,
   OnlyYou,
   Regenerate,
+  Rename,
   RollBack,
+  Soon,
   Submenu,
+  Trust,
+  TrustAsk,
   type IconComponent,
 } from "../Icon/icons.ts";
 import {
@@ -34,60 +40,174 @@ import {
 } from "../Popover/index.ts";
 import { RadioGroup, RadioGroupItem } from "../RadioGroup/index.ts";
 import { StatusPill } from "../StatusPill/index.ts";
+import { Switch } from "../Switch/index.ts";
 import { Textarea } from "../Textarea/index.ts";
-import { describeReview, type Reviewer, type ReviewProgress, type Verdict } from "./review.ts";
+import { describeReview, type Reviewer, type ReviewProgress } from "./review.ts";
 import styles from "./Review.module.css";
 
-const SAYS: Record<Verdict, string> = {
-  asked: "Nothing yet",
-  changes: "Wants changes",
-  commented: "Commented",
-  approved: "Approved",
-  "out-of-date": "Approved an earlier version",
-};
+/** What a reviewer has done, and when. */
+function whatTheyDid(reviewer: Reviewer): string {
+  const at = reviewer.time === undefined ? "" : `, ${reviewer.time}`;
+  switch (reviewer.verdict) {
+    case "asked":
+      return reviewer.time === undefined ? "Asked" : `Asked ${reviewer.time}`;
+    case "changes":
+      return `Wants changes${at}`;
+    case "commented":
+      return "Commented, no verdict";
+    case "approved":
+      return reviewer.checkpoint === undefined
+        ? `Approved${at}`
+        : `Approved at ${reviewer.checkpoint}${at}`;
+    default: {
+      const { turns = 0, since = 0 } = reviewer;
+      const ago = turns > 0 ? ` ${turns} ${turns === 1 ? "turn" : "turns"} ago` : "";
+      return since > 0
+        ? `Approved${ago}. ${since} ${since === 1 ? "file" : "files"} changed since`
+        : `Approved${ago}`;
+    }
+  }
+}
+
+function badgeFor(
+  reviewer: Reviewer,
+): { word: string; variant: BadgeVariant; icon?: IconComponent } | undefined {
+  if (reviewer.verdict === "approved") return { word: "Current", variant: "success", icon: Check };
+  if (reviewer.verdict === "out-of-date") {
+    return { word: "Out of date", variant: "warning", icon: Soon };
+  }
+  if (reviewer.verdict === "changes") {
+    return { word: "Changes wanted", variant: "warning", icon: Regenerate };
+  }
+  return reviewer.unasked === true ? { word: "Not asked", variant: "secondary" } : undefined;
+}
 
 export interface ReviewPillProps extends ReviewProgress {
   reviewers: readonly Reviewer[];
-  /** opens what one of them wrote */
-  onReviewer?: (name: string) => void;
-  /** the rest of the menu, as `DropdownMenuItem`s: Ask someone else, Cancel the request */
-  children?: ReactNode;
+  /** comments that were resolved, said beside the ones that are open */
+  resolved?: number;
+  /** goes to the Comments tab */
+  onComments?: () => void;
+  /** opens `RequestReview` */
+  onAskSomeone?: () => void;
+  /** changes what they were asked to look at, while nobody has answered */
+  onEditNote?: () => void;
+  /** takes the request back from someone who has not answered */
+  onCancel?: (name: string) => void;
+  /** someone whose approval is out of date */
+  onAskAgain?: (name: string) => void;
+  /** the pull request waits for an approval. Shown only with `onRequiredChange` */
+  required?: boolean;
+  onRequiredChange?: (required: boolean) => void;
 }
 
 /**
- * Where the review stands, in the strip, for the owner. The worst news leads. Its menu has a
- * row for each reviewer. With nobody asked there is no pill.
+ * Where the review stands, in the strip, for the owner. The worst news leads. It opens a card
+ * with each reviewer, what they said and whether it still counts. With nobody asked there is
+ * no pill.
  */
 export function ReviewPill({
   reviewers,
   fixing = 0,
   fixed = 0,
-  onReviewer,
-  children,
+  resolved = 0,
+  onComments,
+  onAskSomeone,
+  onEditNote,
+  onCancel,
+  onAskAgain,
+  required = false,
+  onRequiredChange,
 }: ReviewPillProps) {
   const said = describeReview(reviewers, { fixing, fixed });
   if (!said) return null;
+  const open = reviewers.reduce((sum, item) => sum + (item.open ?? 0), 0);
+  const waiting = reviewers.filter((item) => item.verdict === "asked");
+  const nobodyYet = waiting.length === reviewers.length;
+  const names = waiting.map((item) => item.name.split(" ")[0]).join(" and ");
   return (
-    <StatusPill label="Review" dot={said.dot} words={said.words} more={said.more}>
-      <DropdownMenuGroup>
-        <DropdownMenuLabel>Review</DropdownMenuLabel>
-        {reviewers.map((reviewer) => (
-          <DropdownMenuItem key={reviewer.name} onClick={() => onReviewer?.(reviewer.name)}>
-            <Avatar
-              name={reviewer.name}
-              size="sm"
-              decorative
-              {...(reviewer.presence === undefined ? {} : { presence: reviewer.presence })}
-            />
-            {reviewer.name}
-            <span className={styles.says}>
-              {SAYS[reviewer.verdict]}
-              {reviewer.open ? ` · ${reviewer.open} open` : ""}
-            </span>
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuGroup>
-      {children}
+    <StatusPill label="Review" dot={said.dot} words={said.words} more={said.more} card>
+      <h2 className={styles.cardHeading}>Review</h2>
+      <ul aria-label="Reviewers" className={styles.reviewers}>
+        {reviewers.map((reviewer) => {
+          const badge = badgeFor(reviewer);
+          const name = reviewer.name.split(" ")[0];
+          return (
+            <li key={reviewer.name} className={styles.reviewer}>
+              <Avatar
+                name={reviewer.name}
+                decorative
+                {...(reviewer.presence === undefined ? {} : { presence: reviewer.presence })}
+              />
+              <span className={styles.words}>
+                <span className={styles.label}>{reviewer.name}</span>
+                <span className={styles.quiet}>{whatTheyDid(reviewer)}</span>
+              </span>
+              {badge && (
+                <Badge variant={badge.variant}>
+                  {badge.icon && <Icon icon={badge.icon} />}
+                  {badge.word}
+                </Badge>
+              )}
+              {reviewer.verdict === "asked" && onCancel && (
+                <IconButton
+                  icon={Close}
+                  size="sm"
+                  label={`Stop asking ${name}`}
+                  onClick={() => onCancel(reviewer.name)}
+                />
+              )}
+              {reviewer.verdict === "asked" && reviewer.note !== undefined && (
+                <q className={styles.askedNote}>{reviewer.note}</q>
+              )}
+              {reviewer.verdict === "out-of-date" && onAskAgain && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className={cn(styles.again)}
+                  onClick={() => onAskAgain(reviewer.name)}
+                >
+                  <Icon icon={TrustAsk} />
+                  Ask {name} to look again
+                </Button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <div className={styles.cardRows}>
+        {(open > 0 || resolved > 0) && (
+          <button type="button" className={styles.cardRow} onClick={onComments}>
+            <Icon icon={Comments} />
+            {open === 0 ? "No comments" : `${open} ${open === 1 ? "comment" : "comments"}`} open
+            {resolved > 0 && `, ${resolved} resolved`}
+          </button>
+        )}
+        <button type="button" className={styles.cardRow} onClick={onAskSomeone}>
+          <Icon icon={AddPerson} />
+          Ask someone else
+        </button>
+        {nobodyYet && onEditNote && (
+          <button type="button" className={styles.cardRow} onClick={onEditNote}>
+            <Icon icon={Rename} />
+            Edit the note
+          </button>
+        )}
+        {onRequiredChange && (
+          <label className={styles.cardRow}>
+            <Icon icon={Trust} />
+            <span className={styles.words}>Require approval</span>
+            <Switch checked={required} onCheckedChange={onRequiredChange} />
+          </label>
+        )}
+      </div>
+      {nobodyYet && (
+        <p className={styles.promise}>
+          <Icon icon={OnlyYou} />
+          You will hear when {names} {waiting.length === 1 ? "submits" : "submit"}. Until then,
+          whether they have started is theirs to say.
+        </p>
+      )}
     </StatusPill>
   );
 }
