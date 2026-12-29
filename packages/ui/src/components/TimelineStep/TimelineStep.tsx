@@ -1,5 +1,16 @@
-import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import {
+  createContext,
+  use,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { cn } from "../../lib/cn.ts";
+import { Fold } from "../Collapsible/index.ts";
 import { Icon } from "../Icon/index.ts";
 import {
   Changes,
@@ -27,6 +38,9 @@ const KIND_ICON: Record<StepKind, IconComponent> = {
   test: Tests,
   tool: Tool,
 };
+
+/** Whether a turn's steps have been on screen already: a step that comes after that is new. */
+const Shown = createContext<RefObject<boolean> | null>(null);
 
 export interface TimelineStepProps extends Omit<ComponentProps<"div">, "children"> {
   kind: StepKind;
@@ -71,6 +85,8 @@ export function TimelineStep({
 }: TimelineStepProps) {
   // the reader's own choice, once they make one, outlasts the step's
   const [chosen, setChosen] = useState<boolean>();
+  const shown = use(Shown);
+  const [arrives] = useState(() => shown?.current === true);
   const bodyId = useId();
   const hasBody = children !== undefined && children !== null && children !== "";
   const isOpen = open ?? chosen ?? defaultOpen ?? state === "failed";
@@ -95,6 +111,7 @@ export function TimelineStep({
       data-slot="timeline-step"
       data-kind={kind}
       data-state={state}
+      data-arrives={arrives || undefined}
       className={cn(styles.step, className)}
       {...props}
     >
@@ -123,9 +140,36 @@ export function TimelineStep({
   );
 }
 
-/** A turn's steps, joined by a rail on their left. */
-export function Steps({ className, ...props }: ComponentProps<"div">) {
-  return <div data-slot="steps" className={cn(styles.steps, className)} {...props} />;
+export interface StepsProps extends ComponentProps<"div"> {
+  /**
+   * false folds them into the `TurnSummary` above: when the turn ends, or when its line is
+   * pressed. Keep `Steps` mounted for this
+   */
+  open?: boolean;
+}
+
+/**
+ * A turn's steps, joined by a rail on their left. One that is added while they are on screen
+ * opens its own place at the end.
+ */
+export function Steps({ open = true, ...props }: StepsProps) {
+  return (
+    <Fold open={open}>
+      <Rail {...props} />
+    </Fold>
+  );
+}
+
+function Rail({ className, ...props }: ComponentProps<"div">) {
+  const shown = useRef(false);
+  useEffect(() => {
+    shown.current = true;
+  }, []);
+  return (
+    <Shown value={shown}>
+      <div data-slot="steps" className={cn(styles.steps, className)} {...props} />
+    </Shown>
+  );
 }
 
 export interface TurnProps extends Omit<ComponentProps<"div">, "children"> {
@@ -158,7 +202,7 @@ export interface TurnSummaryProps extends Omit<ComponentProps<"button">, "type">
 
 /**
  * A finished turn as one line: "Worked 2m 14s · 9 steps · 3 files +86 −4 · 21k tokens". It
- * opens to the steps.
+ * opens to the `Steps` under it, whose `open` is this one's `expanded`.
  */
 export function TurnSummary({ expanded, className, children, ...props }: TurnSummaryProps) {
   return (

@@ -13,6 +13,7 @@ import {
 } from "../../components/AppSidebar/index.ts";
 import { Avatar, AvatarStack, type AvatarProps } from "../../components/Avatar/index.ts";
 import { Button, IconButton } from "../../components/Button/index.ts";
+import { Fold } from "../../components/Collapsible/index.ts";
 import { ContextStrip } from "../../components/ContextStrip/index.ts";
 import { DiffView, type DiffFileData } from "../../components/DiffView/index.ts";
 import { EmptyState } from "../../components/EmptyState/index.ts";
@@ -353,7 +354,7 @@ export function SessionScreen({
             footer={
               <>
                 <SessionBanner facts={facts} />
-                {asking}
+                <Fold open={asking !== undefined}>{asking}</Fold>
                 {field}
               </>
             }

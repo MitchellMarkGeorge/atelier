@@ -114,13 +114,11 @@ function FirstTurn({ open: startOpen = false, mark = true }: { open?: boolean; m
       <TurnSummary expanded={open} onClick={() => setOpen(!open)}>
         Worked 2m 14s · 9 steps · 3 files {diffCount(86, 4)} · 21k tokens
       </TurnSummary>
-      {open && (
-        <Steps>
-          {firstTurn.steps.map(({ id, ...step }) => (
-            <TimelineStep key={id} {...step} />
-          ))}
-        </Steps>
-      )}
+      <Steps open={open}>
+        {firstTurn.steps.map(({ id, ...step }) => (
+          <TimelineStep key={id} {...step} />
+        ))}
+      </Steps>
       <Markdown>
         I added `EmptyCart` and used it on the cart page and in the mini-cart, so both show the same
         empty state. It reuses the basket illustration from the wishlist.
@@ -472,7 +470,9 @@ export const Answered: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Approve once" }));
-    await expect(canvas.queryByRole("group", { name: /^Waiting for you/ })).toBeNull();
+    await waitFor(() =>
+      expect(canvas.queryByRole("group", { name: /^Waiting for you/ })).toBeNull(),
+    );
     await expect(canvas.getByText("Claude is working")).toBeVisible();
   },
 };

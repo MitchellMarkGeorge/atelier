@@ -6,4 +6,6 @@ export {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
+  Fold,
+  type FoldProps,
 } from "./Collapsible.tsx";

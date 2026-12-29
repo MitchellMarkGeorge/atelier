@@ -30,7 +30,7 @@ Still unless something is happening. A thing moves when that shows where it came
 
 - **Lengths and curves are tokens,** so reduced motion, from the system or pinned, stops all of it. An animation made in JavaScript has to check for that itself.
 - **What is on screen when a page opens is just there.** Only a change that happens afterwards moves.
-- **CSS first,** on Base UI's own states: `popup.module.css` is how every menu and popover arrives. A list whose rows change places uses `useMovingList`, on `@formkit/auto-animate`, because CSS cannot move a row to a new place.
+- **CSS first,** on Base UI's own states: `popup.module.css` is how every menu and popover arrives, and a `Fold` is what something that comes and goes by itself is put in. A list whose rows change places uses `useMovingList`, on `@formkit/auto-animate`, because CSS cannot move a row to a new place.
 - **The agent's working outline is the one thing that loops** in a session. In setup, the dashes flow while Atelier looks for an agent.
 
 ## A component's folder

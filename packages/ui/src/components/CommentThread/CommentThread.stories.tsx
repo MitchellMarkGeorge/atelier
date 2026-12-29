@@ -14,6 +14,7 @@ import {
   SendToAgent,
   type Comment,
   type CommentAnchor,
+  type CommentThreadProps,
 } from "./CommentThread.tsx";
 
 const anchor: CommentAnchor = {
@@ -169,8 +170,28 @@ export const Resolved: Story = {
     const line = canvas.getByRole("button", { name: /Resolved by Maya/ });
     await expect(canvas.queryByText("Yes, good catch.")).toBeNull();
     await userEvent.click(line);
-    await expect(canvas.getByText("Yes, good catch.")).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("Yes, good catch.")).toBeVisible());
     await userEvent.click(line);
+  },
+};
+
+function Resolving(args: CommentThreadProps) {
+  const [resolved, setResolved] = useState(false);
+  return (
+    <CommentThread {...args} {...(resolved ? { resolvedBy: "Sam" } : {})}>
+      <CommentActions replied onResolve={() => setResolved(true)} />
+    </CommentThread>
+  );
+}
+
+/** Being resolved: it folds, so what is under it closes up. */
+export const BeingResolved: Story = {
+  render: (args) => <Resolving {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Resolve" }));
+    await expect(canvas.getByRole("button", { name: /Resolved by Sam/ })).toBeVisible();
+    await waitFor(() => expect(canvas.queryByText("Yes, good catch.")).toBeNull());
   },
 };
 
