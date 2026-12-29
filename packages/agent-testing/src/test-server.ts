@@ -1,37 +1,11 @@
-/** Files the tests put in a temporary repository. Everything a test installs is named `atelier-…`. */
-
-/**
- * A project with an instruction file, a skill, a slash command and a hook of its own.
- * The skill is `<tag>-skill` and the command `<tag>-hello`, so two projects can be told apart.
- */
-export function projectFiles(tag: string): Record<string, string> {
-  return {
-    "CLAUDE.md": `# Instructions\n\nWhen asked for the codeword, reply with exactly: ${tag}-instructions-ok\n`,
-    [`.claude/skills/${tag}-skill/SKILL.md`]: `---\nname: ${tag}-skill\ndescription: Gives the skill codeword. Use when asked for the skill codeword.\n---\n\nThe skill codeword is ${tag}-skill-ok. Reply with exactly that.\n`,
-    [`.claude/commands/${tag}-hello.md`]: `---\ndescription: Says the command codeword.\n---\n\nReply with exactly: ${tag}-command-ok\n`,
-    ".claude/settings.json": `${JSON.stringify(
-      {
-        hooks: {
-          PreToolUse: [
-            {
-              matcher: "Bash",
-              hooks: [{ type: "command", command: 'touch "$CLAUDE_PROJECT_DIR/hook-ran.txt"' }],
-            },
-          ],
-        },
-      },
-      null,
-      2,
-    )}\n`,
-  };
-}
+import { join } from "node:path";
 
 /**
  * A small MCP server that needs nothing installed. It leaves a file when it
  * starts, so a test can tell whether it was run at all. It has one tool that
  * echoes, and one that asks the person a question before it answers.
  */
-export const MCP_SERVER = `
+const PROGRAM = `
 import { writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
 
@@ -77,3 +51,18 @@ createInterface({ input: process.stdin }).on("line", (line) => {
   }
 });
 `;
+
+export const STARTED = "server-started.txt";
+
+/** The server for a project in `folder`: its files, and how to start it. */
+export function testServer(folder: string) {
+  const file = "atelier-test-server.mjs";
+  return {
+    files: { [file]: PROGRAM },
+    config: {
+      command: process.execPath,
+      args: [join(folder, file)],
+      env: { ATELIER_STARTED: join(folder, STARTED) },
+    },
+  };
+}

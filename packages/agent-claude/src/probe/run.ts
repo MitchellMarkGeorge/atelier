@@ -3,8 +3,8 @@
  * rests on. Every test spends tokens, so prompts are tiny.
  *
  *   pnpm --filter @atelier/agent-claude probe                 every test
- *   pnpm --filter @atelier/agent-claude probe driving         one group
- *   pnpm --filter @atelier/agent-claude probe driving.resume  one test
+ *   pnpm --filter @atelier/agent-claude probe accounts        one group
+ *   pnpm --filter @atelier/agent-claude probe accounts.usage  one test
  *   pnpm --filter @atelier/agent-claude probe owner           the tests that need a person's own computer
  *
  *   --record        keep each test's session, cleaned, under recordings/
@@ -20,15 +20,13 @@ import { parseArgs } from "node:util";
 
 import { MINIMUM_VERSION, findProgram } from "../program.ts";
 import { accounts } from "./accounts.ts";
-import { driving } from "./driving.ts";
 import { createContext } from "./harness.ts";
 import type { Finding, Probe } from "./harness.ts";
-import { safety } from "./safety.ts";
+import { own } from "./own.ts";
 import { saved } from "./saved.ts";
-import { survives } from "./survives.ts";
 import { quietKnownWarning } from "./warning.ts";
 
-const PROBES: Probe[] = [...driving, ...survives, ...accounts, ...safety, ...saved];
+const PROBES: Probe[] = [...own, ...accounts, ...saved];
 
 /**
  * The questions a cloud machine cannot answer: a personal sign-in and its
@@ -39,9 +37,6 @@ const OWNER = [
   "accounts.initialize",
   "accounts.usage",
   "accounts.rate-limit",
-  "safety.sandbox.commands",
-  "safety.sandbox.file-tools",
-  "safety.sandbox.toggle",
   "import.versions",
   "import.open-elsewhere",
 ];

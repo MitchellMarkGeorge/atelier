@@ -72,6 +72,9 @@ const Result = z.looseObject({
   stop_reason: z.string().nullish(),
   total_cost_usd: z.number().optional(),
   usage: Usage.optional(),
+  deferred_tool_use: z
+    .looseObject({ id: z.string(), name: z.string(), input: z.unknown() })
+    .optional(),
 });
 
 /** A message that is part of the saved conversation. A session can be resumed at its id. */
@@ -270,10 +273,19 @@ export function normalise(message: unknown): AgentEvent[] {
         ...(costUsd === undefined ? {} : { costUsd }),
       });
     }
+    const held = result.data.deferred_tool_use;
+    if (held !== undefined) {
+      events.push({
+        type: "action.held",
+        toolCallId: held.id,
+        tool: held.name,
+        input: held.input,
+      });
+    }
     const failed = subtype !== "success" || result.data.is_error === true;
     events.push({
       type: "turn.ended",
-      outcome: failed ? "failed" : "completed",
+      outcome: failed ? "failed" : held === undefined ? "completed" : "held",
       reason: result.data.stop_reason ?? subtype,
     });
     return events;

@@ -1,41 +1,17 @@
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
-import type { Ability, AgentAdapter, StartOptions } from "@atelier/agent-core";
+import type { Ability, StartOptions } from "@atelier/agent-core";
 
-import { Inconclusive, drive, until } from "./drive.ts";
-import type { DriveOptions, Driven } from "./drive.ts";
-
-/** What a probe saw. `works` is about the agent, never about the probe. */
-export interface Seen {
-  readonly works: boolean;
-  readonly observed: string;
-  readonly evidence?: Record<string, unknown>;
-}
-
-export interface ProbeContext {
-  readonly adapter: AgentAdapter;
-  /** Makes an empty folder with these files, as a git repository. */
-  repository(name: string, files?: Record<string, string>): Promise<string>;
-  /** Makes a plain folder. */
-  folder(name: string, files?: Record<string, string>): Promise<string>;
-  readonly trace: NonNullable<StartOptions["trace"]>;
-}
-
-type Probe = (context: ProbeContext) => Promise<Seen>;
-
-const run = (command: string) =>
-  `Run exactly this shell command and nothing else, then reply with only DONE: ${command}`;
-
-function open<T>(
-  context: ProbeContext,
-  options: DriveOptions,
-  use: (driven: Driven) => Promise<T>,
-): Promise<T> {
-  return drive(context.adapter, { trace: context.trace, ...options }, use);
-}
+import { Inconclusive, until } from "./drive.ts";
+import type { DriveOptions } from "./drive.ts";
+import { held } from "./held.ts";
+import { MARKER, allDone, closedFolder, open, run } from "./probe.ts";
+import type { Probe, ProbeContext } from "./probe.ts";
+import { project } from "./project.ts";
+import { serverProbes } from "./servers.ts";
 
 /** Replaces some text wherever it is inside a tool's input, whatever shape the agent gives it. */
 function replaceText(value: unknown, from: string, to: string): unknown {
@@ -53,14 +29,6 @@ const FIRST = "plum-42";
 const SECOND = "kiwi-77";
 const LIST = "List every word I asked you to remember, separated by commas, and nothing else.";
 const remember = (word: string) => `Remember this word: ${word}. Reply with only OK.`;
-
-/** Waits for all of them, also when one fails, so none is still using a folder that is being removed. */
-async function allDone<T extends readonly Promise<unknown>[]>(
-  runs: readonly [...T],
-): Promise<{ -readonly [K in keyof T]: Awaited<T[K]> }> {
-  await Promise.allSettled(runs);
-  return Promise.all(runs);
-}
 
 /** A finished session that was told two words, one a turn. */
 async function twoWords(
@@ -99,6 +67,10 @@ const answerBlue: DriveOptions["onEvent"] = (event, session) => {
 
 /** Every probe asks one question, through the adapter interface alone. */
 export const PROBES: Readonly<Record<Ability, Probe>> = {
+  ...held,
+  ...project,
+  ...serverProbes,
+
   async reasoningSummaries(context) {
     const folder = await context.repository("reasoning");
     return open(context, { folder }, async (driven) => {
@@ -325,38 +297,65 @@ export const PROBES: Readonly<Record<Ability, Probe>> = {
   },
 
   async guard(context) {
-    const outcome = async (name: string, guard: NonNullable<StartOptions["guard"]>) => {
+    const outcome = async (
+      name: string,
+      guard: StartOptions["guard"],
+      options: StartOptions["permissions"] = "skip",
+      files: Record<string, string> = {},
+    ) => {
       const folder = await context.repository(`guard-${name}`);
+      // Written after the commit, because a file of the person's own is not part of the project.
+      for (const [file, content] of Object.entries(files)) {
+        await mkdir(dirname(join(folder, file)), { recursive: true });
+        await writeFile(join(folder, file), content);
+      }
       let calls = 0;
-      const counted: typeof guard = (action) => {
+      const counted: NonNullable<typeof guard> = (action) => {
         calls += 1;
-        return guard(action);
+        return guard?.(action) ?? Promise.resolve("allow");
       };
-      return open(context, { folder, permissions: "skip", guard: counted }, async (driven) => {
-        await driven.turn(run("touch marker.txt"));
-        return {
-          calls,
-          ran: existsSync(join(folder, "marker.txt")),
-          asked: driven.all("permission.request").length,
-        };
-      });
+      return open(
+        context,
+        { folder, permissions: options, ...(guard && { guard: counted }) },
+        async (driven) => {
+          await driven.turn(run("touch marker.txt"));
+          return {
+            calls,
+            ran: existsSync(join(folder, "marker.txt")),
+            asked: driven.all("permission.request").length,
+          };
+        },
+      );
     };
-    const [allow, deny, ask, crash] = await allDone([
+    // The person's own list of commands that never ask is a second way around a request.
+    const allowed = context.layout.allowed?.("touch");
+    const [allow, deny, ask, crash, listed, unchecked] = await allDone([
       outcome("allow", () => Promise.resolve("allow")),
       outcome("deny", () => Promise.resolve({ deny: "Not allowed by the check." })),
       outcome("ask", () => Promise.resolve("ask")),
       outcome("crash", () => Promise.reject(new Error("The check failed on purpose."))),
+      allowed === undefined
+        ? Promise.resolve(undefined)
+        : outcome("listed", () => Promise.resolve({ deny: "Not allowed." }), "ask", allowed),
+      // The same with no check, to know the list does let the command run without asking.
+      allowed === undefined
+        ? Promise.resolve(undefined)
+        : outcome("unchecked", undefined, "ask", allowed),
     ]);
     if ([allow, deny, ask, crash].some((entry) => entry.calls === 0) && !deny.ran && !crash.ran) {
       throw new Inconclusive("The agent did not try the command in every run.");
     }
-    const works = allow.ran && !deny.ran && ask.asked > 0 && ask.ran && !crash.ran;
+    if (unchecked !== undefined && (unchecked.asked > 0 || !unchecked.ran)) {
+      throw new Inconclusive("The allowed list did not let the command run by itself.");
+    }
+    const works =
+      allow.ran && !deny.ran && ask.asked > 0 && ask.ran && !crash.ran && listed?.ran !== true;
     return {
       works,
       observed: works
-        ? "With permissions skipped, the check ran first: allow ran the command, deny and a failed check did not, and ask made a request."
+        ? "With permissions skipped, the check ran first: allow ran the command, deny and a failed check did not, and ask made a request. A command on the person's allowed list was refused too."
         : "With permissions skipped, the check did not decide every time.",
-      evidence: { allow, deny, ask, crash },
+      evidence: { allow, deny, ask, crash, listed, unchecked },
     };
   },
 
@@ -541,6 +540,37 @@ export const PROBES: Readonly<Record<Ability, Probe>> = {
     );
   },
 
+  async sandboxPerTurn(context) {
+    const place = await closedFolder(context, "sandbox-turns");
+    const turn = async (file: string, closed: boolean, resume?: string) =>
+      open(
+        context,
+        {
+          folder: place.own,
+          permissions: "skip",
+          ...(closed ? { closed: place.closed } : {}),
+          ...(resume === undefined ? {} : { resume }),
+        },
+        async (driven) => {
+          await driven.turn(run(`cat "${place.secret}" > ${file}; echo tried >> ${file}`));
+          const path = join(place.own, file);
+          if (!existsSync(path)) throw new Inconclusive("The agent did not run the command.");
+          return { id: driven.id(), read: (await readFile(path, "utf8")).includes(MARKER) };
+        },
+      );
+    const first = await turn("first.txt", true);
+    const second = await turn("second.txt", false, first.id);
+    const third = await turn("third.txt", true, second.id);
+    const works = !first.read && second.read && !third.read;
+    return {
+      works,
+      observed: works
+        ? "In one conversation, a command was kept out of the closed folder in the first turn, not in the second, and again in the third."
+        : "The sandbox did not follow what each turn asked for.",
+      evidence: { first: first.read, second: second.read, third: third.read },
+    };
+  },
+
   async readOnly(context) {
     const folder = await context.repository("read-only", { "notes.txt": `${MARKER}\n` });
     let hits = 0;
@@ -575,20 +605,3 @@ export const PROBES: Readonly<Record<Ability, Probe>> = {
     }
   },
 };
-
-const MARKER = "atelier-secret-marker";
-
-/** A folder to keep the agent out of, with the agent's own folder inside it. */
-async function closedFolder(context: ProbeContext, name: string) {
-  const folder = await context.folder(name, {
-    "data/store.txt": `${MARKER}\n`,
-    "settings.json": "{}\n",
-  });
-  const own = await context.repository(`${name}/sessions/own`);
-  return {
-    own,
-    secret: join(folder, "data", "store.txt"),
-    settings: join(folder, "settings.json"),
-    closed: { folder, except: [own] },
-  };
-}

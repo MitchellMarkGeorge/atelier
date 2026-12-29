@@ -7,6 +7,8 @@ export type {
   Capabilities,
   ContextMarker,
   Decision,
+  McpServer,
+  ServerStatus,
   StartOptions,
   Verdict,
 } from "./adapter.ts";

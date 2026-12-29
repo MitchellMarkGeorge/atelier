@@ -3,7 +3,9 @@ import { randomUUID } from "node:crypto";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import type {
   CanUseTool,
+  ElicitationResult,
   HookCallback,
+  McpServerConfig,
   Options,
   PermissionResult,
   SDKUserMessage,
@@ -13,6 +15,7 @@ import type {
   AgentSession,
   Capabilities,
   Decision,
+  McpServer,
   StartOptions,
 } from "@atelier/agent-core";
 import type { AgentEvent } from "@atelier/protocol";
@@ -39,13 +42,30 @@ export const CAPABILITIES: Capabilities = {
   editablePermissionInput: true,
   parallelPermissionRequests: true,
   guard: true,
+  heldApproval: true,
+  // A subagent's held action is not kept: the turn goes on without it.
+  heldApprovalFromSubagent: false,
   planMode: true,
   questions: true,
   subagents: true,
   stopSubagent: true,
+  skills: true,
+  projectHooks: true,
+  slashCommands: true,
+  holdServers: true,
+  serverStatus: true,
+  serverLogos: true,
+  serverQuestions: true,
+  severalRepositories: true,
+  // Only the folder it starts in gives hooks and servers.
+  repositoryHooks: false,
+  failedCommands: true,
+  // The last command of a pipe decides, as in any shell without `pipefail`.
+  pipedFailures: false,
   sandboxCommands: true,
   // The sandbox covers commands and not the Read, Edit and Write tools.
   sandboxFileTools: false,
+  sandboxPerTurn: true,
   readOnly: true,
 };
 
@@ -75,6 +95,33 @@ export interface ClaudeAdapterOptions {
   readonly environment?: Record<string, string>;
 }
 
+function mcpServers(servers: Readonly<Record<string, McpServer>>): Record<string, McpServerConfig> {
+  return Object.fromEntries(
+    Object.entries(servers).map(([name, server]): [string, McpServerConfig] => [
+      name,
+      "url" in server
+        ? { type: "http", url: server.url }
+        : {
+            type: "stdio",
+            command: server.command,
+            args: [...(server.args ?? [])],
+            env: { ...server.env },
+          },
+    ]),
+  );
+}
+
+const STATES = {
+  connected: "connected",
+  pending: "starting",
+  failed: "failed",
+  "needs-auth": "needs-sign-in",
+  disabled: "off",
+} as const;
+
+/** The logos are not in the SDK's own type, so they are looked for and never relied on. */
+const Logos = z.looseObject({ icons: z.array(z.looseObject({ src: z.string() })) });
+
 /** Turns what was asked for into the Agent SDK's options. */
 function sdkOptions(start: StartOptions): Partial<Options> {
   const guard = start.guard;
@@ -91,7 +138,7 @@ function sdkOptions(start: StartOptions): Partial<Options> {
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
         ...(typeof verdict === "string"
-          ? { permissionDecision: verdict }
+          ? { permissionDecision: verdict === "later" ? "defer" : verdict }
           : { permissionDecision: "deny", permissionDecisionReason: verdict.deny }),
       },
     };
@@ -109,6 +156,12 @@ function sdkOptions(start: StartOptions): Partial<Options> {
     ...(guard === undefined
       ? {}
       : { hooks: { PreToolUse: [{ hooks: [check], onFailure: "block" as const }] } }),
+    ...(start.repositories === undefined ? {} : { additionalDirectories: [...start.repositories] }),
+    // By name, so the person's own servers are left alone.
+    ...(start.holdServers === undefined
+      ? {}
+      : { settings: { disabledMcpjsonServers: [...start.holdServers] } }),
+    ...(start.servers === undefined ? {} : { mcpServers: mcpServers(start.servers) }),
     ...(start.closed === undefined
       ? {}
       : {
@@ -155,6 +208,8 @@ function startSession(options: ClaudeAdapterOptions, start: StartOptions): Agent
     string,
     { input: Record<string, unknown>; resolve: (result: PermissionResult) => void }
   >();
+  const serversWaiting = new Map<string, (result: ElicitationResult) => void>();
+  const servers: Record<string, McpServer> = { ...start.servers };
   const errors: string[] = [];
   const toEvents = normaliser();
   let running = 0;
@@ -209,12 +264,33 @@ function startSession(options: ClaudeAdapterOptions, start: StartOptions): Agent
     options: {
       cwd: start.folder,
       pathToClaudeCodeExecutable: options.program.path,
-      env: agentEnvironment(process.env, options.environment),
+      env: agentEnvironment(process.env, {
+        ...options.environment,
+        // Reads the instruction file of each repository and not only of the folder above them.
+        ...(start.repositories === undefined
+          ? {}
+          : { CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD: "1" }),
+      }),
       ...(options.model === undefined ? {} : { model: options.model }),
       settingSources: ["user", "project", "local"],
       settingsDelivery: "initialize",
       thinking: { type: "adaptive", display: "summarized" },
       canUseTool,
+      onElicitation: (request, { signal }) =>
+        new Promise((resolve) => {
+          const requestId = randomUUID();
+          serversWaiting.set(requestId, resolve);
+          signal.addEventListener("abort", () => {
+            if (serversWaiting.delete(requestId)) resolve({ action: "cancel" });
+          });
+          emit({
+            type: "server.asked",
+            requestId,
+            server: request.serverName,
+            message: request.message,
+            ...(request.requestedSchema === undefined ? {} : { form: request.requestedSchema }),
+          });
+        }),
       stderr: (text) => errors.push(text),
       ...sdkOptions(start),
     },
@@ -282,6 +358,34 @@ function startSession(options: ClaudeAdapterOptions, start: StartOptions): Agent
       const request = take(requestId);
       request.resolve({ behavior: "allow", updatedInput: { ...request.input, answers } });
     },
+    answerServer(requestId, answer) {
+      const settle = serversWaiting.get(requestId);
+      if (settle === undefined) throw new Error(`No question ${requestId} is waiting.`);
+      serversWaiting.delete(requestId);
+      settle(
+        answer === undefined ? { action: "decline" } : { action: "accept", content: { ...answer } },
+      );
+    },
+    async commands() {
+      return (await live.supportedCommands()).map((command) => command.name);
+    },
+    async servers() {
+      return (await live.mcpServerStatus()).map((server) => ({
+        name: server.name,
+        state: STATES[server.status],
+        ...(server.error === undefined ? {} : { error: server.error }),
+        tools: (server.tools ?? []).map((tool) => tool.name),
+        logos: (Logos.safeParse(server.serverInfo).data?.icons ?? []).map((icon) => icon.src),
+      }));
+    },
+    async addServer(name, server) {
+      servers[name] = server;
+      // Claude Code takes the whole list each time, and drops what is not in it.
+      const { errors: refused } = await live.setMcpServers(mcpServers(servers));
+      const reason = refused[name];
+      if (reason !== undefined) throw new Error(`The server ${name} did not start: ${reason}`);
+    },
+    setServer: (name, on) => live.toggleMcpServer(name, on),
     async interrupt() {
       interrupted = true;
       await live.interrupt();

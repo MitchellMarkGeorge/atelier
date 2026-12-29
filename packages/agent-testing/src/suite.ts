@@ -7,15 +7,22 @@ import { promisify } from "node:util";
 import { Unsupported } from "@atelier/agent-core";
 import type { Ability, AgentAdapter } from "@atelier/agent-core";
 
+import { Inconclusive } from "./drive.ts";
+import { NoPlace } from "./layout.ts";
+import type { ProjectLayout } from "./layout.ts";
 import { PROBES } from "./probes.ts";
-import type { ProbeContext } from "./probes.ts";
+import type { ProbeContext } from "./probe.ts";
 import { ABILITY_NAMES } from "./report.ts";
 import type { Report } from "./report.ts";
 
 const exec = promisify(execFile);
 
+const TRIES = 3;
+
 export interface SuiteOptions {
   readonly adapter: AgentAdapter;
+  /** Where this agent keeps a project's skills, hooks and the rest. */
+  readonly layout?: ProjectLayout;
   /** The abilities to try. All of them when left out. */
   readonly only?: readonly Ability[];
   /** How many probes run at once. Each has a folder and sessions of its own. */
@@ -52,7 +59,7 @@ async function write(folder: string, files: Record<string, string>): Promise<voi
  * only what is claimed.
  */
 export async function tryAbilities(options: SuiteOptions): Promise<Report> {
-  const { adapter, only = ABILITY_NAMES, atOnce = 6 } = options;
+  const { adapter, only = ABILITY_NAMES, atOnce = 8, layout = {} } = options;
   const declared = adapter.capabilities();
   const info = adapter.info();
   const root = await realpath(await mkdtemp(join(tmpdir(), "atelier-abilities-")));
@@ -64,18 +71,21 @@ export async function tryAbilities(options: SuiteOptions): Promise<Report> {
     abilities: {},
   };
 
-  const attempt = async (ability: Ability): Promise<Result> => {
+  const attempt = async (ability: Ability, time = 1): Promise<Result> => {
     const started = Date.now();
     const messages: unknown[] = [];
+    // A second try must not find what the first left behind.
+    const at = time === 1 ? root : join(root, `try-${time}`);
     const context: ProbeContext = {
       adapter,
+      layout,
       trace: (message) => messages.push(message),
       async folder(name, files = {}) {
-        await write(join(root, name), files);
-        return join(root, name);
+        await write(join(at, name), files);
+        return join(at, name);
       },
       async repository(name, files = {}) {
-        const folder = join(root, name);
+        const folder = join(at, name);
         await write(folder, { "README.md": `# ${name}\n`, ...files });
         const git = (...args: string[]) => exec("git", ["-C", folder, ...args]);
         await git("init", "--quiet", "--initial-branch=main");
@@ -96,6 +106,12 @@ export async function tryAbilities(options: SuiteOptions): Promise<Report> {
         const observed = `The adapter refused: this agent does not support ${error.ability}.`;
         return { ...base, works: false, observed, seconds: seconds() };
       }
+      if (error instanceof NoPlace) {
+        return { ...base, works: false, observed: error.message, seconds: seconds() };
+      }
+      // Models do not always do as they are asked. A probe that could not ask its
+      // question tries again. One that got an answer never does, whatever it was.
+      if (error instanceof Inconclusive && time < TRIES) return attempt(ability, time + 1);
       const reason = error instanceof Error ? error.message : "it failed";
       return { ...base, observed: `The probe could not say: ${reason}`, seconds: seconds() };
     }

@@ -61,11 +61,12 @@ describe("a turn that runs a command", () => {
 
 describe("a deferred action", () => {
   it("ends the turn, and the resumed turn carries its result", async () => {
-    const replayed = await events("hook-defer-then-allow");
+    const replayed = await events("ability-heldApproval");
     const ends = replayed.filter((event) => event.type === "turn.ended");
 
-    expect(ends[0]).toMatchObject({ reason: "tool_deferred" });
-    expect(ends).toHaveLength(2);
+    // The same command held three times, then answered three ways from a new process.
+    expect(ends.slice(0, 3).map((event) => event.outcome)).toEqual(["held", "held", "held"]);
+    expect(replayed.filter((event) => event.type === "action.held")).toHaveLength(3);
     expect(replayed.some((event) => event.type === "tool.result" && !event.failed)).toBe(true);
   });
 });
@@ -116,10 +117,10 @@ describe("a plan and a question", () => {
 
 describe("a failing test run piped into another command", () => {
   it("comes back as not failed", async () => {
-    const replayed = await events("test-results");
+    const replayed = await events("ability-pipedFailures");
     const results = replayed.filter((event) => event.type === "tool.result");
 
-    expect(results.map((event) => event.failed)).toEqual([false, true, false]);
+    expect(results.map((event) => event.failed)).toEqual([false]);
   });
 });
 

@@ -71,6 +71,40 @@ describe("tryAbilities", () => {
   });
 });
 
+describe("trying again", () => {
+  it("asks again when the agent did not give the probe its chance, and takes the answer", async () => {
+    const steady = fakeAgent({ declares: ["editablePermissionInput"], asks: true });
+    const never = fakeAgent({ declares: ["editablePermissionInput"] });
+    let starts = 0;
+    const report = await tryAbilities({
+      // The first session never asks, as a model that skips a step would.
+      adapter: { ...steady, start: (options) => (starts++ === 0 ? never : steady).start(options) },
+      only: ["editablePermissionInput"],
+    });
+
+    expect(report.abilities.editablePermissionInput?.works).toBe(true);
+    expect(starts).toBe(2);
+  });
+
+  it("does not ask again when the answer was no", async () => {
+    const agent = fakeAgent({ declares: ["tokenUsage"] });
+    let starts = 0;
+    const report = await tryAbilities({
+      adapter: {
+        ...agent,
+        start(options) {
+          starts += 1;
+          return agent.start(options);
+        },
+      },
+      only: ["tokenUsage"],
+    });
+
+    expect(report.abilities.tokenUsage?.works).toBe(false);
+    expect(starts).toBe(1);
+  });
+});
+
 describe("table", () => {
   it("has a row for every ability and a column for every agent", async () => {
     const one = await tryAbilities({

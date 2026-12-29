@@ -39,7 +39,7 @@ export interface Finding {
 
 export interface Probe {
   readonly id: string;
-  readonly group: "driving" | "survives" | "accounts" | "safety" | "import";
+  readonly group: "own" | "accounts" | "import";
   /** The question, as the plan asks it. */
   readonly question: string;
   run(context: Context): Promise<Finding>;

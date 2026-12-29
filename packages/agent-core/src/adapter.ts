@@ -19,12 +19,26 @@ export const ABILITIES = {
   editablePermissionInput: "An answer to a request can change what is run",
   parallelPermissionRequests: "Several requests can wait at once",
   guard: "Every action can be checked first, even when permissions are skipped",
+  heldApproval: "An approval can wait with nothing running, and be answered after a restart",
+  heldApprovalFromSubagent: "The same, when a helper is the one asking",
   planMode: "Plans without changing anything, and asks before it starts",
   questions: "Asks the person questions and reads the answers",
   subagents: "Starts helpers, reports on each, and says which one is asking",
   stopSubagent: "One helper can be stopped while the others carry on",
+  skills: "Uses the project's skills",
+  projectHooks: "Runs the project's own hooks before a command",
+  slashCommands: "Lists the project's commands, and runs one sent as a prompt",
+  holdServers: "A project's MCP servers can be held, and started once allowed",
+  serverStatus: "Says which MCP servers work or failed, and can turn one off",
+  serverLogos: "Passes on the logos an MCP server declares",
+  serverQuestions: "Passes on an MCP server's question, and the answer to it",
+  severalRepositories: "Works in several repositories, with each one's instructions and skills",
+  repositoryHooks: "Loads the hooks and MCP servers of each of several repositories",
+  failedCommands: "Says when a command failed",
+  pipedFailures: "Says when a command failed whose output went through a pipe",
   sandboxCommands: "Commands can be kept out of a folder and away from a local port",
   sandboxFileTools: "Its own file tools can be kept out of the same folder",
+  sandboxPerTurn: "The sandbox can be on for one turn and off for the next",
   readOnly: "Can be started so it cannot write, run or connect",
 } as const;
 
@@ -52,7 +66,29 @@ export interface Action {
   readonly subagentId?: string;
 }
 
-export type Verdict = "allow" | "ask" | { readonly deny: string };
+/**
+ * What a check says about an action. `later` ends the turn with the action
+ * saved. The next time the conversation is resumed, the check is asked again.
+ */
+export type Verdict = "allow" | "ask" | "later" | { readonly deny: string };
+
+/** An MCP server: a program on this computer, or an address. */
+export type McpServer =
+  | {
+      readonly command: string;
+      readonly args?: readonly string[];
+      readonly env?: Readonly<Record<string, string>>;
+    }
+  | { readonly url: string };
+
+export interface ServerStatus {
+  readonly name: string;
+  readonly state: "connected" | "starting" | "failed" | "needs-sign-in" | "off";
+  readonly error?: string;
+  readonly tools: readonly string[];
+  /** Addresses of the server's own logos. Untrusted. */
+  readonly logos: readonly string[];
+}
 
 export interface StartOptions {
   /** The folder the agent works in. */
@@ -72,6 +108,12 @@ export interface StartOptions {
   readonly guard?: (action: Action) => Promise<Verdict>;
   /** Keep the agent out of `folder`, except the folders inside it that are named, and off local ports. */
   readonly closed?: { readonly folder: string; readonly except: readonly string[] };
+  /** Repositories inside `folder`, each with its own instructions, skills, hooks and servers. */
+  readonly repositories?: readonly string[];
+  /** MCP servers the app hands over, by name. */
+  readonly servers?: Readonly<Record<string, McpServer>>;
+  /** Servers the project lists that must not be started. */
+  readonly holdServers?: readonly string[];
   /** Start with nothing that can write, run a command or connect anywhere. */
   readonly readOnly?: boolean;
   /** Receives each of the agent's own messages as it arrives, for recording. */
@@ -87,6 +129,15 @@ export interface AgentSession {
   decide(requestId: string, decision: Decision): void;
   /** Answers a question, with one answer for each question asked, by its text. */
   answer(requestId: string, answers: Readonly<Record<string, string>>): void;
+  /** Answers an MCP server's question. `undefined` declines it. */
+  answerServer(requestId: string, answer: Readonly<Record<string, string>> | undefined): void;
+  /** The commands a prompt can start with, without the slash. */
+  commands(): Promise<readonly string[]>;
+  servers(): Promise<readonly ServerStatus[]>;
+  /** Starts a server in the running session. */
+  addServer(name: string, server: McpServer): Promise<void>;
+  /** Turns a server on or off for this session. */
+  setServer(name: string, on: boolean): Promise<void>;
   /** Stops the turn that is running. */
   interrupt(): Promise<void>;
   /** Stops one subagent. */

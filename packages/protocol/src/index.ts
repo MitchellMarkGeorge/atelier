@@ -1,4 +1,5 @@
 export {
+  ActionHeld,
   AgentEvent,
   Message,
   PermissionRequest,
@@ -6,6 +7,7 @@ export {
   QuestionAsked,
   RateLimit,
   Reasoning,
+  ServerAsked,
   SessionStarted,
   SubagentEnded,
   SubagentProgress,

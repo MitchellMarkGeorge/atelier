@@ -11,7 +11,7 @@ function print(line: string): void {
   process.stdout.write(`${line}\n`);
 }
 
-export interface CliOptions extends Pick<SuiteOptions, "adapter" | "record" | "forget"> {
+export interface CliOptions extends Pick<SuiteOptions, "adapter" | "layout" | "record" | "forget"> {
   /** Where `--save` writes the report. */
   readonly report: string;
 }
@@ -58,6 +58,7 @@ export async function abilitiesCli(options: CliOptions): Promise<number> {
   const report = await tryAbilities({
     adapter: options.adapter,
     only,
+    ...(options.layout === undefined ? {} : { layout: options.layout }),
     ...(options.forget === undefined ? {} : { forget: options.forget }),
     ...(values.record && options.record !== undefined ? { record: options.record } : {}),
     onResult(result) {

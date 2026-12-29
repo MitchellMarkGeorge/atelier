@@ -87,6 +87,24 @@ export const QuestionAsked = z.object({
   questions: z.array(z.object({ question: z.string(), options: z.array(z.string()) })).min(1),
 });
 
+/** An MCP server asks the person something and waits for the answer. */
+export const ServerAsked = z.object({
+  type: z.literal("server.asked"),
+  requestId: z.string().min(1),
+  server: z.string().min(1),
+  message: z.string(),
+  /** The answer it wants, as a JSON Schema from the server. Untrusted. */
+  form: z.unknown().optional(),
+});
+
+/** An action was saved and not run. The turn ends, and nothing has to stay running. */
+export const ActionHeld = z.object({
+  type: z.literal("action.held"),
+  toolCallId: z.string().min(1),
+  tool: z.string().min(1),
+  input: z.unknown(),
+});
+
 /** The agent started a helper of its own. */
 export const SubagentStarted = z.object({
   type: z.literal("subagent.started"),
@@ -145,10 +163,10 @@ export const RateLimit = z.object({
   used: z.number().optional(),
 });
 
-/** The turn is over. */
+/** The turn is over. `held` means an action waits for an answer. */
 export const TurnEnded = z.object({
   type: z.literal("turn.ended"),
-  outcome: z.enum(["completed", "failed", "interrupted"]),
+  outcome: z.enum(["completed", "failed", "interrupted", "held"]),
   /** The agent's own word for why it stopped. */
   reason: z.string().optional(),
   /** The agent's id for this point in the conversation, for going back to it. */
@@ -164,6 +182,8 @@ export const AgentEvent = z.discriminatedUnion("type", [
   PermissionRequest,
   PlanProposed,
   QuestionAsked,
+  ServerAsked,
+  ActionHeld,
   SubagentStarted,
   SubagentProgress,
   SubagentEnded,
