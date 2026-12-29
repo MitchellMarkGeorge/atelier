@@ -19,10 +19,14 @@ export function Tabs({
   );
 }
 
-/** The row of tabs. Arrow keys move between them, and a tab is selected as it takes focus. */
+/**
+ * The row of tabs. Arrow keys move between them, and a tab is selected as it takes focus. The
+ * selected tab's fill is the list's, and slides to the next one.
+ */
 export function TabsList({
   className,
   activateOnFocus = true,
+  children,
   ...props
 }: TabsPrimitive.List.Props) {
   return (
@@ -31,7 +35,10 @@ export function TabsList({
       activateOnFocus={activateOnFocus}
       className={mergeClassName(styles.list, className)}
       {...props}
-    />
+    >
+      <TabsPrimitive.Indicator data-slot="tabs-indicator" className={styles.indicator} />
+      {children}
+    </TabsPrimitive.List>
   );
 }
 

@@ -24,6 +24,16 @@
   .message[data-align="end"] > * {
     grid-column: 1;
   }
+  /* from where the box is, so it is clear where the words went */
+  .message[data-just-sent] {
+    animation: rise var(--duration-settle) var(--ease-out) backwards;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 48px;
+    }
+  }
   .header {
     display: flex;
     align-items: center;

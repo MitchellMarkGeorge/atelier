@@ -257,15 +257,19 @@ const lines: CodeLines = {
  * has focus: it is on the page a moment before its caret is, and what is typed then is lost.
  */
 const code = (canvasElement: HTMLElement) =>
-  waitFor(() => {
-    const found = canvasElement
-      .querySelector('[data-slot="suggest-editor"] diffs-container')
-      ?.shadowRoot?.querySelector<HTMLElement>('[role="textbox"]');
-    if (!found || found.getRootNode() !== found.ownerDocument.activeElement?.shadowRoot) {
-      throw new Error("the editor is not ready");
-    }
-    return found;
-  });
+  waitFor(
+    () => {
+      const found = canvasElement
+        .querySelector('[data-slot="suggest-editor"] diffs-container')
+        ?.shadowRoot?.querySelector<HTMLElement>('[role="textbox"]');
+      if (!found || found.getRootNode() !== found.ownerDocument.activeElement?.shadowRoot) {
+        throw new Error("the editor is not ready");
+      }
+      return found;
+    },
+    // it loads its highlighter first, which a busy computer can take a while over
+    { timeout: 5000 },
+  );
 
 /** Types as a browser does. The editor listens for this, which simulated keys do not send. */
 function typeInto(editor: HTMLElement, data: string) {

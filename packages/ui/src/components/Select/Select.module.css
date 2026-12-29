@@ -72,6 +72,7 @@
   }
   /* `radius-lg`, a hairline ring and `shadow-overlay` */
   .content {
+    composes: popup from "../../styles/popup.module.css";
     min-width: max(var(--anchor-width), 220px);
     max-height: var(--available-height);
     overflow-y: auto;
@@ -83,12 +84,6 @@
       0 0 0 1px var(--border),
       var(--shadow-overlay);
     color: var(--popover-foreground);
-    transform-origin: var(--transform-origin);
-    transition: opacity var(--duration-quick) var(--ease-out);
-  }
-  .content[data-starting-style],
-  .content[data-ending-style] {
-    opacity: 0;
   }
   .list,
   .group {

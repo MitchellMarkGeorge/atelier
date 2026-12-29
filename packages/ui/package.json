@@ -17,6 +17,7 @@
     "@fontsource-variable/bricolage-grotesque": "catalog:",
     "@fontsource-variable/geist-mono": "catalog:",
     "@fontsource-variable/inter": "catalog:",
+    "@formkit/auto-animate": "catalog:",
     "@pierre/diffs": "catalog:",
     "@pierre/trees": "catalog:",
     "@shadcn/react": "catalog:",

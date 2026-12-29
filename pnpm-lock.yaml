@@ -18,6 +18,9 @@ catalogs:
     '@fontsource-variable/inter':
       specifier: ^6.0.0
       version: 6.0.1
+    '@formkit/auto-animate':
+      specifier: ^0.11.0
+      version: 0.11.0
     '@pierre/diffs':
       specifier: ^1.7.3
       version: 1.7.3
@@ -283,6 +286,9 @@ importers:
       '@fontsource-variable/inter':
         specifier: 'catalog:'
         version: 6.0.1
+      '@formkit/auto-animate':
+        specifier: 'catalog:'
+        version: 0.11.0
       '@pierre/diffs':
         specifier: 'catalog:'
         version: 1.7.3(@shikijs/themes@4.8.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -615,6 +621,9 @@ packages:
 
   '@fontsource-variable/inter@6.0.1':
     resolution: {integrity: sha512-VFakf7imBMTVCdtuReS2pq/Bg7oD+aN6iEl50LgA9Xtw8+IiI94JDRfTNhzbtSrOB5a30GddSB0xLOxqvaa8Hw==}
+
+  '@formkit/auto-animate@0.11.0':
+    resolution: {integrity: sha512-UgxBCHi9eh+PvDbuh+E8tLuqIjhewypZ6ueDFSu8cf3BjdGmTUcrt0AGQzKzoZ/TADlX0vS1xQftZpKx084Wpw==}
 
   '@inquirer/ansi@1.0.2':
     resolution: {integrity: sha512-S8qNSZiYzFd0wAcyG5AXCvUHC5Sr7xpZ9wZ2py9XR88jUz8wooStVx5M6dRzczbBWjic9NP7+rY0Xi7qqK/aMQ==}
@@ -2958,6 +2967,8 @@ snapshots:
   '@fontsource-variable/geist-mono@6.0.1': {}
 
   '@fontsource-variable/inter@6.0.1': {}
+
+  '@formkit/auto-animate@0.11.0': {}
 
   '@inquirer/ansi@1.0.2': {}
 
