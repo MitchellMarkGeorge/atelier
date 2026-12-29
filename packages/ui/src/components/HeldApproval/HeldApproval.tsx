@@ -28,7 +28,9 @@ export interface HeldApprovalProps extends ComponentProps<"section"> {
  * Anything the agent needs from a person before it can go on: permission for an action, or an
  * answer to a question. A card in normal chrome, directly above the composer: `card`, an
  * `input` outline, `radius-lg`, `shadow-lifted`. No tint, no hand icon, no state dot. Inside it
- * go a header, a body and a footer; a long body scrolls while the title and buttons stay.
+ * go a header, a body and a footer; a long body scrolls while the title and buttons stay. Put
+ * it in a `Fold`: it then rises over the composer, which both is noticed and keeps a click
+ * meant for the composer off its buttons, and it folds away when it is answered.
  */
 export function HeldApproval({
   announce = "assertive",

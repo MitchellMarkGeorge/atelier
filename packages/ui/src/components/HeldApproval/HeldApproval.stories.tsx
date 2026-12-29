@@ -1,12 +1,14 @@
-import type { ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Column } from "../../storybook/layout.tsx";
 import { Avatar } from "../Avatar/index.ts";
 import { Badge } from "../Badge/index.ts";
 import { Button } from "../Button/index.ts";
+import { Fold } from "../Collapsible/index.ts";
 import { Icon } from "../Icon/index.ts";
 import { TrustRisky, TrustRun } from "../Icon/icons.ts";
+import { PromptComposer } from "../PromptComposer/index.ts";
 import { Textarea } from "../Textarea/index.ts";
 import {
   HeldApproval,
@@ -376,4 +378,59 @@ export const Receipts: Story = {
       />
     </>
   ),
+};
+
+// as in the conversation's pane, whose foot has this gap
+const FOOT = {
+  display: "flex",
+  flexDirection: "column",
+  gap: "var(--space-2)",
+  "--fold-gap": "var(--space-2)",
+} as CSSProperties;
+
+function Asking() {
+  const [state, setState] = useState<"before" | "asked" | "answered">("before");
+  return (
+    <>
+      {state === "answered" && (
+        <HeldApprovalReceipt
+          outcome="approved"
+          decision="You ran"
+          action="pnpm test cart"
+          time="10:32"
+        />
+      )}
+      <Button variant="outline" disabled={state === "asked"} onClick={() => setState("asked")}>
+        Claude asks
+      </Button>
+      <div style={FOOT}>
+        <Fold open={state === "asked"}>
+          {card(
+            "Claude wants to run a command",
+            run,
+            <HeldApprovalCommand>pnpm test cart</HeldApprovalCommand>,
+            <Button onClick={() => setState("answered")}>Run once</Button>,
+          )}
+        </Fold>
+        <PromptComposer placeholder="Tell Claude what to do" agentState="working" />
+      </div>
+    </>
+  );
+}
+
+/**
+ * A request in a `Fold`, coming and going: it rises over the composer, folds away when it is
+ * answered, and leaves its line in the thread.
+ */
+export const ArrivingAndAnswered: Story = {
+  render: () => <Asking />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Claude asks" }));
+    const request = await canvas.findByRole("group", { name: "Claude wants to run a command" });
+    await waitFor(() => expect(request).toBeVisible());
+    await userEvent.click(canvas.getByRole("button", { name: "Run once" }));
+    await waitFor(() => expect(request).not.toBeInTheDocument());
+    await expect(canvas.getByText("You ran")).toBeVisible();
+  },
 };

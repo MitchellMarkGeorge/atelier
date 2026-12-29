@@ -42,6 +42,40 @@
     height: 0;
   }
 
+  /* a fold's root is not a box, so a closed one takes no place in its column */
+  .fold {
+    display: contents;
+  }
+  /* what folds is clipped only while it moves: at rest it may have a shadow or a focus ring */
+  .folding {
+    flex: none;
+    min-width: 0;
+    /* in a flex column it would not go below its content */
+    min-height: 0;
+    height: var(--collapsible-panel-height);
+    transition:
+      height var(--duration-settle) var(--ease-out),
+      margin var(--duration-settle) var(--ease-out),
+      opacity var(--duration-settle) var(--ease-out),
+      overflow var(--duration-settle) step-end allow-discrete;
+  }
+  .folding:is([data-starting-style], [data-ending-style]) {
+    height: 0;
+    /* its share of the column's gap goes with it */
+    margin-top: calc(-1 * var(--fold-gap, 0px));
+    opacity: 0;
+    overflow: clip;
+  }
+  .folding[data-ending-style] {
+    transition:
+      height var(--duration-settle) var(--ease-out),
+      margin var(--duration-settle) var(--ease-out),
+      opacity var(--duration-settle) var(--ease-out);
+  }
+  .folded {
+    --fold-gap: 0px;
+  }
+
   .accordion {
     display: flex;
     flex-direction: column;

@@ -213,7 +213,7 @@ export interface SessionThreadProps extends Omit<ComponentProps<"main">, "childr
   children: ReactNode;
   /**
    * Pinned to the bottom, in one column capped at `size-thread-max`: a banner, the folded plan,
-   * anything the agent is asking, the composer, and for the owner the row beneath it.
+   * anything the agent is asking in a `Fold`, the composer, and for the owner the row beneath it.
    */
   footer?: ReactNode;
 }

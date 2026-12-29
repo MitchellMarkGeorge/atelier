@@ -129,11 +129,11 @@ export function Worklog({
               </span>
             </h2>
             {detail !== "summary" && turn.steps.length > 0 && (
-              <Steps role="list">
+              // a new level sets every step again, over what was opened by hand
+              <Steps key={detail} role="list">
                 {turn.steps.map(({ id, children, ...step }) => (
                   <TimelineStep
-                    // a new level sets every step again, over what was opened by hand
-                    key={`${detail}-${id}`}
+                    key={id}
                     id={id}
                     role="listitem"
                     {...step}

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Column } from "../../storybook/layout.tsx";
 import { AgentMark } from "../AgentPicker/index.ts";
 import { Badge } from "../Badge/index.ts";
+import { Button } from "../Button/index.ts";
 import { Icon } from "../Icon/index.ts";
 import { TrustAsk } from "../Icon/icons.ts";
 import { Markdown } from "../Markdown/index.ts";
@@ -138,16 +139,14 @@ function OneTurn({ startOpen }: { startOpen: boolean }) {
       <TurnSummary expanded={open} onClick={() => setOpen(!open)}>
         Worked 2m 14s · 9 steps · 3 files · 21k tokens
       </TurnSummary>
-      {open && (
-        <Steps>
-          <TimelineStep kind="read" verb="Read" target="4 files in src/cart, src/wishlist" />
-          <TimelineStep kind="thought" verb="Thought" target="Reuse Illustration" meta="6s" prose>
-            The wishlist already has a basket illustration.
-          </TimelineStep>
-          <TimelineStep kind="change" verb="Created" target="src/cart/EmptyCart.tsx" meta={diff} />
-          <TimelineStep kind="test" verb="Tested" target="pnpm test --filter cart" meta="9s" />
-        </Steps>
-      )}
+      <Steps open={open}>
+        <TimelineStep kind="read" verb="Read" target="4 files in src/cart, src/wishlist" />
+        <TimelineStep kind="thought" verb="Thought" target="Reuse Illustration" meta="6s" prose>
+          The wishlist already has a basket illustration.
+        </TimelineStep>
+        <TimelineStep kind="change" verb="Created" target="src/cart/EmptyCart.tsx" meta={diff} />
+        <TimelineStep kind="test" verb="Tested" target="pnpm test --filter cart" meta="9s" />
+      </Steps>
       <Markdown>I added `EmptyCart` and used it on the cart page and in the mini-cart.</Markdown>
     </Turn>
   );
@@ -166,4 +165,66 @@ export const Summary: Story = {
 export const TurnOpen: Story = {
   args: { kind: "read", verb: "Read" },
   render: () => <OneTurn startOpen />,
+};
+
+const LIVE = [
+  { kind: "read", verb: "Read", target: "src/cart/CartPage.tsx", meta: "1s" },
+  { kind: "change", verb: "Created", target: "src/cart/EmptyCart.tsx", meta: diff },
+  { kind: "test", verb: "Tested", target: "pnpm test cart", meta: "9s" },
+] as const;
+
+function LiveTurn() {
+  const [begun, setBegun] = useState(1);
+  const done = begun > LIVE.length;
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <Turn mark={<AgentMark name="Claude" working={!done} />}>
+        <TurnSummary expanded={open} onClick={() => setOpen(!open)}>
+          {done ? "Worked 2m 14s · 3 steps · 1 file" : "Working"}
+        </TurnSummary>
+        <Steps open={open}>
+          {LIVE.slice(0, begun).map((step, index) => (
+            <TimelineStep
+              key={step.target}
+              {...step}
+              state={index === begun - 1 ? "live" : "done"}
+            />
+          ))}
+        </Steps>
+        {done && <Markdown>I added `EmptyCart` and used it on the cart page.</Markdown>}
+      </Turn>
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={done}
+        onClick={() => {
+          setBegun(begun + 1);
+          if (begun === LIVE.length) setOpen(false);
+        }}
+      >
+        {begun === LIVE.length ? "End the turn" : "Next step"}
+      </Button>
+    </>
+  );
+}
+
+/**
+ * A turn under way: each step opens its own place at the end, and when the turn ends they fold
+ * into the line above, so the reply does not jump up to them.
+ */
+export const StepsArriving: Story = {
+  args: { kind: "read", verb: "Read" },
+  render: () => <LiveTurn />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Next step" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Next step" }));
+    await expect(canvas.getByText("pnpm test cart")).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "End the turn" }));
+    await waitFor(() => expect(canvas.queryByText("pnpm test cart")).toBeNull());
+    // pressed again, they are all there
+    await userEvent.click(canvas.getByRole("button", { name: /^Worked/ }));
+    await waitFor(() => expect(canvas.getByText("pnpm test cart")).toBeVisible());
+  },
 };

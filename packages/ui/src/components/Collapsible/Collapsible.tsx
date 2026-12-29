@@ -1,3 +1,4 @@
+import { useRef, type ReactNode } from "react";
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 import { Collapsible as CollapsiblePrimitive } from "@base-ui/react/collapsible";
 import { mergeClassName } from "../../lib/cn.ts";
@@ -41,6 +42,39 @@ export function CollapsibleContent({ className, ...props }: CollapsiblePrimitive
       className={mergeClassName(styles.panel, className)}
       {...props}
     />
+  );
+}
+
+export interface FoldProps {
+  /** false folds it away. It leaves the page once it is folded */
+  open: boolean;
+  /** what folds. On its way out it stays as it last was, so the parent can drop it at once */
+  children: ReactNode;
+  /** the id of what folds, for a button's `aria-controls` */
+  id?: string;
+}
+
+/**
+ * Something that comes and goes by itself, with no button of its own: what the agent asks, a
+ * turn's steps, a thread that was resolved. Only its height and opacity move, so what is around
+ * it closes up and does not jump. Keep it mounted and change `open`; what is open when it
+ * mounts is just there. In a column with a gap, the column sets `--fold-gap` to that gap.
+ */
+export function Fold({ open, children, id }: FoldProps) {
+  const last = useRef(children);
+  if (open) last.current = children;
+  return (
+    <CollapsiblePrimitive.Root open={open} className={styles.fold}>
+      <CollapsiblePrimitive.Panel
+        data-slot="fold"
+        className={styles.folding}
+        // on its way out it can no longer be pressed
+        inert={!open}
+        {...(id === undefined ? {} : { id })}
+      >
+        <div className={styles.folded}>{open ? children : last.current}</div>
+      </CollapsiblePrimitive.Panel>
+    </CollapsiblePrimitive.Root>
   );
 }
 

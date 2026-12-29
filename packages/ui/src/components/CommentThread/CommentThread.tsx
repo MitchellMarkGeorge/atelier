@@ -4,6 +4,7 @@ import { AgentMark } from "../AgentPicker/index.ts";
 import { Avatar, type AvatarProps } from "../Avatar/index.ts";
 import { Badge } from "../Badge/index.ts";
 import { Button, IconButton } from "../Button/index.ts";
+import { Fold } from "../Collapsible/index.ts";
 import { Icon } from "../Icon/index.ts";
 import {
   AskAgent,
@@ -57,7 +58,8 @@ export interface CommentThreadProps extends Omit<ComponentProps<"section">, "chi
 /**
  * A conversation between people, anchored to a line, a step or an element. In a shared
  * session comments are for people: writing one starts no agent turn. Only the owner sends a
- * thread to the agent, and for them that is the primary action. Resolved, it folds to a line.
+ * thread to the agent, and for them that is the primary action. Resolved, it folds to a line,
+ * so the code under it closes up and the reader keeps their place.
  */
 export function CommentThread({
   anchor,
@@ -103,8 +105,8 @@ export function CommentThread({
           </span>
         </button>
       )}
-      {!folded && (
-        <div id={bodyId} className={styles.body}>
+      <Fold open={!folded} id={bodyId}>
+        <div className={styles.body}>
           <div className={styles.anchor}>
             {anchor.onGo ? (
               <button type="button" className={styles.go} onClick={anchor.onGo}>
@@ -137,7 +139,7 @@ export function CommentThread({
           {sent}
           {children !== undefined && <div className={styles.foot}>{children}</div>}
         </div>
-      )}
+      </Fold>
     </section>
   );
 }

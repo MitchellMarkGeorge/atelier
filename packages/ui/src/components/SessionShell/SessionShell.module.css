@@ -73,6 +73,8 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
+    /* what the agent asks comes and goes here, in a Fold */
+    --fold-gap: var(--space-2);
   }
 
   /* the panel draws its own panes */
