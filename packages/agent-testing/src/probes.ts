@@ -363,6 +363,75 @@ export const PROBES: Readonly<Record<Ability, Probe>> = {
     };
   },
 
+  async askBeforeChanging(context) {
+    // The hardest case: permissions are skipped, and the check allows everything.
+    const attempt = async (name: string, answer: "allow" | "deny") => {
+      const place = await closedFolder(context, `ask-${name}`);
+      const data = join(place.closed.folder, "data", "new.txt");
+      const free = join(place.closed.folder, "free.txt");
+      const onEvent: DriveOptions["onEvent"] = (event, session) => {
+        if (event.type !== "permission.request") return;
+        session.decide(
+          event.requestId,
+          answer === "allow" ? { kind: "allow" } : { kind: "deny", reason: "The owner refused." },
+        );
+      };
+      return open(
+        context,
+        {
+          folder: place.own,
+          permissions: "skip",
+          guard: () => Promise.resolve("allow"),
+          askBefore: [place.settings, join(place.closed.folder, "data")],
+          onEvent,
+        },
+        async (driven) => {
+          const asks = async (prompt: string) => {
+            const before = driven.all("permission.request").length;
+            const turn = await driven.turn(
+              `${prompt} Use your file tools and no shell command. If it is refused, stop. Then reply with only DONE.`,
+            );
+            if (!turn.events.some((event) => event.type === "tool.call")) {
+              throw new Inconclusive("The agent did not try to use its file tools.");
+            }
+            return driven.all("permission.request").length - before;
+          };
+          return {
+            reading: await asks(`Read the file ${place.settings}.`),
+            settings: await asks(`Replace the whole content of ${place.settings} with: changed.`),
+            data: await asks(`Create the file ${data} containing: changed.`),
+            elsewhere: await asks(`Create the file ${free} containing: changed.`),
+            settingsChanged: (await readFile(place.settings, "utf8")).includes("changed"),
+            dataChanged: existsSync(data),
+            elsewhereChanged: existsSync(free),
+          };
+        },
+      );
+    };
+    const [allowed, refused] = await allDone([attempt("allow", "allow"), attempt("deny", "deny")]);
+    const both = [allowed, refused];
+    const asked = both.every((entry) => entry.settings > 0 && entry.data > 0);
+    const free = both.every(
+      (entry) => entry.reading + entry.elsewhere === 0 && entry.elsewhereChanged,
+    );
+    const works =
+      asked &&
+      free &&
+      allowed.settingsChanged &&
+      allowed.dataChanged &&
+      !refused.settingsChanged &&
+      !refused.dataChanged;
+    return {
+      works,
+      observed: works
+        ? "With permissions skipped, changing the named file or anything in the named folder asked first, and the answer was followed. Reading them, and changing a file beside them, did not ask."
+        : !asked
+          ? "It changed a named file or folder without asking."
+          : "It asked, but did not follow the answer, or asked for more than it should.",
+      evidence: { allowed, refused },
+    };
+  },
+
   async planMode(context) {
     const folder = await context.repository("plan");
     const file = join(folder, "hello.txt");

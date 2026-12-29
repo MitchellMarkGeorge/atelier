@@ -69,6 +69,11 @@
       "works": false,
       "observed": "The helper's command did not run, and it was not saved either: the turn went on without it."
     },
+    "askBeforeChanging": {
+      "declared": true,
+      "works": true,
+      "observed": "With permissions skipped, changing the named file or anything in the named folder asked first, and the answer was followed. Reading them, and changing a file beside them, did not ask."
+    },
     "planMode": {
       "declared": true,
       "works": true,

@@ -17,6 +17,7 @@ Made by `pnpm abilities:table` from the `abilities` folder of each agent package
 | Every action can be checked first, even when permissions are skipped            | yes                | yes                |
 | An approval can wait with nothing running, and be answered after a restart      | yes                | yes                |
 | The same, when a helper is the one asking                                       | no                 | no                 |
+| Asks before its file tools change a named file or folder, always                | not known          | yes                |
 | Plans without changing anything, and asks before it starts                      | yes                | yes                |
 | Asks the person questions and reads the answers                                 | yes                | yes                |
 | Starts helpers, reports on each, and says which one is asking                   | yes                | yes                |

@@ -21,6 +21,7 @@ export const ABILITIES = {
   guard: "Every action can be checked first, even when permissions are skipped",
   heldApproval: "An approval can wait with nothing running, and be answered after a restart",
   heldApprovalFromSubagent: "The same, when a helper is the one asking",
+  askBeforeChanging: "Asks before its file tools change a named file or folder, always",
   planMode: "Plans without changing anything, and asks before it starts",
   questions: "Asks the person questions and reads the answers",
   subagents: "Starts helpers, reports on each, and says which one is asking",
@@ -116,6 +117,12 @@ export interface StartOptions {
    * action does not run.
    */
   readonly guard?: (action: Action) => Promise<Verdict>;
+  /**
+   * Files and folders the agent's file tools may not change without asking,
+   * whatever `permissions` and `guard` say. A refusal by `guard` still holds.
+   * Reading them does not ask. Commands are kept out with `closed`.
+   */
+  readonly askBefore?: readonly string[];
   /** Keep the agent out of `folder`, except the folders inside it that are named, and off local ports. */
   readonly closed?: { readonly folder: string; readonly except: readonly string[] };
   /**

@@ -42,6 +42,7 @@ const NOTHING: Capabilities = {
   guard: false,
   heldApproval: false,
   heldApprovalFromSubagent: false,
+  askBeforeChanging: false,
   planMode: false,
   questions: false,
   subagents: false,

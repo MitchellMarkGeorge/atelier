@@ -25,6 +25,7 @@ import { KEY_VARIABLE, readAccount, readLimits } from "./account.ts";
 import { channel } from "./channel.ts";
 import { agentEnvironment } from "./environment.ts";
 import { normaliser } from "./normalise.ts";
+import { changesOneOf } from "./paths.ts";
 import type { Program } from "./program.ts";
 import { projectRuns } from "./project.ts";
 import { readSaved, savedSessions } from "./sessions.ts";
@@ -48,6 +49,7 @@ export const CAPABILITIES: Capabilities = {
   heldApproval: true,
   // A subagent's held action is not kept: the turn goes on without it.
   heldApprovalFromSubagent: false,
+  askBeforeChanging: true,
   planMode: true,
   questions: true,
   subagents: true,
@@ -146,16 +148,23 @@ const Logos = z.looseObject({ icons: z.array(z.looseObject({ src: z.string() }))
 
 /** Turns what was asked for into the Agent SDK's options. */
 function sdkOptions(start: StartOptions): Partial<Options> {
-  const guard = start.guard;
+  const { guard, askBefore = [] } = start;
   const check: HookCallback = async (input) => {
-    if (guard === undefined || input.hook_event_name !== "PreToolUse") return {};
+    if (input.hook_event_name !== "PreToolUse") return {};
     // A plan and a question wait for a person anyway. Answering here would skip that.
     if (input.tool_name === PLAN_TOOL || input.tool_name === QUESTION_TOOL) return {};
-    const verdict = await guard({
+    const answer = await guard?.({
       tool: input.tool_name,
       input: input.tool_input,
       ...(input.agent_id === undefined ? {} : { subagentId: input.agent_id }),
     });
+    // These ask even when the check allows everything. A refusal, or holding it for later, stands.
+    const verdict =
+      (answer === undefined || answer === "allow") &&
+      (await changesOneOf(askBefore, input.tool_name, input.tool_input, input.cwd))
+        ? "ask"
+        : answer;
+    if (verdict === undefined) return {};
     return {
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
@@ -175,7 +184,7 @@ function sdkOptions(start: StartOptions): Partial<Options> {
     ...(start.fork === true ? { forkSession: true } : {}),
     ...(start.from === undefined ? {} : { resumeSessionAt: start.from.marker }),
     // By default Claude Code carries on when a hook fails. A failed check must stop the action.
-    ...(guard === undefined
+    ...(guard === undefined && askBefore.length === 0
       ? {}
       : { hooks: { PreToolUse: [{ hooks: [check], onFailure: "block" as const }] } }),
     // The person's own settings always count. The project's do once it is trusted.
