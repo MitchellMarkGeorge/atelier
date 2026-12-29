@@ -5,7 +5,16 @@ import { Button } from "../Button/index.ts";
 import { Card } from "../Card/index.ts";
 import { Field, FieldDescription, FieldError, FieldLabel } from "../Field/index.ts";
 import { Icon } from "../Icon/index.ts";
-import { Busy, Check, Close, Hide, Problem, Reveal, type IconComponent } from "../Icon/icons.ts";
+import {
+  Busy,
+  Check,
+  Close,
+  Hide,
+  OnlyYou,
+  Problem,
+  Reveal,
+  type IconComponent,
+} from "../Icon/icons.ts";
 import {
   InputGroup,
   InputGroupAddon,
@@ -70,7 +79,12 @@ export function SetupLayout({
             <span className={styles.spacer} />
             {actions}
           </div>
-          {footnote !== undefined && <p className={styles.footnote}>{footnote}</p>}
+          {footnote !== undefined && (
+            <p className={styles.footnote}>
+              <Icon icon={OnlyYou} size={14} />
+              <span>{footnote}</span>
+            </p>
+          )}
         </main>
         {picture !== undefined && <div className={styles.picture}>{picture}</div>}
       </div>

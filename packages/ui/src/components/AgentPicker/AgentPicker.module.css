@@ -54,6 +54,36 @@
     border-radius: var(--space-1);
     font-size: 8px;
   }
+  /* the one motion in the app that loops: a quarter turn and a breath in each pulse */
+  .working {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+  }
+  .working::after {
+    position: absolute;
+    inset: -4px;
+    border: 1px solid var(--muted-foreground);
+    border-radius: 9px;
+    opacity: 0.45;
+    animation: work var(--duration-pulse) var(--ease-in-out) infinite;
+    content: "";
+    pointer-events: none;
+  }
+  @keyframes work {
+    0% {
+      opacity: 0.3;
+      rotate: 0deg;
+    }
+    50% {
+      opacity: 0.8;
+      scale: 1.06;
+    }
+    100% {
+      opacity: 0.3;
+      rotate: 90deg;
+    }
+  }
   /* the maker's mark fills two thirds of the tile */
   .mark :is(svg, img) {
     width: 66%;

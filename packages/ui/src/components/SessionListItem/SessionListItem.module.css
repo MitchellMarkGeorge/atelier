@@ -88,6 +88,13 @@
     color: var(--muted-foreground);
     font: var(--type-caption);
   }
+  .row[data-asks] .note {
+    color: var(--warning);
+  }
+  /* on the darker fill it takes some ink, to stay readable */
+  .row[data-asks]:is([data-current], :hover, :focus-within) .note {
+    color: color-mix(in oklab, var(--warning) 80%, var(--foreground));
+  }
   .time {
     align-self: start;
     color: var(--muted-foreground);

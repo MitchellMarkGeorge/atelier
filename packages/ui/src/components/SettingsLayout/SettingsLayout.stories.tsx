@@ -33,11 +33,11 @@ const sections: SettingsSection[] = [
   { id: "integrations", label: "Integrations", icon: Integrations, group: "This Mac" },
 ];
 
-const roles = { ask: "Ask", edit: "Edit", run: "Run" };
+const roles = { draft: "A draft", ready: "Ready for review" };
 function Role() {
   return (
-    <Select items={roles} defaultValue="edit">
-      <SelectTrigger style={{ width: 140 }}>
+    <Select items={roles} defaultValue="draft">
+      <SelectTrigger style={{ width: 170 }}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -54,10 +54,10 @@ function Role() {
 const trust = (
   <SettingsPage
     title="Trust defaults"
-    description="What people you invite can let the agent do. You can change it per session and per person."
+    description="What other people’s agents may do in your sessions, and what always waits for you."
   >
     <SettingsGroup>
-      <SettingsRow label="New people join with" description="Applies to invites and links.">
+      <SettingsRow label="A pushed branch starts as" description="On the first push of a session.">
         <Role />
       </SettingsRow>
       <SettingsRow
@@ -120,7 +120,7 @@ export const Saved: Story = {
     await userEvent.click(within(nav).getByRole("button", { name: "Runners" }));
     await expect(args.onSectionChange).toHaveBeenCalledWith("runners");
     // Esc closes a menu first, and then goes back
-    await userEvent.click(canvas.getByRole("combobox", { name: "New people join with" }));
+    await userEvent.click(canvas.getByRole("combobox", { name: "A pushed branch starts as" }));
     await within(document.body).findByRole("listbox");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(within(document.body).queryByRole("listbox")).toBeNull());

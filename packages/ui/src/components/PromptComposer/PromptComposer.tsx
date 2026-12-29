@@ -154,7 +154,7 @@ export interface PromptComposerProps extends Omit<
  * Where anyone writes: the owner to their agent, everyone to each other. A `card` surface with
  * an `input` outline, `radius-xl` and `shadow-lifted`; focus turns the outline `ring`. Enter
  * sends, or queues while the agent works. Shift+Enter adds a line. Esc stops the owner's agent.
- * The one round button is Send, Stop or Add to queue, by what the agent is doing and whether
+ * The one button at the end is Send, Stop or Add to queue, by what the agent is doing and whether
  * there is text.
  *
  * The input is a Tiptap editor, so code, lists, links and mentions show as they will in the
@@ -365,7 +365,7 @@ export function PromptComposer({
         <div className={styles.bar}>
           <div className={styles.start}>{start}</div>
           {note !== undefined && <span className={styles.note}>{note}</span>}
-          <span className={styles.submit}>{button}</span>
+          <span className={cn(styles.submit, stops && styles.stops)}>{button}</span>
         </div>
       </form>
       {below !== undefined && <div className={styles.below}>{below}</div>}

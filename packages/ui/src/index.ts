@@ -1,5 +1,6 @@
 export * from "./components/AccountSettings/index.ts";
 export * from "./components/AgentPicker/index.ts";
+export * from "./components/AgentStatus/index.ts";
 export * from "./components/Alert/index.ts";
 export * from "./components/AppSidebar/index.ts";
 export * from "./components/Attachment/index.ts";

@@ -179,9 +179,9 @@
     color: var(--muted-foreground);
     font: var(--type-caption);
   }
-  /* Send and Stop are round */
-  .submit :is(button, [data-slot="button"]) {
-    border-radius: var(--radius-full);
+  /* a solid square, since an outlined one reads as a checkbox */
+  .stops svg {
+    fill: currentColor;
   }
   .below {
     display: flex;

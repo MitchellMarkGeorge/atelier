@@ -52,7 +52,6 @@ import {
 } from "../../components/SessionShell/index.ts";
 import { SidebarTrigger, useSidebar } from "../../components/Sidebar/index.ts";
 import { SplitPanel, type PanelTab } from "../../components/SplitPanel/index.ts";
-import { StatusDot, type StatusDotState } from "../../components/StatusDot/index.ts";
 import { TestResults, type TestRunData } from "../../components/TestResults/index.ts";
 import { TopBar, TopBarBranch, TopBarSpacer, TopBarTitle } from "../../components/TopBar/index.ts";
 import { UsageReadout, type UsageReadoutProps } from "../../components/UsageReadout/index.ts";
@@ -61,16 +60,6 @@ import { MAYA, NOOR, files as changed, plan, projects, sharedWithMe, toReview } 
 import styles from "./screens.module.css";
 
 export type Person = { name: string; presence: NonNullable<AvatarProps["presence"]> };
-
-/** One line about the agent after the last event. */
-export function StatusLine({ state, children }: { state: StatusDotState; children: ReactNode }) {
-  return (
-    <p role="status" className={styles.status}>
-      <StatusDot state={state} />
-      {children}
-    </p>
-  );
-}
 
 /** The sidebar's button, at the start of the strip while the sidebar is hidden. */
 export function Lead() {

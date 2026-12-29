@@ -8,6 +8,7 @@ import {
   SignOutDialog,
 } from "../../components/AccountSettings/index.ts";
 import { AgentMark, AgentPicker } from "../../components/AgentPicker/index.ts";
+import { AgentStatus } from "../../components/AgentStatus/index.ts";
 import { AppSidebar, type AppSidebarProps } from "../../components/AppSidebar/index.ts";
 import { Button, IconButton } from "../../components/Button/index.ts";
 import { Home } from "../../components/Home/index.ts";
@@ -51,7 +52,7 @@ import {
   SetupRow,
 } from "../../components/YourAgents/index.ts";
 import { JONAS, NOOR, SAM, projects, sharedWithMe, toReview } from "./data.tsx";
-import { Lead, SessionScreen, StatusLine } from "./SessionScreen.tsx";
+import { Lead, SessionScreen } from "./SessionScreen.tsx";
 import styles from "./screens.module.css";
 
 const meta = {
@@ -703,9 +704,7 @@ function FirstRunFlow() {
             <TimelineStep kind="read" verb="Reading" target="src/cart" state="live" meta="1s" />
           </Steps>
         </Turn>,
-        <StatusLine key="status" state="working">
-          Claude is working · 1s
-        </StatusLine>,
+        <AgentStatus key="status" agent="Claude" state={{ kind: "working" }} elapsed="1s" />,
       ]}
     />
   );

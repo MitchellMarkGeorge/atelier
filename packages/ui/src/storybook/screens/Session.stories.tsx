@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { AgentStatus } from "../../components/AgentStatus/index.ts";
 import { AgentMark } from "../../components/AgentPicker/index.ts";
 import { Avatar } from "../../components/Avatar/index.ts";
 import { Badge } from "../../components/Badge/index.ts";
@@ -56,12 +57,7 @@ import {
   projects,
   sharedWithMe,
 } from "./data.tsx";
-import {
-  SessionScreen,
-  StatusLine,
-  type Person,
-  type SessionScreenProps,
-} from "./SessionScreen.tsx";
+import { SessionScreen, type Person, type SessionScreenProps } from "./SessionScreen.tsx";
 import styles from "./screens.module.css";
 
 const meta = {
@@ -200,9 +196,7 @@ const alone: SessionScreenProps = {
         ))}
       </Steps>
     </Turn>,
-    <StatusLine key="status" state="working">
-      Claude is working · 12s
-    </StatusLine>,
+    <AgentStatus key="status" agent="Claude" state={{ kind: "working" }} elapsed="12s" />,
   ],
 };
 
@@ -237,9 +231,7 @@ export const JustStarted: Story = {
             <TimelineStep kind="read" verb="Reading" target="src/cart" state="live" meta="2s" />
           </Steps>
         </Turn>,
-        <StatusLine key="status" state="working">
-          Claude is working · 2s
-        </StatusLine>,
+        <AgentStatus key="status" agent="Claude" state={{ kind: "working" }} elapsed="2s" />,
       ]}
     />
   ),
@@ -352,9 +344,7 @@ const together: SessionScreenProps = {
         />
       </Steps>
     </Turn>,
-    <StatusLine key="status" state="working">
-      Claude is working · 4s
-    </StatusLine>,
+    <AgentStatus key="status" agent="Claude" state={{ kind: "working" }} elapsed="4s" />,
   ],
 };
 
@@ -439,9 +429,12 @@ function Waiting() {
               />,
             ]
           : []),
-        <StatusLine key="status" state={answered ? "working" : "waiting"}>
-          {answered ? "Claude is working · 1s" : "Claude is waiting for you · 40s"}
-        </StatusLine>,
+        <AgentStatus
+          key="status"
+          agent="Claude"
+          state={{ kind: answered ? "working" : "waiting" }}
+          elapsed={answered ? "1s" : "40s"}
+        />,
       ]}
     />
   );
@@ -455,7 +448,7 @@ export const WaitingForYou: Story = {
     await expect(
       canvas.getByRole("group", { name: "Waiting for you: push to origin" }),
     ).toBeVisible();
-    await expect(canvas.getByText("Claude is waiting for you · 40s")).toBeVisible();
+    await expect(canvas.getByText("Claude is waiting for you")).toBeVisible();
   },
 };
 
@@ -466,7 +459,7 @@ export const Answered: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Approve once" }));
     await expect(canvas.queryByRole("group", { name: /^Waiting for you/ })).toBeNull();
-    await expect(canvas.getByText("Claude is working · 1s")).toBeVisible();
+    await expect(canvas.getByText("Claude is working")).toBeVisible();
   },
 };
 
@@ -515,9 +508,7 @@ function Joining() {
         <Theirs key="sam" person={SAM} time="10:09">
           <Mention>@Maya</Mention> does this empty state match the design?
         </Theirs>,
-        <StatusLine key="status" state="idle">
-          Claude is ready
-        </StatusLine>,
+        <AgentStatus key="status" agent="Claude" state={{ kind: "idle" }} />,
       ]}
     />
   );
@@ -559,9 +550,11 @@ export const ComputerOffline: Story = {
         <Mine key="maya" meta="10:12">
           Close. The button should be the secondary style, and say “Browse the shop”.
         </Mine>,
-        <StatusLine key="status" state="idle">
-          Claude is paused until Sam’s MacBook is back
-        </StatusLine>,
+        <AgentStatus
+          key="status"
+          agent="Claude"
+          state={{ kind: "paused", until: "Sam’s MacBook is back" }}
+        />,
       ]}
     />
   ),
@@ -624,9 +617,7 @@ function RollingBack() {
         >
           Add tests for both places.
         </Mine>,
-        <StatusLine key="status" state="done">
-          Claude is done
-        </StatusLine>,
+        <AgentStatus key="status" agent="Claude" state={{ kind: "done" }} />,
       ]}
     >
       <RollbackConfirm
@@ -735,9 +726,7 @@ export const ReadyForReview: Story = {
           </MarkerIcon>
           <MarkerContent>Sam marked this ready · 10:52</MarkerContent>
         </Marker>,
-        <StatusLine key="status" state="done">
-          Claude is done
-        </StatusLine>,
+        <AgentStatus key="status" agent="Claude" state={{ kind: "done" }} />,
       ]}
     />
   ),
