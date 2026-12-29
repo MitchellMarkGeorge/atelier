@@ -39,6 +39,16 @@
     margin: 0;
     font: var(--type-body);
   }
+  .facts {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+    font: var(--type-body);
+  }
+  .facts > dt {
+    color: var(--muted-foreground);
+  }
   .lines {
     display: flex;
     flex-direction: column;

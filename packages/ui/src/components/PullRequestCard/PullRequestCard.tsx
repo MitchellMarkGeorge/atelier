@@ -37,7 +37,7 @@ const STATE: Record<
   draft: { word: "Draft", variant: "outline", icon: PullRequestDraft },
   open: { word: "Open", variant: "success", icon: PullRequestIcon },
   "changes-requested": { word: "Changes requested", variant: "warning", icon: PullRequestIcon },
-  merged: { word: "Merged", variant: "agent", icon: Merged },
+  merged: { word: "Merged", variant: "success", icon: Merged },
   closed: { word: "Closed", variant: "secondary", icon: PullRequestClosed },
   "not-opened": { word: "Not opened", variant: "warning", icon: Problem },
 };
@@ -91,8 +91,20 @@ export interface PullRequestReviewer {
   words: string;
 }
 
+export interface PullRequestMerge {
+  by: { name: string; presence?: AvatarProps["presence"] };
+  /** "11:20" */
+  at: string;
+  /** "b81f6c3" */
+  commit: string;
+  /** how many commits it was made from */
+  from: number;
+}
+
 export interface PullRequestCardProps {
   pullRequest: PullRequest;
+  /** who merged it, when and as what, once it is */
+  merge?: PullRequestMerge;
   /** with several repositories, the card is titled with its own */
   repository?: string;
   reviewers?: readonly PullRequestReviewer[];
@@ -115,6 +127,7 @@ export interface PullRequestCardProps {
  */
 export function PullRequestCard({
   pullRequest,
+  merge,
   repository,
   reviewers = [],
   onFixChecks,
@@ -134,7 +147,7 @@ export function PullRequestCard({
       className={cn(styles.card, className)}
     >
       <div className={styles.head}>
-        <Icon icon={PullRequestIcon} />
+        <Icon icon={pullRequest.state === "merged" ? Merged : PullRequestIcon} />
         <span id={titleId} className={styles.title}>
           {repository ?? pullRequest.title}
         </span>
@@ -153,6 +166,24 @@ export function PullRequestCard({
             </span>
           )}
         </div>
+        {merge && (
+          <dl className={styles.facts}>
+            <dt>Merged by</dt>
+            <dd className={styles.line}>
+              {merge.by.presence !== undefined && (
+                <Avatar name={merge.by.name} presence={merge.by.presence} size="sm" decorative />
+              )}
+              {merge.by.name.split(" ")[0]}, on GitHub at {merge.at}
+            </dd>
+            <dt>As</dt>
+            <dd className={styles.line}>
+              <code className={styles.number}>{merge.commit}</code>
+              {merge.from === 1
+                ? `One commit on ${pullRequest.into ?? "its branch"}`
+                : `One commit on ${pullRequest.into ?? "its branch"}, made from ${merge.from}`}
+            </dd>
+          </dl>
+        )}
         {lastKnown !== undefined && (
           <p role="status" className={cn(styles.line, styles.quiet)}>
             <Icon icon={Problem} />

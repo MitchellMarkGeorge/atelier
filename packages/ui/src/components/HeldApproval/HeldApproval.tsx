@@ -122,6 +122,13 @@ export function HeldApprovalFooter({ className, ...props }: ComponentProps<"div"
   );
 }
 
+/** Under the actions, on `muted`: what the first of them does, or what is safe whatever is chosen. */
+export function HeldApprovalPromise({ className, ...props }: ComponentProps<"p">) {
+  return (
+    <p data-slot="held-approval-promise" className={cn(styles.promise, className)} {...props} />
+  );
+}
+
 // Pressing an option's number chooses it, while focus is in the list.
 function chooseByNumber(event: KeyboardEvent<HTMLDivElement>) {
   const index = Number(event.key);

@@ -110,9 +110,13 @@ export const ChangesRequested: Story = {
   },
 };
 
-/** Merged. */
+/** Merged: by whom, when, and as which commit. */
 export const Merged: Story = {
-  args: { pullRequest: { ...base, state: "merged", checks: [] }, reviewers: [] },
+  args: {
+    pullRequest: { ...base, state: "merged", checks: [] },
+    reviewers: [],
+    merge: { by: { name: "Sam Okafor", presence: 1 }, at: "12:06", commit: "b81f6c3", from: 3 },
+  },
 };
 
 /** Closed without merging. */
