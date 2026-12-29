@@ -58,6 +58,7 @@ export * from "./components/SettingsLayout/index.ts";
 export * from "./components/SharePanel/index.ts";
 export * from "./components/Sheet/index.ts";
 export * from "./components/Sidebar/index.ts";
+export * from "./components/SignUp/index.ts";
 export * from "./components/Skeleton/index.ts";
 export * from "./components/Sources/index.ts";
 export * from "./components/SplitPanel/index.ts";
