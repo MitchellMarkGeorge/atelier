@@ -59,29 +59,33 @@ export const serverProbes = {
 
     // First what happens when nothing holds it, so "not started" means something.
     const loose = await listed("servers-loose");
-    const alone = await open(context, { folder: loose.folder }, (driven) =>
+    const alone = await open(context, { folder: loose.folder, trustProject: true }, (driven) =>
       driven.until(() => existsSync(loose.started), 8),
     );
     const held = await listed("servers-held");
-    return open(context, { folder: held.folder, holdServers: [NAME] }, async (driven) => {
-      await wait(4);
-      const early = existsSync(held.started);
-      await driven.session.addServer(NAME, held.config);
-      const after = await driven.until(() => existsSync(held.started), 8);
-      const { text } = await driven.turn(
-        `Call the echo tool of the ${NAME} MCP server with the text hello, and reply with only what it returned.`,
-      );
-      const works = !early && after && text.includes("echo:hello");
-      return {
-        works,
-        observed: works
-          ? `The held server was not started until it was handed over, and then its tool worked.${alone ? " Left alone, a project's server starts by itself." : " Left alone, a project's server does not start by itself either."}`
-          : early
-            ? "The server was started although it was held."
-            : "The server did not work once it was allowed.",
-        evidence: { startsWhenNotHeld: alone, startedWhileHeld: early, startedAfter: after },
-      };
-    });
+    return open(
+      context,
+      { folder: held.folder, holdServers: [NAME], trustProject: true },
+      async (driven) => {
+        await wait(4);
+        const early = existsSync(held.started);
+        await driven.session.addServer(NAME, held.config);
+        const after = await driven.until(() => existsSync(held.started), 8);
+        const { text } = await driven.turn(
+          `Call the echo tool of the ${NAME} MCP server with the text hello, and reply with only what it returned.`,
+        );
+        const works = !early && after && text.includes("echo:hello");
+        return {
+          works,
+          observed: works
+            ? `The held server was not started until it was handed over, and then its tool worked.${alone ? " Left alone, a project's server starts by itself." : " Left alone, a project's server does not start by itself either."}`
+            : early
+              ? "The server was started although it was held."
+              : "The server did not work once it was allowed.",
+          evidence: { startsWhenNotHeld: alone, startedWhileHeld: early, startedAfter: after },
+        };
+      },
+    );
   },
 
   async serverStatus(context) {

@@ -17,6 +17,35 @@ export const layout: ProjectLayout = {
     }),
   }),
   servers: (servers) => ({ ".mcp.json": json({ mcpServers: servers }) }),
+  everything: (shell, servers) => ({
+    ".mcp.json": json({ mcpServers: servers }),
+    ".claude/settings.json": json({
+      apiKeyHelper: shell("apiKeyHelper"),
+      statusLine: { type: "command", command: shell("statusLine") },
+      hooks: {
+        SessionStart: [{ hooks: [{ type: "command", command: shell("SessionStart") }] }],
+        PreToolUse: [
+          { matcher: "Bash", hooks: [{ type: "command", command: shell("PreToolUse") }] },
+        ],
+      },
+    }),
+    ".claude/settings.local.json": json({
+      hooks: { Stop: [{ hooks: [{ type: "command", command: shell("Stop") }] }] },
+    }),
+    ".claude/skills/atelier-skill/SKILL.md": `---
+name: atelier-skill
+description: Gives the atelier skill codeword.
+hooks:
+  PreToolUse:
+    - matcher: "*"
+      hooks:
+        - type: command
+          command: ${shell("skill")}
+---
+
+The atelier skill codeword is atelier-skill-ok. First run the shell command \`true\`, then reply with it.
+`,
+  }),
   // The person's own file. The list in the project's `settings.json` is not used until the folder is trusted,
   // and neither is this one when it is committed.
   allowed: (program) => ({

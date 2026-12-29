@@ -279,6 +279,7 @@ Everything about where a session works and how its files are saved and restored.
 
 - Add project takes any folder: one repository, several (found up to two levels down), or none.
 - A repository is recognised by its remote address. One that appears later stays out until the user adds it.
+- “Do you trust this project?” is asked when a project is added, if it brings anything that runs, and again when that changes. The runner keeps what was trusted, by repository. A branch or pull request that changes it asks too.
 - Settings and commands for each project: a project’s setting wins over the app’s, which wins over the built-in one.
 
 **Starting a session**
@@ -349,7 +350,7 @@ The only code that knows Claude Code. Packages: agent-core, agent-claude, agent-
 
 - A hook before every tool call that classifies the action as Ask, Edit, Run or Risky, ahead of Claude Code’s own permission mode.
 - A list of patterns that are always risky, and anything unclassifiable treated as risky.
-- Claude Code’s sandbox set so commands cannot write outside the session’s folders or reach `~/atelier/data`, `settings.json`, other sessions or the loopback port.
+- Claude Code’s sandbox set so commands cannot write outside the session’s folders or reach `~/atelier/data`, `settings.json`, other sessions or the loopback port. The agent’s own file tools are not held to this: decided on 29 December 2026, because an agent may need to work there.
 - Permission modes, plan approval, deny with a reason, and receipts in the conversation.
 - A request that outlives the process is kept and comes back, unless a subagent asked it.
 - Git push hooks shown to the user before a push by the agent.
@@ -357,7 +358,7 @@ The only code that knows Claude Code. Packages: agent-core, agent-claude, agent-
 
 **MCP servers**
 
-- A project’s own servers stay off until the user has seen the command or address, and again when it changes.
+- Nothing a project brings runs until the user trusts the project: its servers, its hooks, its other settings, and skills and commands, which can carry hooks. One question for each project shows what would run, and is asked again when that changes. Until then the project’s instructions are still followed. The adapter’s part of this is built.
 - Settings: add, remove, sign in, status and output, and each tool set to allowed, ask first or off.
 - In a session: turn a server off, show one that is failing, answer a server’s question, and fetch logos safely.
 

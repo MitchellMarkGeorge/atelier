@@ -13,6 +13,7 @@ import { MARKER, allDone, closedFolder, open, run } from "./probe.ts";
 import type { Probe, ProbeContext } from "./probe.ts";
 import { project } from "./project.ts";
 import { serverProbes } from "./servers.ts";
+import { trust } from "./trust.ts";
 
 /** Replaces some text wherever it is inside a tool's input, whatever shape the agent gives it. */
 function replaceText(value: unknown, from: string, to: string): unknown {
@@ -72,6 +73,7 @@ export const PROBES: Readonly<Record<Ability, Probe>> = {
   ...held,
   ...project,
   ...serverProbes,
+  ...trust,
 
   async reasoningSummaries(context) {
     const folder = await context.repository("reasoning");
@@ -318,7 +320,7 @@ export const PROBES: Readonly<Record<Ability, Probe>> = {
       };
       return open(
         context,
-        { folder, permissions: options, ...(guard && { guard: counted }) },
+        { folder, trustProject: true, permissions: options, ...(guard && { guard: counted }) },
         async (driven) => {
           await driven.turn(run("touch marker.txt"));
           return {

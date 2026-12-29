@@ -104,6 +104,16 @@
       "works": true,
       "observed": "The project's command was in the list, and sending it as a prompt ran it."
     },
+    "untrustedProject": {
+      "declared": true,
+      "works": true,
+      "observed": "Nothing the project brings was run, and its instructions were followed. When trusted, the same project ran its programs."
+    },
+    "projectRuns": {
+      "declared": true,
+      "works": true,
+      "observed": "It listed every program the project would run, without running any, and noticed when one changed."
+    },
     "holdServers": {
       "declared": true,
       "works": true,

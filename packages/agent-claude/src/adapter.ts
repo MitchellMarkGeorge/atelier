@@ -26,6 +26,7 @@ import { channel } from "./channel.ts";
 import { agentEnvironment } from "./environment.ts";
 import { normaliser } from "./normalise.ts";
 import type { Program } from "./program.ts";
+import { projectRuns } from "./project.ts";
 import { readSaved, savedSessions } from "./sessions.ts";
 
 /**
@@ -54,6 +55,8 @@ export const CAPABILITIES: Capabilities = {
   skills: true,
   projectHooks: true,
   slashCommands: true,
+  untrustedProject: true,
+  projectRuns: true,
   holdServers: true,
   serverStatus: true,
   serverLogos: true,
@@ -120,6 +123,16 @@ function mcpServers(servers: Readonly<Record<string, McpServer>>): Record<string
   );
 }
 
+/**
+ * The folders Claude Code is pointed at beside the one it starts in. For a
+ * project that is not trusted that is the project itself: its settings are left
+ * out, and as an additional folder it gives its instructions and nothing else.
+ */
+function folders(start: StartOptions): string[] {
+  const repositories = start.repositories ?? [];
+  return start.trustProject === true ? [...repositories] : [start.folder, ...repositories];
+}
+
 const STATES = {
   connected: "connected",
   pending: "starting",
@@ -165,7 +178,9 @@ function sdkOptions(start: StartOptions): Partial<Options> {
     ...(guard === undefined
       ? {}
       : { hooks: { PreToolUse: [{ hooks: [check], onFailure: "block" as const }] } }),
-    ...(start.repositories === undefined ? {} : { additionalDirectories: [...start.repositories] }),
+    // The person's own settings always count. The project's do once it is trusted.
+    settingSources: start.trustProject === true ? ["user", "project", "local"] : ["user"],
+    additionalDirectories: folders(start),
     // By name, so the person's own servers are left alone.
     ...(start.holdServers === undefined
       ? {}
@@ -208,6 +223,7 @@ export function claudeAdapter(options: ClaudeAdapterOptions): AgentAdapter {
     capabilities: () => CAPABILITIES,
     account: (key) => readAccount(options, key?.apiKey),
     limits: () => readLimits(options),
+    projectRuns,
     saved: savedSessions,
     readSaved,
     start: (start) => Promise.resolve(startSession(options, start)),
@@ -280,13 +296,10 @@ function startSession(options: ClaudeAdapterOptions, start: StartOptions): Agent
       env: agentEnvironment(process.env, {
         ...options.environment,
         ...(start.apiKey === undefined ? {} : { [KEY_VARIABLE]: start.apiKey }),
-        // Reads the instruction file of each repository and not only of the folder above them.
-        ...(start.repositories === undefined
-          ? {}
-          : { CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD: "1" }),
+        // Reads the instruction file of each of the additional folders.
+        CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD: "1",
       }),
       ...(options.model === undefined ? {} : { model: options.model }),
-      settingSources: ["user", "project", "local"],
       settingsDelivery: "initialize",
       thinking: { type: "adaptive", display: "summarized" },
       canUseTool,

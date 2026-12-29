@@ -15,6 +15,15 @@ export interface ProjectLayout {
   /** Runs a shell command before each command the agent runs. */
   readonly hook?: (shell: string) => Files;
   readonly servers?: (servers: Readonly<Record<string, McpServer>>) => Files;
+  /**
+   * A project that uses every way this agent has for a project to run a
+   * command: each kind of hook, setting and server. `shell` gives the command
+   * to put in each place, and its argument is a name for that place.
+   */
+  readonly everything?: (
+    shell: (place: string) => string,
+    servers: Readonly<Record<string, McpServer>>,
+  ) => Files;
   /** Lets every command that starts with this program run without asking, as the person's own choice. */
   readonly allowed?: (program: string) => Files;
 }
