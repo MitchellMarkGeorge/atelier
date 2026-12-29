@@ -12,6 +12,7 @@ export * from "./components/Card/index.ts";
 export * from "./components/CatchUpSummary/index.ts";
 export * from "./components/ChangedFiles/index.ts";
 export * from "./components/Checkbox/index.ts";
+export * from "./components/CheckedSummary/index.ts";
 export * from "./components/CheckpointMarker/index.ts";
 export * from "./components/CodeBlock/index.ts";
 export * from "./components/CodeView/index.ts";
