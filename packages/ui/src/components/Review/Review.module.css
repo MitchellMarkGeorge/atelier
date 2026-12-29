@@ -19,14 +19,67 @@
   .label {
     font: var(--type-control);
   }
-  .quiet,
-  .says {
+  .quiet {
     color: var(--muted-foreground);
     font: var(--type-caption);
   }
-  .says {
-    margin-left: auto;
-    padding-left: var(--space-4);
+
+  /* the owner's card: who was asked, and what they said */
+  .cardHeading {
+    margin: 0;
+    padding: var(--space-1-5) var(--space-2) var(--space-1);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .reviewers {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .reviewer {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-1-5) var(--space-2);
+    padding: var(--space-1-5) var(--space-2);
+  }
+  .askedNote {
+    grid-column: 2 / -1;
+    color: var(--muted-foreground);
+    font: var(--type-body);
+  }
+  .cardRows {
+    padding: var(--space-1) 0;
+    border-top: 1px solid var(--border);
+  }
+  .cardRow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: var(--size-control);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    font: var(--type-control);
+    text-align: left;
+    cursor: pointer;
+  }
+  .cardRow:hover {
+    background: var(--muted);
+  }
+  .cardRow > svg,
+  .promise > svg {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .promise {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-2);
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
   }
   .error {
     margin: 0;
@@ -193,6 +246,10 @@
 }
 
 @layer overrides {
+  .again {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
   .dialog {
     width: 480px;
   }
