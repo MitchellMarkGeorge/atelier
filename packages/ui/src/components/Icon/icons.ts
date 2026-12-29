@@ -24,6 +24,7 @@ export {
   ChevronsUpDown as Choose,
   CircleAlert as Problem,
   CircleDashed as Todo,
+  CircleHelp as Unsure,
   CircleCheck as Ready,
   CircleCheckBig as MarkReady,
   CircleX as Failed,
