@@ -27,7 +27,7 @@ Codex's types were read from the program itself, with `codex app-server generate
 - **Three kinds of message.** Requests from the adapter, such as `thread/start` and `turn/start`. Notifications from Codex, such as `item/started` and `turn/completed`. Requests from Codex that wait for an answer, such as `item/commandExecution/requestApproval`.
 - **Thread, turn, item.** A thread is a conversation, a turn is one prompt and the work that follows, and an item is one message, command, file change or other step. These map onto the events in `protocol` with little loss.
 - **One process can hold many threads.** The Claude Code adapter starts a process for each session. The Codex adapter can do the same at first, and share one process later without changing the interface.
-- **Some of what Atelier needs is marked experimental** by Codex and must be asked for in `initialize`: named permission profiles, plan mode, and questions. They can change between versions.
+- **Some of Codex's interface is marked experimental** and must be asked for in `initialize`. Atelier does not ask for it: see “Staying off the experimental interface”.
 - **Types come from the installed version.** The adapter keeps a tested range of versions, checks everything it reads with Zod, and treats every field as optional, as the Claude Code adapter does.
 
 ## The abilities
@@ -127,6 +127,35 @@ Read from their repositories on 29 December 2026: T3 Code, Orca, Synara, Paradev
 - When a helper finishes, Codex does not wake a parent that has already ended its turn.
 - Stopping one helper: Orca and Synara interrupt the helper's own thread. T3 Code does not offer it for Codex.
 
+## Staying off the experimental interface
+
+Decided on 29 December 2026: Atelier does not ask Codex for its experimental interface. Codex 0.180.0 was run again with it off.
+
+| Still works                                                                                  | Lost                                                                  |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Threads, turns, items, every request Codex makes of the app, interrupt, adding to a turn     | Plan mode, which is chosen with an experimental field                 |
+| Resume, fork up to a turn, rewind, the list of turns                                         | Questions that wait for an answer, which Codex only asks in plan mode |
+| Closing a folder: the profile is given as settings in `thread/start`, and made the default   | Listing and stopping a command left running after an interrupt        |
+| Read-only for one turn, model, effort, hooks, the settings methods, accounts, models, limits | Naming a profile for one turn. The whole thread has one               |
+
+- **Plan mode becomes Atelier's own for Codex, or a no.** A turn can be made read-only and asked for a plan in words, and the next turn carries it out. Codex's own plan item and plan instructions are not used. Until that is built, the adapter declares no.
+- **Questions** arrive only as messages, with the answer as the next prompt.
+- **The hook** can be given when the program starts, so its definition stays out of the person's settings file. It still starts untrusted, and the flag that skips trust had no effect on the app-server. Trust has to be written through `config/batchWrite`, which does change the settings file.
+- All four other tools that drive Codex turn the experimental interface on. Codex's own help also calls the whole app-server experimental, so a tested range of versions is needed either way.
+
+## The Codex SDK
+
+Read from `@openai/codex-sdk` 0.180.0. It does not fit.
+
+- **The TypeScript SDK runs `codex exec` once for each turn** and reads its events. There is no long-lived session.
+- **It cannot be asked anything.** There is no way to receive a permission request or a question, so a turn either never asks or fails where it would have. Atelier's Ask mode, held approvals and receipts have nothing to stand on.
+- **Missing altogether:** stopping a turn other than by ending the process, fork, rewind, adding to a running turn, accounts, sign-in, limits and the list of models.
+- **What it does have:** start and resume, the sandbox, settings passed through, so a closed folder and a hook would still work, and events for messages, commands, file changes, helpers and tokens.
+- **The Python SDK is a different thing:** it drives the app-server, and is the fuller of the two. It is Python, so it is no use to the runner.
+- OpenAI's own page sends custom clients that need approvals and streamed events to the app-server, and the SDK to automation and CI.
+
+The SDK would suit one corner of Atelier: work that never asks, such as people's own agents and the first pass in review, which run read-only. One way of driving Codex is still simpler than two.
+
 ## What changes in `agent-core`
 
 The interface holds up. These are the places where it assumes Claude Code.
@@ -148,7 +177,7 @@ The interface holds up. These are the places where it assumes Claude Code.
 ## Still open
 
 - [ ] A computer with Codex signed in, to run the shared probes with a real model.
-- [ ] Whether the hook can be given when the program starts, so the person's Codex settings are left alone. Orca gives hook settings that way, so probably.
+- [ ] Whether the hook's trust can be recorded without changing the person's Codex settings file. Its definition can be given when the program starts.
 - [ ] Whether the hook runs before file changes and MCP tools.
 - [ ] Stopping one helper that is still working. Two of the other tools do it by interrupting the helper's thread.
 - [ ] Whether a real model asks questions outside plan mode in a form the adapter can hold a turn open for.
