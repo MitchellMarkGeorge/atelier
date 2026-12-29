@@ -18,3 +18,4 @@ export {
   DialogTrigger,
   type DialogContentProps,
 } from "./Dialog.tsx";
+export { DialogFacts, type DialogFact } from "./DialogFacts.tsx";

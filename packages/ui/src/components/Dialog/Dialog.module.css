@@ -67,6 +67,33 @@
     justify-content: flex-end;
     gap: var(--space-2);
   }
+  .facts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    font: var(--type-body);
+    list-style: none;
+  }
+  .fact {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    overflow-wrap: anywhere;
+  }
+  .fact > svg {
+    flex: none;
+    /* centres the icon on the first line */
+    margin-top: var(--space-0-5);
+    color: var(--muted-foreground);
+  }
+  .fact[data-kind="goes"] > svg {
+    color: var(--danger);
+  }
+  .fact[data-kind="stays"] > svg {
+    color: var(--success);
+  }
 }
 
 @layer overrides {

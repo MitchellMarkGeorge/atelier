@@ -23,14 +23,14 @@ import {
 } from "./SettingsLayout.tsx";
 
 const sections: SettingsSection[] = [
-  { id: "account", label: "Account", icon: Account },
-  { id: "agent", label: "Agent and account", icon: Agent },
-  { id: "runners", label: "Runners", icon: Desktop },
-  { id: "trust", label: "Trust defaults", icon: Trust },
-  { id: "mcp", label: "MCP servers", icon: Tool },
-  { id: "integrations", label: "Integrations", icon: Integrations },
-  { id: "notifications", label: "Notifications", icon: Notifications },
-  { id: "appearance", label: "Appearance", icon: Appearance },
+  { id: "account", label: "Account", icon: Account, group: "You" },
+  { id: "appearance", label: "Appearance", icon: Appearance, group: "You" },
+  { id: "notifications", label: "Notifications", icon: Notifications, group: "You" },
+  { id: "agent", label: "Agent and account", icon: Agent, group: "This Mac" },
+  { id: "runners", label: "Runners", icon: Desktop, group: "This Mac" },
+  { id: "trust", label: "Trust defaults", icon: Trust, group: "This Mac" },
+  { id: "mcp", label: "MCP servers", icon: Tool, group: "This Mac" },
+  { id: "integrations", label: "Integrations", icon: Integrations, group: "This Mac" },
 ];
 
 const roles = { ask: "Ask", edit: "Edit", run: "Run" };
@@ -85,7 +85,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The frame for everything configured outside a session. The sections are a list on the window; the page is one pane with its name in the strip, a sentence saying what it controls, then rows: a label and description on the left and exactly one control on the right. There is no Save button: a change applies at once. Esc goes back to the app.",
+          "The frame for everything configured outside a session. The sections are a list on the window, in two groups: what is yours, and what is this computer’s; the page is one pane with its name in the strip, a sentence saying what it controls, then cards of rows: a label and description on the left and exactly one control on the right. There is no Save button: a change applies at once. Esc goes back to the app.",
       },
     },
   },
