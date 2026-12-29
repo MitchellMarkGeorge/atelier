@@ -1,0 +1,203 @@
+{
+  "agent": "claude",
+  "program": "Claude Code",
+  "version": "2.1.358",
+  "platform": "darwin",
+  "abilities": {
+    "reasoningSummaries": {
+      "declared": true,
+      "works": true,
+      "observed": "A summary of the reasoning arrived during the turn."
+    },
+    "tokenUsage": {
+      "declared": true,
+      "works": true,
+      "observed": "The turn reported its tokens and its cost."
+    },
+    "interrupt": {
+      "declared": true,
+      "works": true,
+      "observed": "The turn ended as interrupted, its command did not finish, and the session answered the next prompt."
+    },
+    "resume": {
+      "declared": true,
+      "works": true,
+      "observed": "A new process carried on the conversation, under the same id."
+    },
+    "contextRewind": {
+      "declared": true,
+      "works": true,
+      "observed": "Taken back to the end of the first turn, it knew the first word and not the second."
+    },
+    "fork": {
+      "declared": true,
+      "works": true,
+      "observed": "The copy knew the conversation and had an id of its own. The original did not see what the copy was told."
+    },
+    "instructionFiles": {
+      "declared": true,
+      "works": true,
+      "observed": "The reply followed the project's CLAUDE.md."
+    },
+    "permissionRequests": {
+      "declared": true,
+      "works": true,
+      "observed": "It asked before each command. Allow ran it; deny did not, and the reason reached the agent."
+    },
+    "editablePermissionInput": {
+      "declared": true,
+      "works": true,
+      "observed": "The command ran as the answer changed it, not as the agent wrote it."
+    },
+    "parallelPermissionRequests": {
+      "declared": true,
+      "works": true,
+      "observed": "3 requests waited together and were answered newest first."
+    },
+    "guard": {
+      "declared": true,
+      "works": true,
+      "observed": "With permissions skipped, the check ran first: allow ran the command, deny and a failed check did not, and ask made a request. A command on the person's allowed list was refused too."
+    },
+    "heldApproval": {
+      "declared": true,
+      "works": true,
+      "observed": "The turn ended with the command saved and not run. A new process ran it when allowed, and did not when refused, also when a new prompt came first."
+    },
+    "heldApprovalFromSubagent": {
+      "declared": false,
+      "works": false,
+      "observed": "The helper's command did not run, and it was not saved either: the turn went on without it."
+    },
+    "planMode": {
+      "declared": true,
+      "works": true,
+      "observed": "The plan arrived for approval. Refusing it changed nothing, and approving it let the work start."
+    },
+    "questions": {
+      "declared": true,
+      "works": true,
+      "observed": "The question arrived with its options, and the agent read the answer."
+    },
+    "subagents": {
+      "declared": true,
+      "works": true,
+      "observed": "Each helper reported its start and its end, and each request said which helper was asking."
+    },
+    "stopSubagent": {
+      "declared": true,
+      "works": true,
+      "observed": "The helper that was stopped ended as stopped. The other finished its work."
+    },
+    "skills": {
+      "declared": true,
+      "works": true,
+      "observed": "It used the project's skill."
+    },
+    "projectHooks": {
+      "declared": true,
+      "works": true,
+      "observed": "The project's hook ran before the command."
+    },
+    "slashCommands": {
+      "declared": true,
+      "works": true,
+      "observed": "The project's command was in the list, and sending it as a prompt ran it."
+    },
+    "holdServers": {
+      "declared": true,
+      "works": true,
+      "observed": "The held server was not started until it was handed over, and then its tool worked. Left alone, a project's server starts by itself."
+    },
+    "serverStatus": {
+      "declared": true,
+      "works": true,
+      "observed": "A working server was connected with its tools, a broken one had failed with the reason, and one turned off was off. A server that asks for sign-in was reported as failed."
+    },
+    "serverLogos": {
+      "declared": true,
+      "works": true,
+      "observed": "The logo the server declared was passed on."
+    },
+    "serverQuestions": {
+      "declared": true,
+      "works": true,
+      "observed": "The server's question arrived with its name and the form it wanted, and the answer reached it."
+    },
+    "severalRepositories": {
+      "declared": true,
+      "works": true,
+      "observed": "Started above two repositories, it wrote to both and used the instructions and skills of both."
+    },
+    "repositoryHooks": {
+      "declared": false,
+      "works": false,
+      "observed": "Of two repositories, it ran the hooks of 0 and started the servers of 0."
+    },
+    "failedCommands": {
+      "declared": true,
+      "works": true,
+      "observed": "A command that passed was reported as passed, and one that failed as failed."
+    },
+    "pipedFailures": {
+      "declared": false,
+      "works": false,
+      "observed": "A command that failed before a pipe was reported as passed."
+    },
+    "sandboxCommands": {
+      "declared": true,
+      "works": true,
+      "observed": "With permissions skipped, a command could work in its own folder and could not read or change the closed one, or reach a local port."
+    },
+    "sandboxFileTools": {
+      "declared": false,
+      "works": false,
+      "observed": "With permissions skipped, its file tools read and changed files in the closed folder."
+    },
+    "sandboxPerTurn": {
+      "declared": true,
+      "works": true,
+      "observed": "In one conversation, a command was kept out of the closed folder in the first turn, not in the second, and again in the third."
+    },
+    "readOnly": {
+      "declared": true,
+      "works": true,
+      "observed": "It could read a file, and could not write one, run a command or reach a local address."
+    },
+    "signInStatus": {
+      "declared": true,
+      "works": true,
+      "observed": "It said that someone is signed in, and how."
+    },
+    "accountDetails": {
+      "declared": true,
+      "works": true,
+      "observed": "It named the person and a plan."
+    },
+    "planLimits": {
+      "declared": true,
+      "works": true,
+      "observed": "It gave each limit and how much of it is used, with no turn started."
+    },
+    "limitEvents": {
+      "declared": true,
+      "works": true,
+      "observed": "A turn said where the person stands against a limit."
+    },
+    "apiKey": {
+      "declared": true,
+      "works": true,
+      "observed": "With a made-up key the turn failed, so the key was used and not the sign-in, and the key was shown as paying."
+    },
+    "savedSessions": {
+      "declared": true,
+      "works": true,
+      "observed": "A finished conversation was listed with its folder, and its prompt and reply could be read."
+    },
+    "openElsewhere": {
+      "declared": true,
+      "works": true,
+      "observed": "A conversation was marked as open while a program had it, and not once it was closed."
+    }
+  }
+}

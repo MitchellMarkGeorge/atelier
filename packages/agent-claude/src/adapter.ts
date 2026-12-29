@@ -29,7 +29,7 @@ import type { Program } from "./program.ts";
 import { readSaved, savedSessions } from "./sessions.ts";
 
 /**
- * What Claude Code can do by itself. `abilities.json` holds what the probes in
+ * What Claude Code can do by itself. `abilities/` holds what the probes in
  * `@atelier/agent-testing` saw it do, and a test compares the two.
  */
 export const CAPABILITIES: Capabilities = {

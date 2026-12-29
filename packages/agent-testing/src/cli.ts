@@ -1,4 +1,5 @@
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { parseArgs } from "node:util";
 
 import { ABILITIES } from "@atelier/agent-core";
@@ -12,8 +13,8 @@ function print(line: string): void {
 }
 
 export interface CliOptions extends Pick<SuiteOptions, "adapter" | "layout" | "record" | "forget"> {
-  /** Where `--save` writes the report. */
-  readonly report: string;
+  /** The folder where `--save` keeps a report for each system. */
+  readonly reports: string;
 }
 
 /**
@@ -22,7 +23,7 @@ export interface CliOptions extends Pick<SuiteOptions, "adapter" | "layout" | "r
  *   abilities                every ability
  *   abilities resume fork    these only
  *   --list                   what there is to try, without trying it
- *   --save                   keep the report beside the adapter (all abilities only)
+ *   --save                   keep the report for this system beside the adapter (all abilities only)
  *   --record                 keep the agent's messages as recordings
  *
  * Returns 1 when an ability is not what the adapter declares.
@@ -67,7 +68,11 @@ export async function abilitiesCli(options: CliOptions): Promise<number> {
       if (result.evidence !== undefined) print(`  ${JSON.stringify(result.evidence)}`);
     },
   });
-  if (values.save) await writeFile(options.report, `${JSON.stringify(report, null, 2)}\n`);
+  if (values.save) {
+    await mkdir(options.reports, { recursive: true });
+    const file = join(options.reports, `${report.platform}.json`);
+    await writeFile(file, `${JSON.stringify(report, null, 2)}\n`);
+  }
 
   const wrong = mismatches(report);
   print("");

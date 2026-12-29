@@ -25,7 +25,7 @@ if (program?.supported !== true) {
   process.exitCode = await abilitiesCli({
     adapter: claudeAdapter({ program, model: "haiku", environment: ROOT }),
     layout,
-    report: fileURLToPath(new URL("../../abilities.json", import.meta.url)),
+    reports: fileURLToPath(new URL("../../abilities/", import.meta.url)),
     forget: forgetSessions,
     async record(ability, messages, root) {
       const toEvents = normaliser();

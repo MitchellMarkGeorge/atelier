@@ -10,7 +10,7 @@ The only package that knows Claude Code. It drives the person's own installed `c
 - `src/recording.ts` and `src/scrub.ts` keep a session as a file and clean it first.
 - `recordings/` holds sessions recorded from the real program. Tests replay them, so they spend no tokens.
 - `src/adapter.ts` drives Claude Code through the interface in `@atelier/agent-core`. It is the first version: it has what the shared probes need.
-- `abilities.json` is what those probes saw Claude Code do. A test fails if the adapter declares anything else.
+- `abilities/` is what those probes saw Claude Code do, one file for each system. A test fails if the adapter declares anything else.
 - `src/probe/` is the two scripts below.
 - `RESULTS.md` is what the script found: one row for each question, with the version it was asked of.
 
@@ -23,7 +23,7 @@ pnpm --filter @atelier/agent-claude abilities
 pnpm --filter @atelier/agent-claude abilities resume fork
 ```
 
-With `--save` it rewrites `abilities.json`; run `pnpm abilities:table` after it. With `--record` it keeps the sessions under `recordings/`. It spends tokens.
+With `--save` it rewrites the file for this system in `abilities/`; run `pnpm abilities:table` after it. With `--record` it keeps the sessions under `recordings/`. It spends tokens.
 
 ## Questions about Claude Code alone
 
@@ -44,6 +44,8 @@ The script never signs in or out and never changes Claude Code's settings. When 
 
 ## On your own computer
 
+This was last done on 29 December 2026. Do it again when Claude Code changes in a way that matters.
+
 Some questions cannot be answered on a cloud machine: what a personal sign-in reports about the plan and its limits, the macOS sandbox, sessions saved by older versions, and a session open in a terminal. To answer them:
 
 1. Sign in to Claude Code as you normally do, with your Pro or Max plan. Check `claude --version` is 2.1.349 or later.
@@ -52,12 +54,13 @@ Some questions cannot be answered on a cloud machine: what a personal sign-in re
 
    ```bash
    pnpm install
-   pnpm --filter @atelier/agent-claude abilities > owner-abilities.txt
+   pnpm --filter @atelier/agent-claude abilities --save
+   pnpm abilities:table
    pnpm --filter @atelier/agent-claude probe owner --json owner-results.json
    ```
 
-4. Send back `owner-abilities.txt` from the top of the repository, and `packages/agent-claude/owner-results.json`. Read them first.
+4. Commit the changed files. `packages/agent-claude/owner-results.json` is not committed: put what it says in `RESULTS.md`.
 
 It takes about two minutes and sends about fifty short prompts on a small model. On Linux the sandbox tests need `bubblewrap` and `socat` installed; on macOS they need nothing.
 
-Neither file holds your email, your organization or the text of your sessions: only answers, which fields came back, how you are signed in, and versions of Claude Code.
+No file holds your email, your organization or the text of your sessions: only answers, which fields came back, how you are signed in, and versions of Claude Code.

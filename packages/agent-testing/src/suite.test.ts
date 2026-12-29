@@ -111,12 +111,21 @@ describe("table", () => {
       adapter: fakeAgent({ declares: ["resume"], remembers: true }),
       only: ["resume", "guard"],
     });
-    const text = table([one, { ...one, program: "Other", abilities: {} }]);
+    const linux = { ...one, platform: "linux" };
+    const text = table([linux, { ...linux, program: "Other", platform: "darwin", abilities: {} }]);
 
-    expect(text).toContain("| Ability | Fake | Other |");
+    expect(text).toContain("| Ability | Fake, Linux | Other, macOS |");
     expect(text).toContain("| A conversation carries on in a new process | yes | not known |");
     expect(text.split("\n").filter((line) => line.startsWith("| ")).length).toBe(
       ABILITY_NAMES.length + 2,
     );
+  });
+
+  it("says a limit once when an agent has it on several systems", async () => {
+    const one = await tryAbilities({ adapter: fakeAgent({ declares: [] }), only: ["guard"] });
+    const reports = ["linux", "darwin"].map((platform) => ({ ...one, platform }));
+
+    expect(table(reports).match(/guard: /g)).toHaveLength(1);
+    expect(table(reports)).toContain("- Fake, Linux; Fake, macOS. guard: ");
   });
 });
