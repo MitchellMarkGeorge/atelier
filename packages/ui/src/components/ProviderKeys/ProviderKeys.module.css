@@ -1,0 +1,57 @@
+/* Who pays for each agent. The rows are `SetupRow`s; this is what goes in and around them. */
+@layer components {
+  .band {
+    display: grid;
+    place-items: center;
+    border-bottom: 1px solid var(--border);
+    background: var(--sidebar);
+    border-radius: inherit;
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+    overflow: hidden;
+  }
+  .rows {
+    min-width: 0;
+  }
+  .note {
+    margin: 0;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .command {
+    color: var(--foreground);
+    font: var(--type-code-sm);
+  }
+  .ended {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .problem {
+    display: flex;
+    flex-basis: 100%;
+    gap: var(--space-1-5);
+    margin: 0;
+    color: var(--danger);
+    font: var(--type-caption);
+  }
+  .problem > svg,
+  .aside > svg {
+    flex: none;
+    margin-top: 1px;
+  }
+  .aside {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+}
+
+@layer overrides {
+  .card {
+    min-width: 0;
+  }
+}

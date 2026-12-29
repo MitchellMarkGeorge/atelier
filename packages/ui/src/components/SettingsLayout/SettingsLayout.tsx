@@ -194,6 +194,8 @@ export interface SettingsRowProps {
    * buttons may share a row
    */
   button?: boolean;
+  /** the control is wide, such as a command to type: it goes under the label, above the description */
+  stacked?: boolean;
   /** the change is on its way */
   saving?: boolean;
   /** the change did not take, and the control is back where it was: why */
@@ -213,6 +215,7 @@ export function SettingsRow({
   mark,
   children,
   button = false,
+  stacked = false,
   saving = false,
   error,
   managed,
@@ -228,6 +231,21 @@ export function SettingsRow({
         </div>
         {children !== undefined && <div className={styles.control}>{children}</div>}
       </div>
+    );
+  }
+  if (stacked) {
+    return (
+      <Field
+        disabled={managed !== undefined}
+        data-slot="settings-row"
+        aria-busy={saving || undefined}
+        className={cn(styles.stacked)}
+      >
+        <FieldLabel className={cn(styles.label)}>{label}</FieldLabel>
+        {children}
+        {about !== undefined && <FieldDescription>{about}</FieldDescription>}
+        {error !== undefined && <FieldError>{error}</FieldError>}
+      </Field>
     );
   }
   return (

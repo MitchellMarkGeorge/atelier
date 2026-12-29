@@ -148,10 +148,13 @@
     min-height: 0;
     padding: var(--space-3) var(--space-4);
   }
-  :is(.row, .add) + :is(.row, .add) {
+  .stacked {
+    padding: var(--space-3) var(--space-4);
+  }
+  :is(.row, .add, .stacked) + :is(.row, .add, .stacked) {
     border-top: 1px solid var(--border);
   }
-  .row .label {
+  :is(.row, .stacked) .label {
     font: var(--type-control);
   }
   .scroll {
