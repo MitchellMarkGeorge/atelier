@@ -48,7 +48,7 @@ Codex's types were read from the program itself, with `codex app-server generate
 | Plans without changing anything, and asks before it starts           | yes, with work     | Seen     | Plan mode gives a `plan` item. It does not stop changes by itself, and approval is not a request: see below                                              |
 | Asks the person questions and reads the answers                      | yes                | Expected | In plan mode a question is a request that waits, and was seen. Outside it, a question is a message and the answer is the next prompt                     |
 | Starts helpers, reports on each, and says which one is asking        | yes                | Expected | Each helper's start and end were seen, with a thread id of its own. A helper's requests carry that id                                                    |
-| One helper can be stopped while the others carry on                  | probably           | Expected | `turn/interrupt` can name a helper's thread. Not tried on one that was still working                                                                     |
+| One helper can be stopped while the others carry on                  | probably           | Expected | `turn/interrupt` can name a helper's thread, and two other tools stop helpers that way. Not tried here on one still working                              |
 | Commands can be kept out of a folder and away from a local port      | yes                | Seen     | A permission profile closed the folder, left the session's own folder open inside it, and blocked a local port                                           |
 | Its own file tools can be kept out of the same folder                | yes                | Seen     | Its file tool was refused in the closed folder. Codex reads files through commands, so reading is covered by the row above                               |
 | Can be started so it cannot write, run or connect                    | yes, nearly as put | Seen     | Read-only stopped writes, by command and by file tool, and connections. Commands that only read still run. MCP servers and web search must be turned off |
@@ -75,6 +75,58 @@ Two ways round it, both in the adapter: route every request through the hook abo
 - A turn started in plan mode ends with a `plan` item. There is no request to approve it. The adapter reports the plan as waiting, keeps the turn open from Atelier's side, and starts the next turn when the person answers: in plan mode again with their words if they refused, in the default mode if they approved.
 - Plan mode is instructions to the model and not a lock. A command that wrote a file ran in plan mode. The adapter must also make the turn read-only, which a turn can ask for.
 
+## How five other tools do it
+
+Read from their repositories on 29 December 2026: T3 Code, Orca, Synara, Paradev and Xum, the same five the plan's tooling decisions were checked against. Their code was read, not run.
+
+| Tool    | How it drives Codex                                                                                           | Processes                                      | Codex's types                                            | Tests without a model                        |
+| ------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------- | -------------------------------------------- |
+| T3 Code | `codex app-server` over standard input and output                                                             | One shared by many threads                     | Generated from Codex's schema, and every message checked | A fake server and 26 recorded sessions       |
+| Orca    | The same for its chat. Its terminal panes run Codex's own interface and watch it through hooks                | One for each chat. Sharing is behind a setting | Written by hand, little checking                         | A scripted fake server and recorded sessions |
+| Synara  | The same. Built on T3 Code's code                                                                             | One for each thread                            | Written by hand, little checking                         | Fake servers, no recordings found            |
+| Paradev | Through a third-party bridge that itself runs `codex app-server`. An older adapter of its own, and a terminal | One for each chat                              | Written by hand in Zod, for part of the protocol         | Six recorded sessions and a recorder script  |
+| Xum     | Not at all. It has its own agent loop and only uses the ChatGPT sign-in                                       | None                                           | None                                                     | A scripted model and recorded sessions       |
+
+**Where they agree with what was found here**
+
+- **The app-server is the way in.** Every tool that drives Codex uses it, over standard input and output, and every one asks for the experimental interface. None uses the Codex SDK for sessions.
+- **Rewind** is `thread/turns/list` to find the turn, then `thread/revert`. Files are restored separately from the tool's own snapshots under private git refs, as Atelier's checkpoints do.
+- **Fork** is `thread/fork`, stopping at a turn.
+- **Questions come two ways.** A request that waits, and a message whose answer is the next prompt. T3 Code and Synara handle both, as proposed above.
+- **A plan is carried out by a new turn** in the default mode that says to carry it out.
+- **Trusting a hook.** Orca lists its hooks, writes Codex's own hash for each through `config/batchWrite`, and lists again to check. This is the way that was tried here.
+- **Testing.** All of them replay recorded sessions or script a fake server. A scripted model behind the real program, as used here, is closer to the real thing than either and none of them has it.
+
+**Where Atelier needs more than any of them does**
+
+- **None checks an action before it runs.** Where hooks are used, in Orca and Paradev, they only report that the agent is waiting or done. A hook that decides is new ground.
+- **None closes a folder.** No tool uses a named permission profile or a deny rule. They choose between Codex's three sandboxes and add writable folders.
+- **None makes a plan turn read-only.** In T3 Code and Synara, plan mode with full access still sends the full-access sandbox, and only the prompt says not to change anything.
+- **None passes on the reason for a refusal.** T3 Code comes closest: sending a message while a request waits declines it and adds the message to the running turn. That is the second way round described above, and shows it works.
+- **None has a way to start Codex so it cannot change anything** beyond choosing the read-only sandbox.
+
+**What they do that the adapter should copy**
+
+- **Ask mode is the read-only sandbox** with approvals on, so that every write becomes a request. With the workspace sandbox, writes inside the folder are never asked about.
+- **Full access is not the `never` policy** in T3 Code, because `never` also refuses prompts for browser and app access. It sends a policy that still lets those through, and accepts command requests itself.
+- **"For this session" means the exact command** to Codex. T3 Code and Synara widen it themselves, and Synara widens it to full access for the rest of the thread. Atelier should keep Codex's narrow meaning and say so.
+- **Send the permissions on every turn,** not only when the thread starts. A resumed or already loaded thread keeps its old settings otherwise.
+- **Set `thread_unload_delay_secs` to 0.** Only one program may write to a thread, and Codex holds a thread for a while after it is let go. The error to recognise is "already has an active writer".
+- **A minimum version, read from the handshake.** The floors in use are 0.105 to 0.160, with features switched on by version. T3 Code generates its types from Codex's schema at a pinned commit and checks every message, which is the model for `agent-codex`.
+- **Give settings for one thread in `thread/start`,** such as environment variables for commands. Orca also gives hook settings when the program starts, with `-c`, which suggests Atelier's hook can be given that way too.
+
+**What they found out the hard way**
+
+- An interrupt sent just after `turn/start` can arrive before the turn exists. Wait for `turn/started` first.
+- An interrupt does not settle requests that are waiting, and can leave a command running. Answer the requests first, and stop the command through the list of background terminals.
+- `turn/completed` sometimes never arrives, after a review or when a command's end is lost. The adapter needs a way to notice.
+- Token usage can arrive before the turn starts or after it ends. Turn times are in whole seconds.
+- Output from commands and hooks can leak onto the program's output. A line that is not a message is skipped, not fatal.
+- A turn's instructions from the app are not saved by Codex and must be sent again on resume. A fork does not keep the model.
+- Adding to a running turn can drop the answer being written, and is refused while the conversation is being compacted.
+- When a helper finishes, Codex does not wake a parent that has already ended its turn.
+- Stopping one helper: Orca and Synara interrupt the helper's own thread. T3 Code does not offer it for Codex.
+
 ## What changes in `agent-core`
 
 The interface holds up. These are the places where it assumes Claude Code.
@@ -96,9 +148,9 @@ The interface holds up. These are the places where it assumes Claude Code.
 ## Still open
 
 - [ ] A computer with Codex signed in, to run the shared probes with a real model.
-- [ ] Whether the hook can be given when the program starts, so the person's Codex settings are left alone.
+- [ ] Whether the hook can be given when the program starts, so the person's Codex settings are left alone. Orca gives hook settings that way, so probably.
 - [ ] Whether the hook runs before file changes and MCP tools.
-- [ ] Stopping one helper that is still working.
+- [ ] Stopping one helper that is still working. Two of the other tools do it by interrupting the helper's thread.
 - [ ] Whether a real model asks questions outside plan mode in a form the adapter can hold a turn open for.
 - [ ] The macOS sandbox. Everything here ran on Linux.
 - [ ] The sign-in terms, above.
