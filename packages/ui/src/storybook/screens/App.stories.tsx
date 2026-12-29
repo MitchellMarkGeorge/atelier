@@ -1,26 +1,34 @@
 import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, screen, userEvent, waitFor, within } from "storybook/test";
+import {
+  AccountSettings,
+  DeleteAccountDialog,
+  NoAccountSettings,
+  SignOutDialog,
+} from "../../components/AccountSettings/index.ts";
 import { AgentMark, AgentPicker } from "../../components/AgentPicker/index.ts";
 import { AppSidebar, type AppSidebarProps } from "../../components/AppSidebar/index.ts";
 import { Button, IconButton } from "../../components/Button/index.ts";
-import { EmptyState } from "../../components/EmptyState/index.ts";
 import { Home } from "../../components/Home/index.ts";
 import { Icon } from "../../components/Icon/index.ts";
 import {
   Account,
   Add,
-  Agent,
   Appearance,
-  Desktop,
+  Key,
+  NewSession,
   Tool,
   Trust,
   TrustEdit,
 } from "../../components/Icon/icons.ts";
+import { ImportSessions, ImportStatus } from "../../components/ImportSessions/index.ts";
 import { Inbox, InboxEmpty, InboxItem } from "../../components/InboxItem/index.ts";
 import { McpServerList } from "../../components/McpServers/index.ts";
+import { ProjectSettings } from "../../components/ProjectSettings/index.ts";
 import { PromptComposer, PromptComposerTray } from "../../components/PromptComposer/index.ts";
 import { BranchPicker, ProjectPicker } from "../../components/RepoPicker/index.ts";
+import { AgentAccountRow, AgentAccounts } from "../../components/ProviderKeys/index.ts";
 import { SessionShell, SessionThread } from "../../components/SessionShell/index.ts";
 import {
   SettingsGroup,
@@ -28,10 +36,12 @@ import {
   SettingsPage,
   SettingsRow,
 } from "../../components/SettingsLayout/index.ts";
+import { FinishInBrowser, SignUp } from "../../components/SignUp/index.ts";
 import { StartNotice } from "../../components/StartNotice/index.ts";
 import { Switch } from "../../components/Switch/index.ts";
 import { Steps, TimelineStep, Turn } from "../../components/TimelineStep/index.ts";
 import { Message, MessageBody } from "../../components/Message/index.ts";
+import { TextGeneratorList } from "../../components/TextGenerators/index.ts";
 import { TopBar, TopBarHeading, TopBarSpacer } from "../../components/TopBar/index.ts";
 import { Welcome } from "../../components/Welcome/index.ts";
 import {
@@ -268,34 +278,169 @@ export const InboxClear: Story = {
   ),
 };
 
+const claude = {
+  name: "Claude",
+  program: "Claude Code",
+  maker: "Anthropic",
+  signInCommand: "claude auth login",
+};
+
+function AccountPage() {
+  const [signedIn, setSignedIn] = useState(true);
+  const [asking, setAsking] = useState<"sign-out" | "delete">();
+  const leave = () => {
+    setAsking(undefined);
+    setSignedIn(false);
+  };
+  return (
+    <SettingsPage
+      title="Account"
+      description={
+        signedIn
+          ? "Your account is for sharing sessions and joining other people’s."
+          : "You are working without one. Nothing on this computer needs it."
+      }
+    >
+      {signedIn ? (
+        <AccountSettings
+          person={{ ...SAM, detail: "@samokafor · name and picture come from GitHub" }}
+          emails={["sam@acme.example"]}
+          email="sam@acme.example"
+          devices={[
+            { id: "mac", name: "Sam’s MacBook", kind: "this", online: true },
+            { id: "web", name: "Chrome on macOS", kind: "browser", detail: "Web · used today" },
+          ]}
+          onSignOut={() => setAsking("sign-out")}
+          onDelete={() => setAsking("delete")}
+        />
+      ) : (
+        <NoAccountSettings onService={() => setSignedIn(true)} />
+      )}
+      <SignOutDialog
+        open={asking === "sign-out"}
+        shared={2}
+        onSignOut={leave}
+        onCancel={() => setAsking(undefined)}
+      />
+      <DeleteAccountDialog
+        open={asking === "delete"}
+        handle="samokafor"
+        shared={2}
+        onDelete={leave}
+        onCancel={() => setAsking(undefined)}
+      />
+    </SettingsPage>
+  );
+}
+
+function AgentPage() {
+  const [on, setOn] = useState(true);
+  return (
+    <SettingsPage
+      title="Agent and account"
+      description="Atelier runs the agent you have installed, on the account it is signed in to."
+    >
+      <AgentAccounts
+        aria-label="Claude"
+        connection={{
+          agent: { name: "Claude" },
+          installed: true,
+          account: "working",
+          next: [{ name: "Codex" }],
+        }}
+      >
+        <SetupRow
+          mark={<AgentMark name="Claude" />}
+          name="Claude"
+          detail="/usr/local/bin/claude"
+          state={{ tone: "ok", label: "2.4.1" }}
+        />
+        <AgentAccountRow
+          agent={claude}
+          account={{ kind: "signed-in", who: "sam@acme.example", plan: "Claude Max" }}
+        />
+      </AgentAccounts>
+      <SettingsGroup plain heading="Text generators, for titles and commit messages">
+        <TextGeneratorList
+          agent="Claude"
+          generators={[
+            {
+              id: "openrouter",
+              name: "OpenRouter",
+              keyEnds: "7Kd2",
+              on,
+              state: { kind: "works" },
+            },
+          ]}
+          onEnabledChange={(_, next) => setOn(next)}
+        />
+      </SettingsGroup>
+    </SettingsPage>
+  );
+}
+
+function NewSessionsPage() {
+  const [project, setProject] = useState(false);
+  if (!project) {
+    return (
+      <SettingsPage title="New sessions" description="How a session starts, in every project.">
+        <SettingsGroup heading="Projects">
+          <SettingsRow button label="acme/storefront" description="~/code/storefront">
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label="Settings for acme/storefront"
+              onClick={() => setProject(true)}
+            >
+              Settings
+            </Button>
+          </SettingsRow>
+        </SettingsGroup>
+      </SettingsPage>
+    );
+  }
+  return (
+    <SettingsPage
+      title="acme/storefront"
+      parent={{ label: "New sessions", onPress: () => setProject(false) }}
+    >
+      <ProjectSettings
+        name="acme/storefront"
+        folder="~/code/storefront"
+        repositories={[
+          {
+            id: "storefront",
+            name: "acme/storefront",
+            path: "storefront",
+            branch: "main",
+            branches: ["main", "release/2.4"],
+            included: true,
+            commands: { setUp: "pnpm install", run: "pnpm dev" },
+          },
+        ]}
+        onAddRepository={() => {}}
+        branchPrefix="atelier/"
+        branchPrefixes={[{ value: "atelier/", label: "atelier/" }]}
+        permissions="edit"
+        permissionModes={[{ value: "edit", label: "Allow edits" }]}
+        files={[
+          {
+            id: "env",
+            path: ".env.local",
+            detail: "Not in git, and the project needs it to run",
+          },
+        ]}
+      />
+    </SettingsPage>
+  );
+}
+
 function Settings({ start = "agent" }: { start?: string }) {
   const [section, setSection] = useState(start);
   const pages: Record<string, ReactNode> = {
-    agent: (
-      <SettingsPage
-        title="Agent and account"
-        description="The agents on this computer, and who pays for them."
-      >
-        <SetupCard aria-label="On this Mac">
-          <SetupRow
-            mark={<AgentMark name="Claude" />}
-            name="Claude"
-            detail="Claude Max plan · sam@acme.example"
-            state={{ tone: "ok", label: "Signed in" }}
-            action={
-              <Button variant="ghost" size="sm" aria-label="Change the Claude account">
-                Change
-              </Button>
-            }
-          />
-          <SetupRow
-            mark={<AgentMark name="Codex" />}
-            name="Codex"
-            state={{ tone: "quiet", label: "Coming next" }}
-          />
-        </SetupCard>
-      </SettingsPage>
-    ),
+    account: <AccountPage />,
+    agent: <AgentPage />,
+    sessions: <NewSessionsPage />,
     trust: (
       <SettingsPage
         title="Trust defaults"
@@ -333,24 +478,17 @@ function Settings({ start = "agent" }: { start?: string }) {
         />
       </SettingsPage>
     ),
-    computers: (
-      <SettingsPage title="Computers" description="Where your sessions run.">
-        <EmptyState illustration="offline" mark={false} title="Only this computer">
-          Sessions run here. Another computer you sign in on shows up by itself.
-        </EmptyState>
-      </SettingsPage>
-    ),
   };
   return (
     <div className={styles.screen}>
       <SettingsLayout
         sections={[
-          { id: "account", label: "Account", icon: Account },
-          { id: "agent", label: "Agent and account", icon: Agent },
-          { id: "computers", label: "Computers", icon: Desktop },
-          { id: "trust", label: "Trust defaults", icon: Trust },
-          { id: "mcp", label: "MCP servers", icon: Tool },
-          { id: "appearance", label: "Appearance", icon: Appearance },
+          { id: "account", label: "Account", icon: Account, group: "You" },
+          { id: "appearance", label: "Appearance", icon: Appearance, group: "You" },
+          { id: "agent", label: "Agent and account", icon: Key, group: "This Mac" },
+          { id: "sessions", label: "New sessions", icon: NewSession, group: "This Mac" },
+          { id: "trust", label: "Trust defaults", icon: Trust, group: "This Mac" },
+          { id: "mcp", label: "MCP servers", icon: Tool, group: "This Mac" },
         ]}
         section={section}
         onSectionChange={(next) => {
@@ -364,28 +502,83 @@ function Settings({ start = "agent" }: { start?: string }) {
   );
 }
 
-/** Settings. Its sections can be moved between, apart from Account and Appearance. */
+/** Settings. Its sections can be moved between, apart from Appearance. */
 export const SettingsScreen: Story = {
   name: "Settings",
   render: () => <Settings />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    for (const name of ["Trust defaults", "MCP servers", "Computers", "Agent and account"]) {
+    for (const name of [
+      "Account",
+      "New sessions",
+      "Trust defaults",
+      "MCP servers",
+      "Agent and account",
+    ]) {
       await userEvent.click(canvas.getByRole("button", { name }));
       await expect(canvas.getByRole("heading", { level: 1, name })).toBeVisible();
     }
   },
 };
 
-type Step = "welcome" | "agents" | "home" | "session";
+/** The Account page. Signing out leads to the page without one. */
+export const SettingsAccount: Story = {
+  render: () => <Settings start="account" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Sign out" }));
+    const dialog = await screen.findByRole("alertdialog");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Sign out" }));
+    await expect(await canvas.findByRole("button", { name: "Continue with GitHub" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Continue with GitHub" }));
+  },
+};
+
+/** A project's page, inside New sessions. */
+export const SettingsProject: Story = {
+  render: () => <Settings start="sessions" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Settings for acme/storefront" }));
+    await expect(canvas.getByRole("heading", { level: 1 })).toHaveTextContent("acme/storefront");
+  },
+};
+
+type Step = "welcome" | "account" | "browser" | "agents" | "home" | "session";
 
 function FirstRunFlow() {
   const [step, setStep] = useState<Step>("welcome");
   const [prompt, setPrompt] = useState("");
+  const [importing, setImporting] = useState<"offered" | "choosing" | "reading" | "put-away">(
+    "offered",
+  );
   if (step === "welcome") {
     return (
       <div className={styles.screen}>
-        <Welcome onGetStarted={() => setStep("agents")} />
+        <Welcome onGetStarted={() => setStep("account")} />
+      </div>
+    );
+  }
+  if (step === "account") {
+    return (
+      <div className={styles.screen}>
+        <SignUp
+          onService={() => setStep("browser")}
+          onSkip={() => setStep("agents")}
+          onBack={() => setStep("welcome")}
+        />
+      </div>
+    );
+  }
+  if (step === "browser") {
+    return (
+      <div className={styles.screen}>
+        <FinishInBrowser
+          service="github"
+          onCode={() => setStep("agents")}
+          onSkip={() => setStep("agents")}
+          onBack={() => setStep("account")}
+        />
       </div>
     );
   }
@@ -396,7 +589,7 @@ function FirstRunFlow() {
           heading="Your agents"
           lead="Claude is ready. It runs on your Claude Max plan."
           footnote="Nothing leaves this Mac except your agent’s calls to Anthropic."
-          onBack={() => setStep("welcome")}
+          onBack={() => setStep("account")}
           actions={<Button onClick={() => setStep("home")}>Continue</Button>}
           picture={
             <AgentConnection
@@ -438,6 +631,50 @@ function FirstRunFlow() {
             setPrompt(text);
             setStep("session");
           }}
+          notice={
+            importing === "reading" ? (
+              <ImportStatus
+                program="Claude Code"
+                state={{ kind: "reading", done: 3, total: 14 }}
+                onStop={() => setImporting("put-away")}
+              />
+            ) : (
+              <StartNotice
+                facts={
+                  importing === "put-away"
+                    ? []
+                    : [
+                        {
+                          id: "import",
+                          title: "You have 14 Claude Code sessions on this computer",
+                          detail:
+                            "In 1 folder, from the last 30 days. Read them here, or carry on where you stopped.",
+                          actions: [
+                            { label: "Not now", onPress: () => setImporting("put-away") },
+                            { label: "Choose which", onPress: () => setImporting("choosing") },
+                          ],
+                        },
+                      ]
+                }
+              />
+            )
+          }
+        />
+        <ImportSessions
+          open={importing === "choosing"}
+          program="Claude Code"
+          keptFor={30}
+          folders={[
+            {
+              id: "storefront",
+              name: "acme/storefront",
+              path: "~/code/storefront",
+              sessions: 14,
+              lastUsed: "yesterday",
+            },
+          ]}
+          onImport={() => setImporting("reading")}
+          onCancel={() => setImporting("offered")}
         />
       </AppPage>
     );
@@ -474,7 +711,7 @@ function FirstRunFlow() {
   );
 }
 
-/** From the first screen to the first session, to click through: Welcome, Your agents, Home, and work. */
+/** From the first screen to the first session, to click through: Welcome, an account, Your agents, Home, and work. */
 export const FirstRun: Story = {
   render: () => <FirstRunFlow />,
 };
@@ -485,8 +722,14 @@ export const FirstRunToTheEnd: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Get started" }));
+    await expect(canvas.getByRole("heading", { level: 1 })).toHaveTextContent("Sign up or log in");
+    await userEvent.click(canvas.getByRole("button", { name: "Skip for now" }));
     await expect(canvas.getByRole("heading", { level: 1, name: "Your agents" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Choose which" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Bring in 14 sessions" }));
+    await expect(await canvas.findByText("Reading 3 of 14 sessions")).toBeVisible();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await userEvent.click(canvas.getByRole("textbox"));
     await userEvent.keyboard("Build the empty state for the cart page{Enter}");
     await waitFor(() =>
