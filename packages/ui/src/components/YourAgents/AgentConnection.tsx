@@ -62,9 +62,14 @@ export function AgentConnection(props: AgentConnectionProps) {
       </span>
       <AgentMark
         name={agent.name}
-        className={cn(styles.agent)}
+        className={cn(styles.agent, !installed && styles.absent)}
         {...(agent.mark === undefined ? {} : { mark: agent.mark })}
       />
+      {installed && (
+        <span className={styles.found}>
+          <Icon icon={Check} size={12} />
+        </span>
+      )}
       {next.slice(0, 2).map((item, index) => (
         <AgentMark
           key={item.name}

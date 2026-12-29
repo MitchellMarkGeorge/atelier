@@ -58,7 +58,7 @@ export const ChecksRunning: Story = {
       "href",
       base.href,
     );
-    await expect(within(card).queryByRole("button", { name: /fix the checks/ })).toBeNull();
+    await expect(within(card).queryByRole("button", { name: /Fix it/ })).toBeNull();
   },
 };
 
@@ -90,7 +90,7 @@ export const ChecksFailed: Story = {
   },
   play: async ({ args, canvasElement }) => {
     await userEvent.click(
-      within(canvasElement).getByRole("button", { name: "Ask Claude to fix the checks" }),
+      within(canvasElement).getByRole("button", { name: "Fix it with Claude" }),
     );
     await expect(args.onFixChecks).toHaveBeenCalled();
   },

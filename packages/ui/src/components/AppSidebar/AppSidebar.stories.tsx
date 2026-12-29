@@ -230,7 +230,7 @@ export const InABrowser: Story = {
   },
 };
 
-/** Signed out: the foot offers Sign in. */
+/** No account: the foot says You, offers Sign in and still has Settings. */
 export const SignedOut: Story = {
   args: { account: undefined, onSignIn: fn(), toReview: [], shared: [] },
   render: (args) => (
@@ -242,6 +242,7 @@ export const SignedOut: Story = {
   play: async ({ args, canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Sign in" }));
     await expect(args.onSignIn).toHaveBeenCalled();
+    await expect(within(canvasElement).getByRole("button", { name: "Settings" })).toBeVisible();
   },
 };
 

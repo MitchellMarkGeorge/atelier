@@ -22,14 +22,23 @@ export interface AgentMarkProps extends Omit<ComponentProps<"span">, "children">
   /** the maker's mark, as supplied and in its own colours. The app provides it */
   mark?: ReactNode;
   size?: "default" | "sm";
+  /** at work: an outline around the square turns and breathes. The word is always beside it */
+  working?: boolean;
 }
 
 /**
  * The agent's square: its maker's mark on a `background` tile with a hairline, or two letters
  * where there is no mark. It is decoration: the agent's name is always written beside it.
  */
-export function AgentMark({ name, mark, size = "default", className, ...props }: AgentMarkProps) {
-  return (
+export function AgentMark({
+  name,
+  mark,
+  size = "default",
+  working = false,
+  className,
+  ...props
+}: AgentMarkProps) {
+  const square = (
     <span
       data-slot="agent-mark"
       data-size={size}
@@ -39,6 +48,14 @@ export function AgentMark({ name, mark, size = "default", className, ...props }:
     >
       {mark ?? name.slice(0, 2)}
     </span>
+  );
+  // the square clips its mark, so the outline is on a frame around it
+  return working ? (
+    <span aria-hidden data-slot="agent-working" className={styles.working}>
+      {square}
+    </span>
+  ) : (
+    square
   );
 }
 

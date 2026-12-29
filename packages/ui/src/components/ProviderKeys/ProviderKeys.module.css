@@ -4,7 +4,8 @@
     display: grid;
     place-items: center;
     border-bottom: 1px solid var(--border);
-    background: var(--sidebar);
+    background: radial-gradient(circle, var(--border) 1px, transparent 1px) 0 0 / 20px 20px
+      var(--sidebar);
     border-radius: inherit;
     border-bottom-right-radius: 0;
     border-bottom-left-radius: 0;

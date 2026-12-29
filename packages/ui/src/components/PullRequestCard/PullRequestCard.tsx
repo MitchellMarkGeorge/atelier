@@ -110,7 +110,7 @@ export interface PullRequestCardProps {
 
 /**
  * A pull request that came out of a session, and whether it is moving: its state, branches,
- * checks and reviewers in words, a link to it, and "Ask Claude to fix the checks" when one
+ * checks and reviewers in words, a link to it, and "Fix it with Claude" when one
  * fails. With several repositories there is one card for each, titled with its repository.
  */
 export function PullRequestCard({
@@ -195,8 +195,8 @@ export function PullRequestCard({
         )}
         <OnGitHub pullRequest={pullRequest} />
         {failed && onFixChecks && (
-          <Button variant="ghost" size="sm" onClick={onFixChecks}>
-            Ask Claude to fix the checks
+          <Button variant="outline" size="sm" onClick={onFixChecks}>
+            Fix it with Claude
           </Button>
         )}
       </div>
