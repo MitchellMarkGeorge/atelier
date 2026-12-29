@@ -1,10 +1,12 @@
 export {
   PullRequestCard,
   PullRequestList,
+  PullRequestsNext,
   type PullRequestCardProps,
   type PullRequestListProps,
   type PullRequestMerge,
   type PullRequestReviewer,
+  type PullRequestsNextProps,
 } from "./PullRequestCard.tsx";
 export {
   describePullRequests,

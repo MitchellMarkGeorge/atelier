@@ -31,6 +31,9 @@
     font: var(--font-weight-medium) var(--text-caption) / var(--text-caption-leading)
       var(--font-display);
   }
+  .repository {
+    font: var(--type-control);
+  }
   .quiet {
     margin: 0;
     color: var(--muted-foreground);
@@ -109,6 +112,8 @@
   }
   .long {
     display: inline-flex;
+    margin: 0;
+    font: var(--type-caption);
     align-items: center;
     gap: var(--space-1-5);
     color: var(--warning);
@@ -190,6 +195,11 @@
 }
 
 @layer overrides {
+  /* as wide as what is chosen, at the end of its row */
+  .order {
+    flex: none;
+    width: auto;
+  }
   .card {
     overflow: hidden;
   }

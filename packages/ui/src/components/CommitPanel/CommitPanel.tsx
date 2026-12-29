@@ -8,23 +8,15 @@ import { Icon } from "../Icon/index.ts";
 import { Branch, Changes, Problem, Regenerate, TrustEdit, TrustRisky } from "../Icon/icons.ts";
 import { Input } from "../Input/index.ts";
 import { SearchSelect } from "../RepoPicker/SearchSelect.tsx";
-import { Skeleton } from "../Skeleton/index.ts";
 import { StatusDot } from "../StatusDot/index.ts";
 import { Switch } from "../Switch/index.ts";
 import styles from "./CommitPanel.module.css";
-
-export interface CommitMessage {
-  title: string;
-  body: string;
-}
+import { MessageFields, TITLE_LIMIT, type CommitMessage } from "./MessageFields.tsx";
 
 export interface CommitRequest extends CommitMessage {
   into: string;
   draft: boolean;
 }
-
-/** GitHub shortens a longer title in its lists. */
-const TITLE_LIMIT = 72;
 
 export interface CommitPanelProps {
   /** "acme/storefront" */
@@ -130,39 +122,15 @@ export function CommitPanel({
             </Button>
           )}
         </div>
-        <div className={styles.fields} data-long={long || undefined}>
-          {/* one line of words, which wraps when it is long so that all of it can be read */}
-          <textarea
-            rows={1}
-            aria-label="Title"
-            aria-describedby={long ? limitId : undefined}
-            className={styles.title}
-            value={shown.title}
-            readOnly={busy}
-            placeholder={writing ? "" : "What this does, in one line"}
-            onChange={(event) => change({ title: event.target.value.replaceAll("\n", " ") })}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") event.preventDefault();
-            }}
-          />
-          <textarea
-            aria-label="Description"
-            className={styles.body}
-            rows={3}
-            value={shown.body}
-            readOnly={busy}
-            placeholder={writing ? "" : "Why, and anything to know. You can leave it empty"}
-            onChange={(event) => change({ body: event.target.value })}
-          />
-          {writing && own === undefined && (
-            <div className={styles.writing}>
-              <Skeleton style={{ width: "55%", height: 10 }} />
-              <Skeleton style={{ width: "85%", height: 10 }} />
-              <Skeleton style={{ width: "70%", height: 10 }} />
-            </div>
-          )}
-          {credit !== undefined && !writing && <p className={styles.credit}>{credit}</p>}
-        </div>
+        <MessageFields
+          message={shown}
+          onChange={change}
+          readOnly={busy}
+          writing={writing}
+          own={own !== undefined}
+          {...(long ? { describedBy: limitId } : {})}
+          {...(credit === undefined ? {} : { credit })}
+        />
         <p role="status" className={styles.under}>
           {writing && own === undefined ? (
             <>

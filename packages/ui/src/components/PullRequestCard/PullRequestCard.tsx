@@ -7,6 +7,7 @@ import { Card } from "../Card/index.ts";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../DropdownMenu/index.ts";
 import { Icon } from "../Icon/index.ts";
 import {
+  AskAgent,
   Busy,
   Failed,
   Link,
@@ -17,6 +18,7 @@ import {
   PullRequestClosed,
   PullRequestDraft,
   Ready,
+  Regenerate,
   Submenu,
   type IconComponent,
 } from "../Icon/icons.ts";
@@ -232,6 +234,38 @@ export function PullRequestCard({
         )}
       </div>
     </Card>
+  );
+}
+
+export interface PullRequestsNextProps {
+  pullRequests: readonly PullRequest[];
+}
+
+/** Under the cards, with one in each repository: what waits for the others, and what prompting does now. */
+export function PullRequestsNext({ pullRequests }: PullRequestsNextProps) {
+  const opened = pullRequests.filter((item) => item.state !== "not-opened");
+  const merged = pullRequests.filter((item) => item.state === "merged");
+  if (merged.length === pullRequests.length) return null;
+  const missing = opened.length < pullRequests.length;
+  return (
+    <div className={styles.next}>
+      {missing && opened[0]?.number !== undefined && (
+        <p className={styles.nextLine}>
+          <Icon icon={Regenerate} />
+          {opened[0].number} says that another pull request is on its way.
+        </p>
+      )}
+      {!missing && merged.length > 0 && (
+        <p className={styles.nextLine}>
+          <Icon icon={Regenerate} />
+          Nothing is cleared away until {pullRequests.length === 2 ? "both are" : "all are"} merged.
+        </p>
+      )}
+      <p className={styles.nextLine}>
+        <Icon icon={AskAgent} />
+        Keep prompting here. What you change goes to the same branch when you push it.
+      </p>
+    </div>
   );
 }
 

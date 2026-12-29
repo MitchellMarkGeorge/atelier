@@ -21,7 +21,11 @@ export interface PullRequest {
   /** "#1284". One that is not opened yet has none */
   number?: string;
   title: string;
+  /** which repository it is in, when the session has more than one: its row is named by it */
+  repository?: string;
   state: PullRequestState;
+  /** nothing on GitHub stands in its way */
+  ready?: boolean;
   /** where it is on GitHub */
   href?: string;
   /** "feat/empty-cart" */
@@ -64,8 +68,9 @@ export function describePullRequests(all: readonly PullRequest[]): string {
   if (only === undefined) return "";
   const count = all.length === 1 ? (only.number ?? "Pull request") : `${all.length} pull requests`;
   const merged = all.filter((item) => item.state === "merged").length;
-  if (merged === all.length) return `${count} merged`;
-  if (merged > 0) return `${merged} of ${all.length} merged`;
+  if (merged === all.length) return all.length === 2 ? "Both merged" : `${count} merged`;
+  const ready = all.every((item) => item.state === "merged" || item.ready === true);
+  if (merged > 0) return `${merged} of ${all.length} merged${ready ? " · ready to merge" : ""}`;
   const missing = all.filter((item) => item.state === "not-opened").length;
   if (missing > 0) {
     return all.length === 1 ? "Not opened" : `${all.length - missing} of ${all.length} opened`;
@@ -79,5 +84,6 @@ export function describePullRequests(all: readonly PullRequest[]): string {
   if (all.some((item) => summarizeChecks(item.checks)?.state === "running")) {
     return `${count} · checks running`;
   }
+  if (ready) return `${count} · ready to merge`;
   return count;
 }
