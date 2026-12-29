@@ -57,18 +57,21 @@ Codex's types were read from the program itself, with `codex app-server generate
 
 Codex has no callback for this. It has hooks: commands it runs before a tool call, which read the action as JSON and answer in JSON. The format is close to Claude Code's.
 
-- **Refuse** works, and the reason reaches the agent. With the hook set to block on failure, a hook that crashes stops the action.
-- **Allow** is an empty answer. An explicit "allow" or "ask" is not accepted.
+- **Two hooks matter.** One runs before every tool call. The other runs when Codex is about to ask for approval, before the app is asked.
+- **Both were seen to run before commands and before file changes.** Codex's source says they also run before MCP tools.
+- **Refuse** works from either, and the reason reaches the agent. With a hook set to block on failure, a hook that crashes stops the action.
+- **Allow** from the first hook is an empty answer. An explicit "ask" is not accepted. The second hook can answer allow or refuse, with words.
 - **Ask** therefore has to be done by the adapter. The hook is a small program that connects back to the adapter and waits. The adapter makes its own permission request, and answers the hook when the person has decided.
-- **A hook must be trusted** before Codex runs it. Trust is recorded in the person's Codex settings, by a hash of the hook. The adapter can record it through `config/batchWrite`, which was seen to work.
-- **A hook cannot be given for one thread.** Passed in `thread/start`, it was ignored. It has to be in a settings file or given when the program starts. Whether it can be given at start without touching the person's settings file is not yet known.
-- Not yet tried: whether the hook also runs before file changes and MCP tools.
+- **Neither hook can change what is run** in a way Atelier can use, so an answer still cannot edit the command.
+- **The person's Codex settings are left alone.** The hooks are given when the program starts, and each thread is started with the setting that skips hook trust. This was seen to work, with the experimental interface off. That setting skips trust for every hook that is switched on, the project's own included, so the alternative is to list the hooks, read Codex's hash for each, and give those hashes at start instead.
 
 ### The reason for a refusal
 
 An approval is answered with accept or decline, and decline carries no words. The agent is told only that the person refused.
 
-Two ways round it, both in the adapter: route every request through the hook above, whose refusal does carry a reason; or decline, then add the reason to the running turn with `turn/steer`. The first was seen to deliver the reason. The second was not tried.
+The way round it is the second hook above. It runs before the app is asked, so the adapter shows the request from there, and a refusal goes back with the person's words. This was seen: the app-server never asked, and the agent was told "The owner said: …".
+
+Other tools use two weaker ways. T3 Code and Paseo decline and add the person's message to the running turn. Vibe Kanban cancels the turn and sends the reason as a new one. Neither works for a helper, which cannot be sent input.
 
 ### Approving a plan
 
@@ -127,6 +130,45 @@ Read from their repositories on 29 December 2026: T3 Code, Orca, Synara, Paradev
 - When a helper finishes, Codex does not wake a parent that has already ended its turn.
 - Stopping one helper: Orca and Synara interrupt the helper's own thread. T3 Code does not offer it for Codex.
 
+## Eleven more tools, and Codex's own source
+
+Read on 29 December 2026, the same way: Vibe Kanban, CodexMonitor, Emdash, Paseo, Happy, 1Code, Crystal, AgentAPI, Claude Code UI, the codex-acp bridge, and OpenAI's Codex repository.
+
+| Tool           | How it drives Codex                                                                   | Approvals reach the person       |
+| -------------- | ------------------------------------------------------------------------------------- | -------------------------------- |
+| Vibe Kanban    | `codex app-server`, a new process for each prompt                                     | Yes, with a reason by a new turn |
+| CodexMonitor   | `codex app-server`, one process for everything                                        | Yes, allow or refuse only        |
+| Paseo          | `codex app-server`, one process for each session                                      | Yes                              |
+| Happy          | `codex app-server`, one process for each session                                      | Yes                              |
+| codex-acp      | `codex app-server`, shared. It is the bridge Paradev, Emdash and others run           | Yes, as far as ACP can say it    |
+| Emdash         | Codex's own terminal interface watched through hooks. Its chat goes through codex-acp | In the terminal, or the bridge   |
+| 1Code          | An older ACP bridge built from Codex's code                                           | No. Every request is accepted    |
+| Claude Code UI | The Codex SDK. The app-server only for forks and edits                                | No                               |
+| Crystal        | `codex exec` for each turn. No longer maintained                                      | No                               |
+| AgentAPI       | Codex's own terminal interface, read off the screen                                   | Only as text on the screen       |
+
+**What this adds to the five above**
+
+- **The app-server is what serious integrations use.** Every tool where the person can answer a request uses it, directly or through the bridge. Every tool that uses `exec` or the SDK has no approvals.
+- **A bridge loses things.** Through ACP there is no reason for a refusal, permissions are all or nothing, and a client that cannot show a form sends back empty answers. 1Code shows the worst case: a library default that picks the first option, which for a command is "always".
+- **Nobody decides from a hook, and nobody closes a folder.** Sixteen tools, none. These two remain Atelier's own.
+- **Nobody makes a plan turn read-only.** Codex's source confirms plan mode is instructions and little else. 1Code and Vibe Kanban can both be in plan mode with full access.
+- **Testing against a stand-in model is established.** codex-acp and Paseo both run the real program against a local fake of the model's API, as was done here.
+- **Stopping one helper** works by interrupting its thread: Codex's code has no check against it, and codex-acp does it.
+- **A helper cannot be sent input.** A new turn or an addition to one is refused for a helper's thread.
+- **Helpers are not announced.** There is no `thread/started` for one. Its id comes from the item that reports it, and events for a thread the adapter has not heard of must be expected.
+- **Events must be matched to their thread.** Vibe Kanban, Happy and Paradev's own adapter do not check which thread a turn's end belongs to, so a helper's can end the parent's.
+
+**More quirks to handle**
+
+- A thread has no saved file until its first prompt, so it cannot be resumed before then.
+- After a resume, Codex sends unanswered requests again with the same ids.
+- A request from Codex can carry the same id as one the adapter is waiting on. The two directions count separately.
+- Many errors have no code and must be matched by their words.
+- An unknown request must be answered with an error. A tool that ignores it leaves Codex waiting.
+- Starting a thread in a folder can record that folder as trusted in the person's settings. Turning that off is experimental.
+- The end of a turn carries at most the last message. State is built from the items.
+
 ## Staying off the experimental interface
 
 Decided on 29 December 2026: Atelier does not ask Codex for its experimental interface. Codex 0.180.0 was run again with it off.
@@ -140,21 +182,25 @@ Decided on 29 December 2026: Atelier does not ask Codex for its experimental int
 
 - **Plan mode becomes Atelier's own for Codex, or a no.** A turn can be made read-only and asked for a plan in words, and the next turn carries it out. Codex's own plan item and plan instructions are not used. Until that is built, the adapter declares no.
 - **Questions** arrive only as messages, with the answer as the next prompt.
-- **The hook** can be given when the program starts, so its definition stays out of the person's settings file. It still starts untrusted, and the flag that skips trust had no effect on the app-server. Trust has to be written through `config/batchWrite`, which does change the settings file.
-- All four other tools that drive Codex turn the experimental interface on. Codex's own help also calls the whole app-server experimental, so a tested range of versions is needed either way.
+- **The hook** works without it: see “Checking every action first”.
+- **Atelier would be alone in this.** Of sixteen tools read, eleven use the app-server for sessions, and all eleven turn the experimental interface on. So does every client of OpenAI's own. Claude Code UI leaves it off, for forks and message edits only.
+- **There is no written promise about the stable side either.** Codex's repository has no policy on versions or breaking changes for the app-server, its help calls the whole command experimental, and `thread/rollback` was removed outright. A tested range of versions is needed whichever side Atelier is on.
+- **Closing a folder without the experimental field** rests on settings passed in `thread/start`. Codex's code allows it and it was seen to work, but it is not a documented use.
+- **Plan mode cannot be reached another way.** There is no setting for it, only the experimental field.
 
 ## The Codex SDK
 
-Read from `@openai/codex-sdk` 0.180.0. It does not fit.
+Read twice: `@openai/codex-sdk` 0.180.0 as published, and the version in Codex's repository on 28 December 2026, which is not yet released. Neither fits.
 
-- **The TypeScript SDK runs `codex exec` once for each turn** and reads its events. There is no long-lived session.
-- **It cannot be asked anything.** There is no way to receive a permission request or a question, so a turn either never asks or fails where it would have. Atelier's Ask mode, held approvals and receipts have nothing to stand on.
-- **Missing altogether:** stopping a turn other than by ending the process, fork, rewind, adding to a running turn, accounts, sign-in, limits and the list of models.
-- **What it does have:** start and resume, the sandbox, settings passed through, so a closed folder and a hook would still work, and events for messages, commands, file changes, helpers and tokens.
-- **The Python SDK is a different thing:** it drives the app-server, and is the fuller of the two. It is Python, so it is no use to the runner.
-- OpenAI's own page sends custom clients that need approvals and streamed events to the app-server, and the SDK to automation and CI.
+- **The published SDK runs `codex exec` once for each turn** and reads its events. It cannot be asked anything: `exec` refuses every approval and question by itself. It has no fork, rewind, accounts, limits or list of models.
+- **The next SDK is rebuilt on the app-server.** It adds much of what was missing: adding to a running turn, helpers, saved threads, questions, a hook before each tool call, and undo for file edits.
+- **It turns the experimental interface on,** with no way to turn it off. So do OpenAI's Python SDK, its terminal interface and `exec`.
+- **It still does not answer Codex's approvals.** Its own documentation says a confirmation callback cannot "answer native approvals", and its way of confirming a tool call needs a fresh read-only thread and a dedicated Codex home.
+- **It usually ends the program after each turn** and resumes the thread for the next one.
 
-The SDK would suit one corner of Atelier: work that never asks, such as people's own agents and the first pass in review, which run read-only. One way of driving Codex is still simpler than two.
+One other tool uses the SDK for its chat: Claude Code UI. Approvals never reach the person there, and its settings say so. Crystal ran `codex exec` directly, with the same result.
+
+Atelier keeps its own connection to the app-server. The SDK is worth reading again when the rebuilt one is released, as a worked example of the same protocol.
 
 ## What changes in `agent-core`
 
@@ -172,14 +218,17 @@ The interface holds up. These are the places where it assumes Claude Code.
 - `account/read` says whether the person is signed in, how (ChatGPT plan or API key), with the email and plan.
 - Sign-in can be started through Codex in a browser or with a device code, or the person signs in with Codex's own command first. Atelier never takes the code itself.
 - `account/rateLimits/read` and its notification give how much of each limit is used and when it resets, which maps onto the rate limit event.
+- **How other tools sign in.** T3 Code, Orca, CodexMonitor and codex-acp start the sign-in through the app-server. Synara, Paradev, Vibe Kanban, Paseo, Emdash, 1Code and Claude Code UI send the person to Codex's own `codex login`. Xum and Happy run their own sign-in to ChatGPT and hold the tokens themselves, which Atelier should not do.
+- **Several accounts** are done with a separate Codex home folder for each, in Orca, Synara, Paradev and Paseo.
+- **Stable sign-in kinds** are an API key, ChatGPT in a browser, and ChatGPT by device code. Handing Codex tokens the app holds is experimental, and marked in the source as for OpenAI's own use.
+- The note about commercial and hosted services is on the documentation page only. Nothing in Codex's repository says it.
 - Codex's documentation says its app-server sign-in is for local and open-source applications and not for commercial or hosted services, and points those to a separate "Sign in with ChatGPT". Which of these Atelier is needs an answer before Codex is offered to people.
 
 ## Still open
 
 - [ ] A computer with Codex signed in, to run the shared probes with a real model.
-- [ ] Whether the hook's trust can be recorded without changing the person's Codex settings file. Its definition can be given when the program starts.
-- [ ] Whether the hook runs before file changes and MCP tools.
-- [ ] Stopping one helper that is still working. Two of the other tools do it by interrupting the helper's thread.
+- [ ] Whether the hook runs before MCP tools. Codex's source says so; not tried.
+- [ ] Stopping one helper that is still working. Three other tools do it by interrupting the helper's thread, and Codex's code allows it.
 - [ ] Whether a real model asks questions outside plan mode in a form the adapter can hold a turn open for.
 - [ ] The macOS sandbox. Everything here ran on Linux.
 - [ ] The sign-in terms, above.
