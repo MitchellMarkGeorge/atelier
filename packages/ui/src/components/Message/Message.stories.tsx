@@ -1,5 +1,6 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Column } from "../../storybook/layout.tsx";
 import { AgentMark } from "../AgentPicker/index.ts";
 import { Avatar } from "../Avatar/index.ts";
@@ -62,6 +63,41 @@ export const Yours: Story = {
   ),
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole("article", { name: "You said" })).toBeVisible();
+  },
+};
+
+function Sending() {
+  const [sent, setSent] = useState(false);
+  return (
+    <>
+      <Message label="Earlier, you said" align="end">
+        <MessageBody>Build the empty state for the cart page.</MessageBody>
+      </Message>
+      {sent && (
+        <Message label="You said" align="end" justSent>
+          <MessageBody>Add tests for both places.</MessageBody>
+        </Message>
+      )}
+      <Button disabled={sent} onClick={() => setSent(true)}>
+        Send
+      </Button>
+    </>
+  );
+}
+
+/**
+ * You have just sent it: it rises out of the message box, so it is clear where the words went.
+ * What other people and the agent write simply appears.
+ */
+export const JustSent: Story = {
+  args,
+  render: () => <Sending />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Send" }));
+    const message = await canvas.findByRole("article", { name: "You said" });
+    await waitFor(() => expect(message.getAnimations()).toHaveLength(0));
+    await expect(message).toBeVisible();
   },
 };
 

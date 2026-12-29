@@ -15,6 +15,11 @@ export interface MessageProps extends Omit<ComponentProps<"article">, "aria-labe
   align?: "start" | "end";
   /** text is still arriving */
   streaming?: boolean;
+  /**
+   * you have just sent it: it rises out of the message box it was typed in. Only for the person
+   * who sent it, and only then. Everyone else's words, and the agent's, simply appear
+   */
+  justSent?: boolean;
 }
 
 /**
@@ -27,6 +32,7 @@ export function Message({
   from = "person",
   align = "start",
   streaming = false,
+  justSent = false,
   className,
   ...props
 }: MessageProps) {
@@ -35,6 +41,7 @@ export function Message({
       data-slot="message"
       data-from={from}
       data-align={align}
+      data-just-sent={justSent || undefined}
       aria-label={label}
       aria-busy={streaming || undefined}
       className={cn(styles.message, className)}

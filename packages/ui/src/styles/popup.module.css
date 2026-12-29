@@ -1,0 +1,30 @@
+/*
+ * How a menu, a select's list or a popover arrives: it grows a little out of what opened it,
+ * and leaves the same way. A popup takes this with `composes`.
+ */
+@layer components {
+  .popup {
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity var(--duration-quick) var(--ease-out),
+      scale var(--duration-quick) var(--ease-out),
+      translate var(--duration-quick) var(--ease-out);
+  }
+  .popup:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    scale: 0.97;
+  }
+  /* nearer to what opened it */
+  .popup[data-side="bottom"]:is([data-starting-style], [data-ending-style]) {
+    translate: 0 calc(-1 * var(--space-1));
+  }
+  .popup[data-side="top"]:is([data-starting-style], [data-ending-style]) {
+    translate: 0 var(--space-1);
+  }
+  .popup[data-side="right"]:is([data-starting-style], [data-ending-style]) {
+    translate: calc(-1 * var(--space-1)) 0;
+  }
+  .popup[data-side="left"]:is([data-starting-style], [data-ending-style]) {
+    translate: var(--space-1) 0;
+  }
+}

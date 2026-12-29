@@ -53,6 +53,8 @@
     min-height: var(--size-tab);
     padding-left: var(--space-2);
     border-radius: var(--radius-sm);
+    /* two rows that change places pass over each other */
+    background: var(--card);
     font: var(--type-body);
   }
   .position {

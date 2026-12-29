@@ -17,9 +17,38 @@
     stroke-linecap: round;
     stroke-dasharray: 3 5;
   }
-  .lines [data-on] {
+  /* over the dashes, and drawn along them when that side connects */
+  .joined {
     stroke: var(--foreground);
-    stroke-dasharray: none;
+    stroke-linecap: butt;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset calc(2 * var(--duration-settle)) var(--ease-out);
+  }
+  [data-on] > .joined {
+    stroke-dashoffset: 0;
+  }
+  /* the dashes go once the line is over them, or their colour shows at its edge */
+  [data-on] > .way {
+    opacity: 0;
+    transition: opacity 0s calc(2 * var(--duration-settle));
+  }
+  .way[data-looking] {
+    animation: flow calc(var(--duration-pulse) / 2) linear infinite;
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -8;
+    }
+  }
+  :is(.knot, .found)[data-new] {
+    animation: settle var(--duration-settle) var(--ease-out) backwards;
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
   }
   /* the agent's program is here */
   .found {

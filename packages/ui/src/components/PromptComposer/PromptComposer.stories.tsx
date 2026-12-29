@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Column } from "../../storybook/layout.tsx";
 import { AgentPicker } from "../AgentPicker/index.ts";
 import { Button, IconButton } from "../Button/index.ts";
@@ -167,7 +167,8 @@ export const Queue: Story = {
     await expect(canvas.getAllByRole("listitem")).toHaveLength(3);
     await expect(canvas.getByText("Prompt queued, position 3")).toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "Remove queued prompt 1" }));
-    await expect(canvas.getAllByRole("listitem")).toHaveLength(2);
+    // it fades before it goes
+    await waitFor(() => expect(canvas.getAllByRole("listitem")).toHaveLength(2));
   },
 };
 

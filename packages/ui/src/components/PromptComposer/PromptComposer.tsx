@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { cn } from "../../lib/cn.ts";
+import { useMovingList } from "../../lib/useMovingList.ts";
 import { IconButton } from "../Button/index.ts";
 import { Icon } from "../Icon/index.ts";
 import { AddToQueue, Close, MoveUp, Rename, Send, Stop } from "../Icon/icons.ts";
@@ -43,7 +44,8 @@ export interface PromptComposerQueueProps extends Omit<ComponentProps<"ol">, "ch
 
 /**
  * The owner's pending prompts in run order. Nobody else has a queue. Each can be edited, moved
- * up and removed. A new one is announced politely: "Prompt queued, position 2".
+ * up and removed. A new one is announced politely: "Prompt queued, position 2". When the order
+ * changes the rows go to their new places, so it is plain which one moved.
  */
 export function PromptComposerQueue({
   items,
@@ -53,6 +55,7 @@ export function PromptComposerQueue({
   className,
   ...props
 }: PromptComposerQueueProps) {
+  const list = useMovingList<HTMLOListElement>();
   const [announcement, setAnnouncement] = useState("");
   const previous = useRef(items.length);
   useEffect(() => {
@@ -63,6 +66,7 @@ export function PromptComposerQueue({
   return (
     <>
       <ol
+        ref={list}
         data-slot="prompt-composer-queue"
         aria-label="Queued prompts"
         className={cn(styles.queue, className)}
