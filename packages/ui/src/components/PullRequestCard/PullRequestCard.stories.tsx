@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { Column } from "../../storybook/layout.tsx";
 import { DropdownMenuItem, DropdownMenuSeparator } from "../DropdownMenu/index.ts";
 import { PullRequestCard, PullRequestList } from "./PullRequestCard.tsx";
+import { PullRequestPill } from "./PullRequestPill.tsx";
 import type { PullRequest } from "./pullRequests.ts";
 
 const base: PullRequest = {
@@ -268,4 +269,78 @@ export const SomeMerged: Story = {
     await expect(row.right).toBe(list.right);
     await expect(row.left).toBe(list.left);
   },
+};
+
+const openOne = fn();
+const three = [
+  {
+    id: "1",
+    number: "#482",
+    title: "Store how often an order was retried",
+    state: "open",
+    into: "main",
+    files: 2,
+    added: 14,
+    removed: 0,
+    checks: [{ name: "test", state: "passed" }],
+  },
+  {
+    id: "2",
+    number: "#483",
+    title: "Retry failed card payments",
+    state: "open",
+    into: "#482",
+    files: 3,
+    added: 108,
+    removed: 4,
+    checks: [{ name: "test", state: "running" }],
+  },
+  {
+    id: "3",
+    number: "#484",
+    title: "Say when a card is being retried",
+    state: "open",
+    into: "#483",
+    files: 2,
+    added: 31,
+    removed: 2,
+    checks: [{ name: "test", state: "running" }],
+  },
+] satisfies PullRequest[];
+
+/** In the strip: how many, and the state that needs a person most. Its menu lists them. */
+export const PillWithSeveral: Story = {
+  render: () => <PullRequestPill pullRequests={three} onOpen={openOne} asked="1m ago" />,
+  play: async ({ canvasElement }) => {
+    const pill = within(canvasElement).getByRole("button", { name: /Pull requests/ });
+    await expect(pill).toHaveTextContent(/3 pull requests\s*Checks running/);
+    await userEvent.click(pill);
+    await userEvent.click(await screen.findByRole("menuitem", { name: /Retry failed card/ }));
+    await expect(openOne).toHaveBeenCalledWith("2");
+  },
+};
+
+/** The pill for one, by its state. */
+export const PillWithOne: Story = {
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8 }}>
+      {(
+        [
+          {
+            id: "a",
+            number: "#482",
+            title: "",
+            state: "open",
+            checks: [{ name: "test", state: "failed" }],
+          },
+          { id: "b", number: "#482", title: "", state: "changes-requested" },
+          { id: "c", number: "#482", title: "", state: "draft" },
+          { id: "d", number: "#482", title: "", state: "merged" },
+          { id: "e", title: "", state: "not-opened" },
+        ] satisfies PullRequest[]
+      ).map((item) => (
+        <PullRequestPill key={item.id} pullRequests={[item]} />
+      ))}
+    </div>
+  ),
 };

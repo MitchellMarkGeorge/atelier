@@ -128,6 +128,8 @@ export interface SessionScreenProps {
   summary?: PanelTab;
   tab?: string;
   panel?: PanelState;
+  /** where the review stands, after the title: a `ReviewPill` */
+  review?: ReactNode;
   ready?: boolean;
   onShare?: () => void;
   onReady?: () => void;
@@ -154,6 +156,7 @@ export function SessionScreen({
   summary,
   tab: firstTab = "changes",
   panel: firstPanel = "shown",
+  review,
   ready = false,
   onShare,
   onReady,
@@ -312,6 +315,7 @@ export function SessionScreen({
                 <TopBarTitle>Empty cart state</TopBarTitle>
                 <TopBarBranch>feat/empty-cart</TopBarBranch>
                 <TopBarSpacer />
+                {review}
                 {shared && <AvatarStack people={people} />}
                 <IconButton
                   icon={shared ? (owner ? AddPerson : Share) : OnlyYou}

@@ -57,6 +57,7 @@ import {
   projects,
   sharedWithMe,
 } from "./data.tsx";
+import { ReviewPill } from "../../components/Review/index.ts";
 import { SessionScreen, type Person, type SessionScreenProps } from "./SessionScreen.tsx";
 import styles from "./screens.module.css";
 
@@ -670,6 +671,14 @@ export const ReadyForReview: Story = {
     <SessionScreen
       {...together}
       ready
+      review={
+        <ReviewPill
+          reviewers={[
+            { ...MAYA, verdict: "approved" },
+            { ...NOOR, verdict: "out-of-date", since: 1 },
+          ]}
+        />
+      }
       sidebar={{ projects: projects({ state: "done", time: "2m" }) }}
       tab="summary"
       composer={{ agentState: "idle" }}

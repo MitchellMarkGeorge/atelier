@@ -14,3 +14,4 @@ export {
   type PullRequestCheck,
   type PullRequestState,
 } from "./pullRequests.ts";
+export { PullRequestPill, type PullRequestPillProps } from "./PullRequestPill.tsx";
