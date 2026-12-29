@@ -1,7 +1,6 @@
 import type { ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
-import { DropdownMenuItem, DropdownMenuSeparator } from "../DropdownMenu/index.ts";
 import { Tests, TrustEdit } from "../Icon/icons.ts";
 import { TopBar, TopBarSpacer, TopBarTitle } from "../TopBar/index.ts";
 import {
@@ -14,6 +13,7 @@ import {
 import type { Reviewer } from "./review.ts";
 
 const jonas = { name: "Jonas Weber", presence: 4 } as const;
+const maya = { name: "Maya Lindqvist", presence: 2 } as const;
 const dev = { name: "Dev Patel", presence: 5 } as const;
 
 const meta = {
@@ -29,16 +29,26 @@ const meta = {
       },
     },
   },
-  args: { reviewers: [{ ...jonas, verdict: "asked" }], onReviewer: fn() },
+  args: {
+    reviewers: [
+      {
+        ...jonas,
+        verdict: "asked",
+        time: "10:29",
+        note: "Can we ever charge someone twice? That is the part I am least sure of.",
+      },
+    ],
+    onComments: fn(),
+    onAskSomeone: fn(),
+    onEditNote: fn(),
+    onCancel: fn(),
+    onAskAgain: fn(),
+  },
   render: (args) => (
     <TopBar>
       <TopBarTitle>Empty cart state</TopBarTitle>
       <TopBarSpacer />
-      <ReviewPill {...args}>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem>Ask someone else…</DropdownMenuItem>
-        <DropdownMenuItem>Cancel the request</DropdownMenuItem>
-      </ReviewPill>
+      <ReviewPill {...args} />
     </TopBar>
   ),
 } satisfies Meta<typeof ReviewPill>;
@@ -49,26 +59,52 @@ const owner = (reviewers: Reviewer[], progress = {}): Story => ({
   args: { reviewers, ...progress },
 });
 
-/** Asked, and nothing has come back. */
+/** Asked, and nothing has come back. Whether someone has started is theirs to say. */
 export const Asked: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /^Review:\s*Asked Jonas/ }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: /Jonas Weber/ }));
-    await expect(args.onReviewer).toHaveBeenCalledWith("Jonas Weber");
+    const card = within(await screen.findByRole("dialog", { name: "Review" }));
+    await expect(card.getByText(/ever charge someone twice/)).toBeInTheDocument();
+    await userEvent.click(card.getByRole("button", { name: "Edit the note" }));
+    await expect(args.onEditNote).toHaveBeenCalled();
+    await userEvent.click(card.getByRole("button", { name: "Stop asking Jonas" }));
+    await expect(args.onCancel).toHaveBeenCalledWith("Jonas Weber");
   },
 };
 export const ChangesWanted: Story = owner([{ ...jonas, verdict: "changes", open: 4 }]);
-export const CommentsOnly: Story = owner([
-  { name: "Maya Lindqvist", presence: 2, verdict: "commented", open: 1 },
-]);
+export const CommentsOnly: Story = owner([{ ...maya, verdict: "commented", open: 1 }]);
 /** The agent is working on what they wrote. */
 export const BeingFixed: Story = owner([{ ...jonas, verdict: "changes", open: 1 }], { fixing: 3 });
 /** All of it is fixed, and waits for them to look. */
 export const Fixed: Story = owner([{ ...jonas, verdict: "changes" }], { fixed: 3 });
-export const Approved: Story = owner([{ ...jonas, verdict: "approved" }]);
+/** Approved, at which checkpoint, and with a comment from someone who was not asked. */
+export const Approved: Story = {
+  ...owner(
+    [
+      { ...jonas, verdict: "approved", checkpoint: "#6", time: "10:47" },
+      { ...maya, verdict: "commented", unasked: true },
+    ],
+    { resolved: 4 },
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: /Review/ }));
+    const card = within(await screen.findByRole("dialog", { name: "Review" }));
+    await expect(card.getByText("Approved at #6, 10:47")).toBeInTheDocument();
+    await expect(card.getByText("Not asked")).toBeInTheDocument();
+  },
+};
 /** The code changed after the approval, so it does not count. */
-export const ApprovalOutOfDate: Story = owner([{ ...jonas, verdict: "out-of-date", since: 1 }]);
+export const ApprovalOutOfDate: Story = {
+  ...owner([{ ...jonas, verdict: "out-of-date", turns: 1, since: 1 }], { resolved: 4 }),
+  play: async ({ args, canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: /Review/ }));
+    const card = within(await screen.findByRole("dialog", { name: "Review" }));
+    await expect(card.getByText("Approved 1 turn ago. 1 file changed since")).toBeInTheDocument();
+    await userEvent.click(card.getByRole("button", { name: "Ask Jonas to look again" }));
+    await expect(args.onAskAgain).toHaveBeenCalledWith("Jonas Weber");
+  },
+};
 /** The worst news leads. */
 export const SeveralReviewers: Story = {
   ...owner([
