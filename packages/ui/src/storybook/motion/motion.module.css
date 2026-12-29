@@ -1,0 +1,315 @@
+/* The motion study. Only in Storybook: what is taken up moves into the components. */
+@layer components {
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-width: 1080px;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .spacer {
+    flex: 1;
+  }
+  .made,
+  .label {
+    margin: 0;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .why {
+    max-width: 72ch;
+    margin: 0;
+    font: var(--type-body);
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: var(--space-4);
+  }
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .scene {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 320px;
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--background);
+    overflow: hidden;
+  }
+
+  /* the working outline: it turns a quarter and breathes, once every pulse */
+  .working {
+    position: relative;
+    display: inline-flex;
+    margin: 4px;
+  }
+  .working::after {
+    position: absolute;
+    inset: -4px;
+    border: 1px solid var(--agent);
+    border-radius: 9px;
+    opacity: 0.45;
+    content: "";
+  }
+  .working[data-moving]::after {
+    animation: quarter calc(var(--duration-pulse) * max(var(--pace), 1)) var(--ease-in-out) infinite;
+  }
+  @keyframes quarter {
+    0% {
+      opacity: 0.3;
+      rotate: 0deg;
+      scale: 1;
+    }
+    50% {
+      opacity: 0.8;
+      scale: 1.08;
+    }
+    100% {
+      opacity: 0.3;
+      rotate: 90deg;
+      scale: 1;
+    }
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .status {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+
+  .thread {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    min-height: 0;
+  }
+  .clip {
+    overflow: hidden;
+  }
+  .box {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 76px;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--input);
+    border-radius: var(--radius-xl);
+    background: var(--background);
+    box-shadow: var(--shadow-lifted);
+    color: var(--muted-foreground);
+    font: var(--type-body);
+  }
+  .typed {
+    color: var(--foreground);
+  }
+
+  .home {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-4);
+  }
+  .home > h3 {
+    margin: 0;
+    font: var(--type-display-lg);
+    letter-spacing: var(--text-display-lg-tracking);
+    text-align: center;
+  }
+
+  .window {
+    display: flex;
+    flex: 1;
+    gap: var(--size-pane-gap);
+    margin: calc(-1 * var(--space-4));
+    padding: var(--size-pane-gap);
+    background: var(--sidebar);
+  }
+  .rail,
+  .panel {
+    flex: none;
+    width: 132px;
+    overflow: hidden;
+    transition:
+      width var(--duration-settle) var(--ease-in-out),
+      margin var(--duration-settle) var(--ease-in-out),
+      opacity var(--duration-settle) var(--ease-in-out);
+  }
+  .panel {
+    width: 170px;
+  }
+  .rail[data-closed],
+  .panel[data-closed] {
+    width: 0;
+    margin-right: calc(-1 * var(--size-pane-gap));
+    opacity: 0;
+  }
+  .panel[data-closed] {
+    margin-right: 0;
+    margin-left: calc(-1 * var(--size-pane-gap));
+  }
+  .pane {
+    box-sizing: border-box;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--background);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  /* it keeps its own width while its frame changes, so its words do not wrap on the way */
+  .panel > .pane {
+    width: 170px;
+  }
+  .rail > ul {
+    width: 132px;
+  }
+  .names {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-2);
+    font: var(--type-body);
+    list-style: none;
+    white-space: nowrap;
+  }
+
+  .tabs {
+    display: flex;
+    gap: var(--space-0-5);
+  }
+  .tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: var(--size-tab);
+    padding: 0 var(--space-3);
+    color: var(--muted-foreground);
+    font: var(--type-control);
+  }
+  .tab[data-selected] {
+    color: var(--accent-foreground);
+  }
+  .tab > span:last-child {
+    position: relative;
+  }
+  .pill {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+  }
+
+  .queue {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    font: var(--type-body);
+    list-style: none;
+    overflow: hidden;
+  }
+  .queued {
+    display: flex;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    background: var(--background);
+  }
+  .queued > span:first-child {
+    color: var(--muted-foreground);
+  }
+
+  .connection {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    margin: calc(-1 * var(--space-4));
+    background: var(--sidebar);
+  }
+  .connection svg {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+  .waiting {
+    stroke: var(--agent);
+    stroke-dasharray: 3 5;
+  }
+  .waiting[data-moving] {
+    animation: flow calc(800ms * max(var(--pace), 1)) linear infinite;
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -8;
+    }
+  }
+
+  .menu {
+    width: 200px;
+    padding: var(--space-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--popover);
+    box-shadow: var(--shadow-overlay);
+    font: var(--type-body);
+    opacity: 1;
+    transform-origin: top left;
+    transition:
+      opacity var(--duration-quick) var(--ease-out),
+      scale var(--duration-quick) var(--ease-out),
+      translate var(--duration-quick) var(--ease-out);
+  }
+  .menu[data-closed] {
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 -4px;
+    visibility: hidden;
+  }
+  .menu > p {
+    margin: 0;
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .counts {
+    display: flex;
+    gap: var(--space-2);
+    font: var(--type-title);
+    font-variant-numeric: tabular-nums;
+  }
+  .digit {
+    display: inline-block;
+    height: 1lh;
+    overflow: hidden;
+  }
+  .added {
+    color: var(--diff-add);
+  }
+}
+/* view transitions draw on the page itself, outside any element */
+::view-transition-group(*) {
+  animation-duration: var(--share, 260ms);
+  animation-timing-function: var(--ease-in-out);
+}
