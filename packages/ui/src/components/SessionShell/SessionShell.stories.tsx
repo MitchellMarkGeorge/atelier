@@ -466,7 +466,7 @@ export const PanelHidden: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Open changes" }));
     await expect(canvas.getByRole("complementary", { name: "Output" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Close workspace" }));
-    await expect(canvas.queryByRole("complementary")).toBeNull();
+    await waitFor(() => expect(canvas.queryByRole("complementary")).toBeNull());
   },
 };
 

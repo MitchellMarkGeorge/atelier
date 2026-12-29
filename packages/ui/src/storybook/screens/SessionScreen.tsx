@@ -47,7 +47,11 @@ import {
 } from "../../components/MessageScroller/index.ts";
 import { PermissionMenu } from "../../components/PermissionMenu/index.ts";
 import { PlanChecklist } from "../../components/Plan/index.ts";
-import { PromptComposer, type PromptComposerProps } from "../../components/PromptComposer/index.ts";
+import {
+  PromptComposer,
+  PromptComposerTravel,
+  type PromptComposerProps,
+} from "../../components/PromptComposer/index.ts";
 import { SessionBanner, type BannerFact } from "../../components/SessionBanner/index.ts";
 import {
   SessionShell,
@@ -355,7 +359,7 @@ export function SessionScreen({
               <>
                 <SessionBanner facts={facts} />
                 <Fold open={asking !== undefined}>{asking}</Fold>
-                {field}
+                <PromptComposerTravel>{field}</PromptComposerTravel>
               </>
             }
           >

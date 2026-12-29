@@ -19,6 +19,14 @@
     min-width: 0;
     min-height: 0;
     padding: var(--size-pane-gap);
+    /* so the panel can know how wide it will be while it is still opening */
+    container-type: inline-size;
+    /* over the sidebar while it comes and goes */
+    position: relative;
+    transition: padding var(--duration-settle) var(--ease-in-out);
+  }
+  .panes[data-still] {
+    transition: none;
   }
   .shell:has(> [data-slot="sidebar"][data-state="open"]) .panes {
     padding-left: 0;
@@ -86,6 +94,38 @@
     min-height: 0;
     height: 100%;
   }
+  /*
+   * The panel opening and closing. Between them the library shares the width out by how each side
+   * grows, which cannot be animated without leaving a hole, so meanwhile the panel has a width
+   * and the conversation takes the rest. It sets these on the elements themselves, so only
+   * !important is above it. What is in the panel is as wide as it will be, or was, the whole way.
+   */
+  .panes {
+    --panel-width: calc((100cqw - var(--size-pane-gap)) * var(--panel-share));
+  }
+  [data-slot="session-main"][data-phase] {
+    flex: 1 1 0 !important;
+  }
+  /* always there, to start from. The library's own sizes make it count for nothing */
+  [data-slot="session-side"] {
+    width: var(--panel-width) !important;
+  }
+  [data-slot="session-side"][data-phase] {
+    flex: none !important;
+    transition: width var(--duration-settle) var(--ease-in-out);
+  }
+  [data-slot="session-side"][data-phase="leaving"] {
+    width: 0 !important;
+  }
+  [data-slot="session-side"][data-phase] .output {
+    flex: none;
+    width: var(--panel-width);
+  }
+  @starting-style {
+    [data-slot="session-side"][data-phase="arriving"] {
+      width: 0 !important;
+    }
+  }
   /* expanded: the composer sits under the panel, on the window */
   .expandedFooter {
     flex: none;
@@ -109,5 +149,20 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+@layer overrides {
+  /* the gap opens and closes with the panel */
+  .gap[data-phase] {
+    transition: width var(--duration-settle) var(--ease-in-out);
+  }
+  .gap[data-phase="leaving"] {
+    width: 0;
+  }
+  @starting-style {
+    .gap[data-phase="arriving"] {
+      width: 0;
+    }
   }
 }

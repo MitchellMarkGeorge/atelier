@@ -100,6 +100,14 @@
     isolation: isolate;
   }
 
+  /* something shared by two screens goes from its place in one to its place in the other */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: var(--duration-settle);
+    animation-timing-function: var(--ease-in-out);
+  }
+
   /*
    * Reduced motion, from the system or pinned with data-motion="reduce": nothing animates.
    * The duration tokens are already 0ms there (tokens.css); this also stops keyframes.

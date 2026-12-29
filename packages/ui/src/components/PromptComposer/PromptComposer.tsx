@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  ViewTransition,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { cn } from "../../lib/cn.ts";
 import { useMovingList } from "../../lib/useMovingList.ts";
@@ -209,6 +217,7 @@ export function PromptComposer({
   });
   names.current = mentions;
 
+  const content = useRef<HTMLDivElement>(null);
   const editor = useEditor({
     extensions: composerExtensions(keys, menu),
     content: toDocument(text, mentions).toJSON(),
@@ -271,7 +280,9 @@ export function PromptComposer({
   };
   const activeId = active === undefined ? undefined : menuItemId(menuId, active.id);
   useEffect(() => {
-    const field = editor.view.dom;
+    // when a screen changes in a transition this can run before the editor is on the page
+    const field = content.current?.querySelector('[role="textbox"]');
+    if (!field) return;
     if (activeId === undefined) {
       field.removeAttribute("aria-controls");
       field.removeAttribute("aria-activedescendant");
@@ -279,11 +290,12 @@ export function PromptComposer({
       field.setAttribute("aria-controls", menuId);
       field.setAttribute("aria-activedescendant", activeId);
     }
-  }, [editor, activeId, menuId]);
+  }, [activeId, menuId]);
 
   const submit = () => {
-    if (!hasText) return;
-    onSubmit?.(text);
+    // what the editor last said, which may be a letter ahead of what was last drawn
+    if (written.current.trim() === "") return;
+    onSubmit?.(written.current);
     editor.commands.clearContent(true);
   };
   const busy = agentState !== undefined && agentState !== "idle";
@@ -365,7 +377,7 @@ export function PromptComposer({
         )}
         {queue}
         {above !== undefined && <div className={styles.above}>{above}</div>}
-        <EditorContent editor={editor} className={styles.editor} />
+        <EditorContent innerRef={content} editor={editor} className={styles.editor} />
         <div className={styles.bar}>
           <div className={styles.start}>{start}</div>
           {note !== undefined && <span className={styles.note}>{note}</span>}
@@ -394,6 +406,19 @@ export function PromptComposerTray({
       {children}
       <div className={styles.where}>{where}</div>
     </div>
+  );
+}
+
+/**
+ * Put it round the message box on Home and round the one in a session: when a session starts
+ * from Home, the box goes from the middle of the page to the bottom, because it is the same box.
+ * The change of screen has to be inside React's `startTransition`. One on a screen at most.
+ */
+export function PromptComposerTravel({ children }: { children: ReactNode }) {
+  return (
+    <ViewTransition name="atelier-message-box" default="none" share="auto">
+      {children}
+    </ViewTransition>
   );
 }
 

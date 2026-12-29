@@ -224,6 +224,35 @@ export const Alone: Story = {
   },
 };
 
+/**
+ * The panel and the sidebar close and open again. The conversation is the same one throughout,
+ * the panel comes back as wide as it was left, and the sidebar stays away until it is wanted.
+ */
+export const PanesClosingAndOpening: Story = {
+  render: () => <SessionScreen {...alone} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const conversation = canvas.getByRole("main", { name: "Conversation" });
+    const panel = () => canvas.queryByRole("complementary", { name: "Output" });
+    canvas.getByRole("separator", { name: "Resize the conversation and the panel" }).focus();
+    await userEvent.keyboard("{ArrowRight}");
+    const width = Math.round(panel()?.getBoundingClientRect().width ?? 0);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Close workspace" }));
+    await waitFor(() => expect(panel()).toBeNull());
+    await userEvent.click(canvas.getByRole("button", { name: "Open workspace" }));
+    await waitFor(() =>
+      expect(Math.abs((panel()?.getBoundingClientRect().width ?? 0) - width)).toBeLessThan(3),
+    );
+
+    await userEvent.click(canvas.getByRole("button", { name: /^Hide sidebar/ }));
+    await waitFor(() => expect(canvas.queryByRole("navigation", { name: "Sessions" })).toBeNull());
+    await expect(canvas.getByRole("main", { name: "Conversation" })).toBe(conversation);
+    await userEvent.click(canvas.getByRole("button", { name: /^Show sidebar/ }));
+    await waitFor(() => expect(canvas.getByRole("navigation", { name: "Sessions" })).toBeVisible());
+  },
+};
+
 /** The first prompt has just been sent, and nothing has changed yet. */
 export const JustStarted: Story = {
   render: () => (
