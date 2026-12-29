@@ -11,7 +11,9 @@ describe("what the adapter declares", () => {
     const report = Report.parse(JSON.parse(await readFile(file, "utf8")));
 
     expect(mismatches(report)).toEqual([]);
-    const seen = Object.entries(report.abilities).map(([ability, line]) => [ability, line.works]);
-    expect(Object.fromEntries(seen)).toEqual(CAPABILITIES);
+    const unknown = Object.entries(report.abilities).filter(([, line]) => line.works === undefined);
+    // These two need a personal sign-in, and the report was made with a token.
+    expect(unknown.map(([ability]) => ability)).toEqual(["accountDetails", "planLimits"]);
+    expect(Object.keys(report.abilities)).toEqual(Object.keys(CAPABILITIES));
   });
 });

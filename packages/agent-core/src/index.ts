@@ -1,5 +1,6 @@
 export type {
   Ability,
+  Account,
   Action,
   AgentAdapter,
   AgentInfo,
@@ -7,7 +8,10 @@ export type {
   Capabilities,
   ContextMarker,
   Decision,
+  Limit,
   McpServer,
+  SavedEntry,
+  SavedSession,
   ServerStatus,
   StartOptions,
   Verdict,

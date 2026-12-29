@@ -163,6 +163,39 @@
       "declared": true,
       "works": true,
       "observed": "It could read a file, and could not write one, run a command or reach a local address."
+    },
+    "signInStatus": {
+      "declared": true,
+      "works": true,
+      "observed": "It said that someone is signed in, and how."
+    },
+    "accountDetails": {
+      "declared": true,
+      "observed": "The probe could not say: this sign-in names no person. Try it on a personal sign-in"
+    },
+    "planLimits": {
+      "declared": true,
+      "observed": "The probe could not say: this sign-in has no limits to report. Try it on a personal plan"
+    },
+    "limitEvents": {
+      "declared": true,
+      "works": true,
+      "observed": "A turn said where the person stands against a limit."
+    },
+    "apiKey": {
+      "declared": true,
+      "works": true,
+      "observed": "With a made-up key the turn failed, so the key was used and not the sign-in, and the key was shown as paying."
+    },
+    "savedSessions": {
+      "declared": true,
+      "works": true,
+      "observed": "A finished conversation was listed with its folder, and its prompt and reply could be read."
+    },
+    "openElsewhere": {
+      "declared": true,
+      "works": true,
+      "observed": "A conversation was marked as open while a program had it, and not once it was closed."
     }
   }
 }

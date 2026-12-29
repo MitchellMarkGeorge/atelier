@@ -9,3 +9,4 @@ coverage/
 !.env.example
 storybook-static/
 owner-results.json
+owner-abilities.txt

@@ -1,6 +1,5 @@
 import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
-import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
@@ -39,7 +38,6 @@ export interface Finding {
 
 export interface Probe {
   readonly id: string;
-  readonly group: "own" | "accounts" | "import";
   /** The question, as the plan asks it. */
   readonly question: string;
   run(context: Context): Promise<Finding>;
@@ -105,12 +103,6 @@ export interface Context {
   open(options: OpenOptions): Live;
   /** Cleans a session and keeps it under `recordings/`, when recording is on. */
   record(name: string, messages: unknown[]): Promise<void>;
-  /** Runs a program and returns what it printed, whether or not it failed. */
-  exec(
-    command: string,
-    args: string[],
-    options?: { cwd?: string; env?: Record<string, string> },
-  ): Promise<{ stdout: string; stderr: string; code: number }>;
   /** Cleans a value the way a recording is cleaned, for evidence that is printed. */
   clean(value: unknown): unknown;
   /**
@@ -135,33 +127,9 @@ function sessionIdOf(message: unknown): string | undefined {
   return undefined;
 }
 
-/** What Node reports when a program it ran failed. */
-const Failure = z.looseObject({
-  stdout: z.string().optional(),
-  stderr: z.string().optional(),
-  code: z.number().optional(),
-});
-
 function describe(error: unknown): string {
   return error instanceof Error ? error.message : JSON.stringify(error);
 }
-
-const exec: Context["exec"] = async (command, args, options = {}) => {
-  try {
-    const { stdout, stderr } = await run(command, args, {
-      cwd: options.cwd,
-      env: agentEnvironment(process.env, options.env),
-    });
-    return { stdout, stderr, code: 0 };
-  } catch (error) {
-    const failure = Failure.safeParse(error);
-    return {
-      stdout: failure.data?.stdout ?? "",
-      stderr: failure.data?.stderr ?? describe(error),
-      code: failure.data?.code ?? 1,
-    };
-  }
-};
 
 export async function createContext(input: {
   program: Program;
@@ -311,17 +279,16 @@ export async function createContext(input: {
     model: input.model,
     folder,
     open,
-    exec,
     clean,
     async repository(name, files = {}) {
       const path = await folder(name);
-      await exec("git", ["init", "--quiet", "--initial-branch=main", path]);
+      await run("git", ["init", "--quiet", "--initial-branch=main", path]);
       for (const [file, content] of Object.entries({ "README.md": `# ${name}\n`, ...files })) {
         await mkdir(dirname(join(path, file)), { recursive: true });
         await writeFile(join(path, file), content);
       }
-      await exec("git", ["-C", path, "add", "--all"]);
-      await exec("git", [
+      await run("git", ["-C", path, "add", "--all"]);
+      await run("git", [
         "-C",
         path,
         "-c",
@@ -351,19 +318,4 @@ export async function createContext(input: {
       });
     },
   };
-}
-
-/** Waits until `check` is true, looking every 50 milliseconds, for at most `limit` milliseconds. */
-export async function until(check: () => boolean, limit = 60_000): Promise<boolean> {
-  const end = Date.now() + limit;
-  while (Date.now() < end) {
-    if (check()) return true;
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
-  return check();
-}
-
-/** The port a server is listening on. */
-export function portOf(address: string | AddressInfo | null): number {
-  return typeof address === "object" && address !== null ? address.port : 0;
 }

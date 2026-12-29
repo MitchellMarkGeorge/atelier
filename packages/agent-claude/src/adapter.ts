@@ -21,10 +21,12 @@ import type {
 import type { AgentEvent } from "@atelier/protocol";
 import { z } from "zod";
 
+import { KEY_VARIABLE, readAccount, readLimits } from "./account.ts";
 import { channel } from "./channel.ts";
 import { agentEnvironment } from "./environment.ts";
 import { normaliser } from "./normalise.ts";
 import type { Program } from "./program.ts";
+import { readSaved, savedSessions } from "./sessions.ts";
 
 /**
  * What Claude Code can do by itself. `abilities.json` holds what the probes in
@@ -67,6 +69,13 @@ export const CAPABILITIES: Capabilities = {
   sandboxFileTools: false,
   sandboxPerTurn: true,
   readOnly: true,
+  signInStatus: true,
+  accountDetails: true,
+  planLimits: true,
+  limitEvents: true,
+  apiKey: true,
+  savedSessions: true,
+  openElsewhere: true,
 };
 
 /** Claude Code asks these through a permission request, but they are not requests to act. */
@@ -197,6 +206,10 @@ export function claudeAdapter(options: ClaudeAdapterOptions): AgentAdapter {
       instructionFile: "CLAUDE.md",
     }),
     capabilities: () => CAPABILITIES,
+    account: (key) => readAccount(options, key?.apiKey),
+    limits: () => readLimits(options),
+    saved: savedSessions,
+    readSaved,
     start: (start) => Promise.resolve(startSession(options, start)),
   };
 }
@@ -266,6 +279,7 @@ function startSession(options: ClaudeAdapterOptions, start: StartOptions): Agent
       pathToClaudeCodeExecutable: options.program.path,
       env: agentEnvironment(process.env, {
         ...options.environment,
+        ...(start.apiKey === undefined ? {} : { [KEY_VARIABLE]: start.apiKey }),
         // Reads the instruction file of each repository and not only of the folder above them.
         ...(start.repositories === undefined
           ? {}

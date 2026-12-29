@@ -36,6 +36,13 @@ Made by `pnpm abilities:table` from the `abilities.json` of each agent package. 
 | Its own file tools can be kept out of the same folder                      | no          |
 | The sandbox can be on for one turn and off for the next                    | yes         |
 | Can be started so it cannot write, run or connect                          | yes         |
+| Says whether someone is signed in, and how                                 | yes         |
+| Names the person who is signed in, and their plan                          | not known   |
+| Says how much of a plan is used, without starting a turn                   | not known   |
+| Says during a turn how close a limit is                                    | yes         |
+| An API key can pay in place of the sign-in, and is shown as paying         | yes         |
+| Its own saved conversations can be listed and read                         | yes         |
+| Says when a saved conversation is open in another program                  | yes         |
 
 Claude Code was tried at version 2.1.358 on linux.
 
@@ -45,3 +52,5 @@ Claude Code was tried at version 2.1.358 on linux.
 - Claude Code, repositoryHooks: Of two repositories, it ran the hooks of 0 and started the servers of 0.
 - Claude Code, pipedFailures: A command that failed before a pipe was reported as passed.
 - Claude Code, sandboxFileTools: With permissions skipped, its file tools read and changed files in the closed folder.
+- Claude Code, accountDetails: The probe could not say: this sign-in names no person. Try it on a personal sign-in
+- Claude Code, planLimits: The probe could not say: this sign-in has no limits to report. Try it on a personal plan

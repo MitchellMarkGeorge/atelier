@@ -3,8 +3,7 @@
  * rests on. Every test spends tokens, so prompts are tiny.
  *
  *   pnpm --filter @atelier/agent-claude probe                 every test
- *   pnpm --filter @atelier/agent-claude probe accounts        one group
- *   pnpm --filter @atelier/agent-claude probe accounts.usage  one test
+ *   pnpm --filter @atelier/agent-claude probe own.deny-write  one test
  *   pnpm --filter @atelier/agent-claude probe owner           the tests that need a person's own computer
  *
  *   --record        keep each test's session, cleaned, under recordings/
@@ -19,27 +18,15 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import { MINIMUM_VERSION, findProgram } from "../program.ts";
-import { accounts } from "./accounts.ts";
 import { createContext } from "./harness.ts";
 import type { Finding, Probe } from "./harness.ts";
 import { own } from "./own.ts";
-import { saved } from "./saved.ts";
 import { quietKnownWarning } from "./warning.ts";
 
-const PROBES: Probe[] = [...own, ...accounts, ...saved];
+const PROBES: Probe[] = own;
 
-/**
- * The questions a cloud machine cannot answer: a personal sign-in and its
- * limits, the macOS sandbox, and sessions saved by older versions.
- */
-const OWNER = [
-  "accounts.auth-status",
-  "accounts.initialize",
-  "accounts.usage",
-  "accounts.rate-limit",
-  "import.versions",
-  "import.open-elsewhere",
-];
+/** The questions that need a computer someone works on, with a history and a terminal. */
+const OWNER = ["own.old-sessions", "own.terminal"];
 
 function print(line: string): void {
   process.stdout.write(`${line}\n`);
@@ -64,7 +51,6 @@ async function main(): Promise<number> {
     (probe) =>
       positionals.length === 0 ||
       positionals.includes(probe.id) ||
-      positionals.includes(probe.group) ||
       (positionals.includes("owner") && OWNER.includes(probe.id)),
   );
   if (values.list) {

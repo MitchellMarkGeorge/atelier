@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 
 import type { Ability, StartOptions } from "@atelier/agent-core";
 
+import { accountProbes } from "./account.ts";
 import { Inconclusive, until } from "./drive.ts";
 import type { DriveOptions } from "./drive.ts";
 import { held } from "./held.ts";
@@ -67,6 +68,7 @@ const answerBlue: DriveOptions["onEvent"] = (event, session) => {
 
 /** Every probe asks one question, through the adapter interface alone. */
 export const PROBES: Readonly<Record<Ability, Probe>> = {
+  ...accountProbes,
   ...held,
   ...project,
   ...serverProbes,

@@ -40,6 +40,13 @@ export const ABILITIES = {
   sandboxFileTools: "Its own file tools can be kept out of the same folder",
   sandboxPerTurn: "The sandbox can be on for one turn and off for the next",
   readOnly: "Can be started so it cannot write, run or connect",
+  signInStatus: "Says whether someone is signed in, and how",
+  accountDetails: "Names the person who is signed in, and their plan",
+  planLimits: "Says how much of a plan is used, without starting a turn",
+  limitEvents: "Says during a turn how close a limit is",
+  apiKey: "An API key can pay in place of the sign-in, and is shown as paying",
+  savedSessions: "Its own saved conversations can be listed and read",
+  openElsewhere: "Says when a saved conversation is open in another program",
 } as const;
 
 export type Ability = keyof typeof ABILITIES;
@@ -116,6 +123,8 @@ export interface StartOptions {
   readonly holdServers?: readonly string[];
   /** Start with nothing that can write, run a command or connect anywhere. */
   readonly readOnly?: boolean;
+  /** Pay with this key in place of the sign-in. */
+  readonly apiKey?: string;
   /** Receives each of the agent's own messages as it arrives, for recording. */
   readonly trace?: (message: unknown) => void;
 }
@@ -157,10 +166,56 @@ export interface AgentInfo {
   readonly instructionFile: string;
 }
 
+/** Who the agent works for. Anything an agent does not say is left out. */
+export interface Account {
+  /** Whether a sign-in or a key is set up. It does not say that it works. */
+  readonly signedIn: boolean;
+  /** The agent's own word for how, such as a token or a key. */
+  readonly method?: string;
+  /** What pays for a turn. */
+  readonly payer?: "sign-in" | "key";
+  readonly email?: string;
+  readonly organization?: string;
+  readonly plan?: string;
+}
+
+/** One limit of a plan. */
+export interface Limit {
+  /** Which limit this is, in the agent's own words. */
+  readonly window: string;
+  /** How much is used, from 0 to 1. */
+  readonly used: number;
+  /** When it starts again, as an ISO date. */
+  readonly resetsAt?: string;
+}
+
+/** A conversation the agent keeps on this computer, whoever started it. */
+export interface SavedSession {
+  readonly id: string;
+  readonly folder?: string;
+  /** Its name, or the start of its first prompt. */
+  readonly title?: string;
+  /** Milliseconds since 1970. */
+  readonly changedAt: number;
+  /** A running program has it open. Carrying it on now would mix two conversations. */
+  readonly open: boolean;
+}
+
+export type SavedEntry =
+  | { readonly kind: "prompt"; readonly text: string }
+  | { readonly kind: "event"; readonly event: AgentEvent };
+
 /** The only code that knows a specific agent implements this. */
 export interface AgentAdapter {
   info(): AgentInfo;
   capabilities(): Capabilities;
+  /** Who would be working if a session started now, with this key when given. */
+  account(options?: { readonly apiKey?: string }): Promise<Account>;
+  /** The limits of the plan. `undefined` when this sign-in has none to report. */
+  limits(): Promise<readonly Limit[] | undefined>;
+  /** The conversations saved for a folder, or all of them. */
+  saved(folder?: string): Promise<readonly SavedSession[]>;
+  readSaved(session: Pick<SavedSession, "id" | "folder">): Promise<readonly SavedEntry[]>;
   /** Throws `Unsupported` when an option needs an ability the agent does not have. */
   start(options: StartOptions): Promise<AgentSession>;
 }

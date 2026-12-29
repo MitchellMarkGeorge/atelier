@@ -27,14 +27,13 @@ With `--save` it rewrites `abilities.json`; run `pnpm abilities:table` after it.
 
 ## Questions about Claude Code alone
 
-The second script asks about accounts, limits and saved sessions, and about two settings no other agent has.
+The second script has the few questions no other agent could be asked: two about its own features and settings, and two about the computer it is on.
 
 The script asks the installed Claude Code the questions Atelier's design rests on, and prints an answer to each: `yes`, `no`, `partly`, `needs-owner` (it needs the owner's own computer), or `unanswered` (the test itself could not run).
 
 ```bash
 pnpm --filter @atelier/agent-claude probe --list
-pnpm --filter @atelier/agent-claude probe accounts
-pnpm --filter @atelier/agent-claude probe accounts.usage --json out.json
+pnpm --filter @atelier/agent-claude probe own.deny-write --json out.json
 ```
 
 Every test sends real prompts, so it spends tokens. Prompts are tiny and use a small model unless `--model` says otherwise. Each test works in a new temporary folder and never in this repository.
@@ -48,18 +47,17 @@ The script never signs in or out and never changes Claude Code's settings. When 
 Some questions cannot be answered on a cloud machine: what a personal sign-in reports about the plan and its limits, the macOS sandbox, sessions saved by older versions, and a session open in a terminal. To answer them:
 
 1. Sign in to Claude Code as you normally do, with your Pro or Max plan. Check `claude --version` is 2.1.349 or later.
-2. Open `claude` in a terminal in any folder and leave it open. This is the session the last test looks for.
+2. Open `claude` in a terminal in any folder, send it one prompt and leave it open. The last command looks for it.
 3. In this repository, run:
 
    ```bash
    pnpm install
+   pnpm --filter @atelier/agent-claude abilities > owner-abilities.txt
    pnpm --filter @atelier/agent-claude probe owner --json owner-results.json
    ```
 
-4. Run `pnpm --filter @atelier/agent-claude abilities` too. On a Mac this says whether the sandbox behaves as it does on Linux.
-
-5. Send back `packages/agent-claude/owner-results.json` and what both commands printed.
+4. Send back `owner-abilities.txt` from the top of the repository, and `packages/agent-claude/owner-results.json`. Read them first.
 
 It takes about two minutes and sends about fifty short prompts on a small model. On Linux the sandbox tests need `bubblewrap` and `socat` installed; on macOS they need nothing.
 
-The file holds answers and the names of fields, not their values: no email, no organization and no session text. Ids and your home folder are replaced before it is written. The plan's name (`subscriptionType`) and the sign-in method are kept, because they are the answer. Read the file before you send it.
+Neither file holds your email, your organization or the text of your sessions: only answers, which fields came back, how you are signed in, and versions of Claude Code.

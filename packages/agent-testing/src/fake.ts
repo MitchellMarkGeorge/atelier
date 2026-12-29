@@ -61,6 +61,13 @@ const NOTHING: Capabilities = {
   sandboxFileTools: false,
   sandboxPerTurn: false,
   readOnly: false,
+  signInStatus: false,
+  accountDetails: false,
+  planLimits: false,
+  limitEvents: false,
+  apiKey: false,
+  savedSessions: false,
+  openElsewhere: false,
 };
 
 /**
@@ -139,6 +146,10 @@ export function fakeAgent(fake: FakeOptions): AgentAdapter {
       ...NOTHING,
       ...Object.fromEntries(fake.declares.map((name) => [name, true])),
     }),
+    account: () => Promise.resolve({ signedIn: false }),
+    limits: () => Promise.resolve(undefined),
+    saved: () => Promise.resolve([]),
+    readSaved: () => Promise.resolve([]),
     start: async (options) => start(options),
   };
 }
