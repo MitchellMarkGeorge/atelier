@@ -49,20 +49,29 @@ const width = (name: string, pixels: number) => ({
   type: "desktop" as const,
 });
 
+/** Something that opened or closed is still fading. */
+function fading(): boolean {
+  if (document.querySelector("[data-ending-style]")) return true;
+  return [...document.querySelectorAll('[role$="dialog"], [role="menu"], [role="listbox"]')].some(
+    (popup) => getComputedStyle(popup).opacity !== "1",
+  );
+}
+
 /**
- * What a story closed at its end is still fading out, with its focus guards on the page. The
- * accessibility check runs after this, so it waits until that is gone, for a second at most.
+ * A story may end while what it opened or closed is still fading. The accessibility check runs
+ * after this. It excuses a dialog's focus guards only while it can see the dialog, and one that
+ * has just begun to appear is still at no opacity. So this waits, for a second at most.
  */
-async function nothingClosing() {
+async function settled() {
   const deadline = performance.now() + 1000;
-  while (document.querySelector("[data-ending-style]") && performance.now() < deadline) {
+  while (fading() && performance.now() < deadline) {
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
 }
 
 const preview: Preview = {
   decorators: [withApp, withMotion, withTheme],
-  afterEach: nothingClosing,
+  afterEach: settled,
   globalTypes: {
     theme: {
       description: "Colour theme",
