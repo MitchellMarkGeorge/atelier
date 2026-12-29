@@ -26,17 +26,7 @@ import {
 } from "../DropdownMenu/index.ts";
 import { Field, FieldDescription, FieldLabel } from "../Field/index.ts";
 import { Icon } from "../Icon/index.ts";
-import {
-  Add,
-  Choose,
-  Hide,
-  Key,
-  More,
-  Problem,
-  Ready,
-  Reveal,
-  ThisComputer,
-} from "../Icon/icons.ts";
+import { Add, Hide, Key, More, Problem, Ready, Reveal, ThisComputer } from "../Icon/icons.ts";
 import { Input } from "../Input/index.ts";
 import {
   InputGroup,
@@ -44,8 +34,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "../InputGroup/index.ts";
-import { Popover, PopoverContent, PopoverTrigger } from "../Popover/index.ts";
-import { PickerMenu } from "../RepoPicker/PickerMenu.tsx";
+import { SearchSelect } from "../RepoPicker/SearchSelect.tsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../Select/index.ts";
 import { StatusDot } from "../StatusDot/index.ts";
 import { Switch } from "../Switch/index.ts";
@@ -397,10 +386,14 @@ function AddForm({
       <div className={styles.model}>
         <span className={styles.label}>Model</span>
         <div className={styles.beside}>
-          <ModelPicker
-            models={models}
-            model={draft.model}
-            onModelChange={(model) => change({ model })}
+          <SearchSelect
+            label="Model"
+            options={models}
+            value={draft.model}
+            placeholder="Choose a model"
+            search="Find a model"
+            empty="No models match."
+            onValueChange={(model) => change({ model })}
           />
           <Button
             variant="ghost"
@@ -487,58 +480,6 @@ function Receives({ name, local }: { name: string | undefined; local: boolean })
       <h3>{heading}</h3>
       {body}
     </section>
-  );
-}
-
-/** A service can have hundreds of models, so the list is searched. */
-function ModelPicker({
-  models,
-  model,
-  onModelChange,
-}: {
-  models: readonly string[];
-  model: string;
-  onModelChange: (model: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const shown = model === "" ? "Choose a model" : model;
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        render={
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={models.length === 0}
-            aria-label={`Model: ${shown}`}
-            className={cn(styles.picker)}
-          />
-        }
-      >
-        <span className={styles.chosen}>{shown}</span>
-        <Icon icon={Choose} size={14} />
-      </PopoverTrigger>
-      <PopoverContent align="start" aria-label="Model" className={cn(styles.popover)}>
-        <PickerMenu
-          search="Find a model"
-          empty="No models match."
-          groups={[
-            {
-              value: "Models",
-              items: models.map((item) => ({
-                id: item,
-                label: item,
-                chosen: item === model,
-                onChoose: () => {
-                  onModelChange(item);
-                  setOpen(false);
-                },
-              })),
-            },
-          ]}
-        />
-      </PopoverContent>
-    </Popover>
   );
 }
 

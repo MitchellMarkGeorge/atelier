@@ -40,11 +40,6 @@
   .spacer {
     flex: 1;
   }
-  .chosen {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
   .result {
     display: flex;
     align-items: center;
@@ -86,13 +81,5 @@
   .service {
     width: fit-content;
     min-width: 180px;
-  }
-  .picker {
-    min-width: 0;
-    max-width: 200px;
-  }
-  .popover {
-    width: 280px;
-    padding: 0;
   }
 }
