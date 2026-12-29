@@ -105,10 +105,6 @@
   .removed {
     color: var(--diff-remove);
   }
-  .owned {
-    position: relative;
-    display: inline-flex;
-  }
 
   .words {
     position: absolute;
@@ -137,15 +133,6 @@
 }
 
 @layer overrides {
-  .owner {
-    position: absolute;
-    right: -5px;
-    bottom: -5px;
-    width: 14px;
-    height: 14px;
-    box-shadow: 0 0 0 1.5px var(--card);
-    font-size: 6px;
-  }
   .verdict {
     margin-left: auto;
   }

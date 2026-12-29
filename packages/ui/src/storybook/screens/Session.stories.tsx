@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { ChangedFiles } from "../../components/ChangedFiles/index.ts";
 import { AgentStatus } from "../../components/AgentStatus/index.ts";
 import { AgentMark } from "../../components/AgentPicker/index.ts";
 import { Avatar } from "../../components/Avatar/index.ts";
@@ -109,7 +110,7 @@ function Theirs({ person, time, children }: { person: Person; time: string; chil
 function FirstTurn({ open: startOpen = false, mark = true }: { open?: boolean; mark?: boolean }) {
   const [open, setOpen] = useState(startOpen);
   return (
-    <Turn {...(mark ? { mark: <AgentMark name="Claude" /> } : {})}>
+    <Turn {...(mark ? { mark: <AgentMark name="Claude" owner={SAM} /> } : {})}>
       <TurnSummary expanded={open} onClick={() => setOpen(!open)}>
         Worked 2m 14s · 9 steps · 3 files {diffCount(86, 4)} · 21k tokens
       </TurnSummary>
@@ -124,6 +125,14 @@ function FirstTurn({ open: startOpen = false, mark = true }: { open?: boolean; m
         I added `EmptyCart` and used it on the cart page and in the mini-cart, so both show the same
         empty state. It reuses the basket illustration from the wishlist.
       </Markdown>
+      <ChangedFiles
+        files={[
+          { path: "src/cart/CartPage.tsx", added: 1, removed: 1 },
+          { path: "src/cart/EmptyCart.tsx", added: 11, removed: 0, kind: "new" },
+          { path: "src/cart/EmptyCart.test.tsx", added: 74, removed: 3 },
+        ]}
+        tests={{ command: "pnpm test cart", passed: true, durationMs: 9000 }}
+      />
     </Turn>
   );
 }
@@ -294,6 +303,10 @@ const thirdTurn = {
 const together: SessionScreenProps = {
   viewer: SAM,
   people: [SAM, MAYA, NOOR],
+  agents: [
+    { name: "Claude", owner: SAM },
+    { name: "Design review", owner: MAYA },
+  ],
   sidebar: { inbox: 1 },
   files: withComment,
   turns: [firstTurn, thirdTurn],
@@ -334,7 +347,7 @@ const together: SessionScreenProps = {
     >
       Make the empty-cart button secondary and change its label, as Maya’s comment says.
     </Mine>,
-    <Turn key="live" mark={<AgentMark name="Claude" />}>
+    <Turn key="live" mark={<AgentMark name="Claude" owner={SAM} />}>
       <Steps>
         <TimelineStep
           kind="change"
@@ -408,7 +421,7 @@ function Waiting() {
         <Mine key="push" meta={<CheckpointMarker number={4} time="10:31" onRollBack={() => {}} />}>
           Commit this and push it.
         </Mine>,
-        <Turn key="live" mark={<AgentMark name="Claude" />}>
+        <Turn key="live" mark={<AgentMark name="Claude" owner={SAM} />}>
           <Steps>
             <TimelineStep kind="command" verb="Ran" target="git status" meta="1s" />
             <TimelineStep

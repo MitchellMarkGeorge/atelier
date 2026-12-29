@@ -37,10 +37,7 @@ export function SharedSessionPicture({ className }: { className?: string }) {
           </p>
         </div>
         <div className={styles.said}>
-          <span className={styles.agent}>
-            <AgentMark name="Claude" />
-            <Avatar name="Sam Okafor" presence={1} size="sm" decorative className={cn(styles.of)} />
-          </span>
+          <AgentMark name="Claude" owner={{ name: "Sam Okafor", presence: 1 }} />
           <p className={styles.worked}>
             <Icon icon={Submenu} size={14} />
             Worked 2m 14s · 9 steps · 3 files <span className={styles.added}>+108</span>

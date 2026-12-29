@@ -60,10 +60,6 @@
     border-radius: var(--radius-lg);
     background: var(--muted);
   }
-  .agent {
-    position: relative;
-    display: inline-flex;
-  }
   .worked {
     display: flex;
     align-items: center;
@@ -110,17 +106,5 @@
   .fixed > svg {
     margin-left: auto;
     color: var(--success);
-  }
-}
-
-@layer overrides {
-  /* whose agent it is, on its corner */
-  .of {
-    position: absolute;
-    right: calc(-1 * var(--space-1));
-    bottom: calc(-1 * var(--space-1));
-    width: 14px;
-    height: 14px;
-    font-size: 7px;
   }
 }

@@ -1,6 +1,11 @@
 // The session screen, put together from the package's own components for the whole-screen stories.
 import { useState, type ReactNode } from "react";
-import { AgentMark, AgentPicker } from "../../components/AgentPicker/index.ts";
+import {
+  AgentMark,
+  AgentPicker,
+  AgentStack,
+  type StackedAgent,
+} from "../../components/AgentPicker/index.ts";
 import {
   AppSidebar,
   type SidebarProject,
@@ -11,7 +16,6 @@ import { Button, IconButton } from "../../components/Button/index.ts";
 import { ContextStrip } from "../../components/ContextStrip/index.ts";
 import { DiffView, type DiffFileData } from "../../components/DiffView/index.ts";
 import { EmptyState } from "../../components/EmptyState/index.ts";
-import { Icon } from "../../components/Icon/index.ts";
 import {
   Add,
   AddPerson,
@@ -28,7 +32,6 @@ import {
   Share,
   Shrink,
   Tests,
-  TrustEdit,
   Worklog as WorklogIcon,
 } from "../../components/Icon/icons.ts";
 import { IntegrationChip } from "../../components/IntegrationChip/index.ts";
@@ -41,6 +44,7 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from "../../components/MessageScroller/index.ts";
+import { PermissionMenu } from "../../components/PermissionMenu/index.ts";
 import { PlanChecklist } from "../../components/Plan/index.ts";
 import { PromptComposer, type PromptComposerProps } from "../../components/PromptComposer/index.ts";
 import { SessionBanner, type BannerFact } from "../../components/SessionBanner/index.ts";
@@ -128,6 +132,8 @@ export interface SessionScreenProps {
   summary?: PanelTab;
   tab?: string;
   panel?: PanelState;
+  /** other people's agents and the owner's, in a shared session */
+  agents?: readonly StackedAgent[];
   /** where the review stands, after the title: a `ReviewPill` */
   review?: ReactNode;
   ready?: boolean;
@@ -156,6 +162,7 @@ export function SessionScreen({
   summary,
   tab: firstTab = "changes",
   panel: firstPanel = "shown",
+  agents = [],
   review,
   ready = false,
   onShare,
@@ -272,10 +279,7 @@ export function SessionScreen({
             onStop: () => {},
             below: (
               <>
-                <Button variant="ghost" size="sm">
-                  <Icon icon={TrustEdit} />
-                  Allow edits
-                </Button>
+                <PermissionMenu mode="edits" />
                 <UsageReadout {...usage} />
               </>
             ),
@@ -317,6 +321,7 @@ export function SessionScreen({
                 <TopBarSpacer />
                 {review}
                 {shared && <AvatarStack people={people} />}
+                {agents.length > 0 && <AgentStack agents={agents} />}
                 <IconButton
                   icon={shared ? (owner ? AddPerson : Share) : OnlyYou}
                   label={shared ? `Share, ${people.length} people here` : "Share, only you for now"}
