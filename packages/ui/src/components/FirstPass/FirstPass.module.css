@@ -1,0 +1,156 @@
+/* The first pass: a fresh agent reads the change before a person is asked. */
+@layer components {
+  .bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--input);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    box-shadow: var(--shadow-lifted);
+  }
+  .bar > .words {
+    flex: 1 1 200px;
+  }
+  .words {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .name {
+    font: var(--type-control);
+  }
+  .quiet,
+  .note {
+    margin: 0;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .note {
+    display: flex;
+    gap: var(--space-2);
+    max-width: 280px;
+    padding: var(--space-1) var(--space-2);
+  }
+  .note > svg {
+    flex: none;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .title {
+    font: var(--type-title);
+  }
+  .list {
+    margin: 0;
+  }
+  .finding + .finding {
+    border-top: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .row {
+    display: flex;
+    gap: var(--space-2);
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    font: var(--type-body);
+    text-align: left;
+    cursor: pointer;
+  }
+  .row:hover {
+    background: var(--muted);
+  }
+  .row:focus-visible {
+    outline-offset: -2px;
+  }
+  .row > svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--muted-foreground);
+  }
+  .finding[data-state="fixed"] .row > svg:first-child {
+    color: var(--success);
+  }
+  /* as wide as an icon, on the title's line */
+  .dot {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 16px;
+    height: 20px;
+  }
+  .where {
+    flex: none;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    line-height: 20px;
+  }
+
+  .choice {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+  .body {
+    font: var(--type-body);
+  }
+  .option {
+    display: flex;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+  }
+  .option > :first-child {
+    margin-top: 2px;
+  }
+  .option:hover {
+    background: var(--muted);
+  }
+  .option:has([data-checked]) {
+    border-color: var(--primary);
+  }
+  .foot {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    border-top: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@layer overrides {
+  .card {
+    gap: 0;
+    overflow: hidden;
+  }
+  /* two lines, so it is as tall as they need */
+  .item {
+    height: auto;
+    padding-block: var(--space-1);
+  }
+}

@@ -36,6 +36,19 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** With the first pass, on by default here: the button says what will happen first. */
+export const CheckedFirst: Story = {
+  args: { checkFirst: true },
+  play: async ({ args }) => {
+    const dialog = within(await screen.findByRole("dialog"));
+    await userEvent.click(dialog.getByRole("checkbox", { name: /Jonas Weber/ }));
+    await userEvent.click(dialog.getByRole("button", { name: "Check, then ask Jonas" }));
+    await expect(args.onAsk).toHaveBeenCalledWith(expect.objectContaining({ check: true }));
+    await userEvent.click(dialog.getByRole("switch", { name: /Check it first/ }));
+    await expect(dialog.getByRole("button", { name: "Ask Jonas to review" })).toBeEnabled();
+  },
+};
+
 /** The button names who is asked. */
 export const Asking: Story = {
   play: async ({ args }) => {
