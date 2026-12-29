@@ -27,6 +27,12 @@
     border-radius: var(--radius-full);
     font-size: var(--text-caption);
   }
+  .card {
+    width: 340px;
+    max-width: var(--available-width);
+    gap: 0;
+    padding: var(--space-1);
+  }
   .menu {
     width: max-content;
     max-width: min(400px, 100vw - 2 * var(--space-4));
