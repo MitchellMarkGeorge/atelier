@@ -43,16 +43,7 @@ export function Welcome({ onGetStarted, className }: WelcomeProps) {
         </div>
         <div className={cn(styles.piece, styles.answers)}>
           <p className={styles.who}>
-            <span className={styles.owned}>
-              <AgentMark name="Design review" />
-              <Avatar
-                name="Maya Lindqvist"
-                presence={2}
-                size="sm"
-                decorative
-                className={cn(styles.owner)}
-              />
-            </span>
+            <AgentMark name="Design review" owner={{ name: "Maya Lindqvist", presence: 2 }} />
             Design review
             <span className={styles.quiet}>Maya’s agent</span>
           </p>

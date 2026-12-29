@@ -12,6 +12,7 @@
     --stack-surface: var(--background);
     /* the empty part moves the window in the desktop app */
     -webkit-app-region: drag;
+    container-type: inline-size;
   }
   .bar[data-hairline] {
     border-bottom: 1px solid var(--border);
@@ -82,10 +83,17 @@
     font: inherit;
   }
 
+  /* the branch gives way before the title does */
   .branch {
-    flex: 0 1 auto;
+    flex: 0 100 auto;
     min-width: 0;
     max-width: 40%;
+  }
+  /* with people in the strip and little room, it is in the title's menu */
+  @container (max-width: 560px) {
+    .bar:has([data-slot="avatar-stack"]) .branch {
+      display: none;
+    }
   }
   .branchText {
     min-width: 0;

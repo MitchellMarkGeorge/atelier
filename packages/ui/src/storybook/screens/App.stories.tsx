@@ -21,11 +21,11 @@ import {
   NewSession,
   Tool,
   Trust,
-  TrustEdit,
 } from "../../components/Icon/icons.ts";
 import { ImportSessions, ImportStatus } from "../../components/ImportSessions/index.ts";
 import { Inbox, InboxEmpty, InboxItem } from "../../components/InboxItem/index.ts";
 import { McpServerList } from "../../components/McpServers/index.ts";
+import { PermissionMenu } from "../../components/PermissionMenu/index.ts";
 import { ProjectSettings } from "../../components/ProjectSettings/index.ts";
 import { PromptComposer, PromptComposerTray } from "../../components/PromptComposer/index.ts";
 import { BranchPicker, ProjectPicker } from "../../components/RepoPicker/index.ts";
@@ -146,10 +146,7 @@ function HomePage({ onStart, notice }: { onStart?: (text: string) => void; notic
                 models={[{ id: "medium", name: "Medium" }]}
                 model="medium"
               />
-              <Button variant="ghost" size="sm">
-                <Icon icon={TrustEdit} />
-                Allow edits
-              </Button>
+              <PermissionMenu mode="edits" />
             </>
           }
         />
