@@ -73,6 +73,8 @@ export interface AppSidebarProps {
   /** who is signed in. Left out, it says You, and offers Sign in when `onSignIn` is given */
   account?: { name: string; presence?: AvatarProps["presence"] } | undefined;
   onSettings?: () => void;
+  /** an `UpdateRow` over the account, while there is something to say about an update */
+  update?: ReactNode;
   onSignIn?: () => void;
 }
 
@@ -103,6 +105,7 @@ export function AppSidebar({
   needsYou = false,
   account,
   onSettings,
+  update,
   onSignIn,
 }: AppSidebarProps) {
   const row = (session: SidebarSession) => {
@@ -229,6 +232,7 @@ export function AppSidebar({
       </SidebarContent>
 
       <SidebarFooter>
+        {update}
         <div className={styles.account}>
           <Avatar
             name={account?.name ?? "You"}
