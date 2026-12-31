@@ -59,6 +59,7 @@ export * from "./components/Resizable/index.ts";
 export * from "./components/Review/index.ts";
 export * from "./components/ReviewSummary/index.ts";
 export * from "./components/RollbackConfirm/index.ts";
+export * from "./components/RunningProcess/index.ts";
 export * from "./components/ScrollArea/index.ts";
 export * from "./components/Select/index.ts";
 export * from "./components/Separator/index.ts";
