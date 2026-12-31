@@ -30,6 +30,7 @@ export * from "./components/EmptyState/index.ts";
 export * from "./components/Field/index.ts";
 export * from "./components/FileTree/index.ts";
 export * from "./components/FileViewer/index.ts";
+export * from "./components/FirstPass/index.ts";
 export * from "./components/HeldApproval/index.ts";
 export * from "./components/Home/index.ts";
 export * from "./components/Icon/index.ts";

@@ -20,6 +20,7 @@ import {
   Plan,
   Problem,
   Search,
+  Thinking,
   Trust,
   TrustAsk,
   type IconComponent,
@@ -50,7 +51,18 @@ export interface RequestReviewProps {
   onReadSummary?: () => void;
   /** offers that the pull request waits for their approval */
   canRequire?: boolean;
-  onAsk?: (request: { people: string[]; note: string; require: boolean }) => void;
+  /**
+   * offers the first pass before anyone is asked, on or off as the person usually has it. Left
+   * out, there is none
+   */
+  checkFirst?: boolean;
+  onAsk?: (request: {
+    people: string[];
+    note: string;
+    require: boolean;
+    /** only when it was offered */
+    check?: boolean;
+  }) => void;
   onCancel?: () => void;
   /** the request is on its way */
   asking?: boolean;
@@ -89,6 +101,7 @@ function Request({
   agent,
   onReadSummary,
   canRequire = false,
+  checkFirst,
   onAsk,
   asking = false,
   error,
@@ -99,6 +112,7 @@ function Request({
   const [chosen, setChosen] = useState<readonly ReviewCandidate[]>([]);
   const [note, setNote] = useState("");
   const [require, setRequire] = useState(false);
+  const [check, setCheck] = useState(checkFirst ?? false);
   const wanted = text.trim().toLowerCase();
   const shown = [
     ...chosen.filter((person) => !people.some((item) => item.id === person.id)),
@@ -108,19 +122,25 @@ function Request({
     ),
   ];
   const [only] = chosen;
+  const who = chosen.length === 1 && only ? first(only.name) : `${chosen.length} people`;
   const label =
     only === undefined
       ? "Ask for a review"
-      : chosen.length === 1
-        ? `Ask ${first(only.name)} to review`
-        : `Ask ${chosen.length} people to review`;
+      : check
+        ? `Check, then ask ${who}`
+        : `Ask ${who} to review`;
   return (
     <form
       className={styles.form}
       onSubmit={(event) => {
         event.preventDefault();
         if (chosen.length > 0 && !asking) {
-          onAsk?.({ people: chosen.map((person) => person.id), note: note.trim(), require });
+          onAsk?.({
+            people: chosen.map((person) => person.id),
+            note: note.trim(),
+            require,
+            ...(checkFirst === undefined ? {} : { check }),
+          });
         }
       }}
     >
@@ -186,6 +206,20 @@ function Request({
         />
       </Field>
       <div className={styles.rows}>
+        {checkFirst !== undefined && (
+          <label className={styles.row}>
+            <Icon icon={Thinking} />
+            <span className={styles.words}>
+              <span className={styles.label}>Check it first</span>
+              <span className={styles.quiet}>
+                A fresh agent reads the change before {chosen.length === 1 ? who : "they"}{" "}
+                {chosen.length === 1 ? "does" : "do"} and fixes what is clear. It runs on your
+                account.
+              </span>
+            </span>
+            <Switch checked={check} onCheckedChange={setCheck} />
+          </label>
+        )}
         <div className={styles.row}>
           <Icon icon={Plan} />
           <span className={styles.words}>
