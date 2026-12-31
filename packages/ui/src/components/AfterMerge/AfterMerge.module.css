@@ -1,0 +1,139 @@
+/* What is left after a merge: cards in the Summary, and the first line of a follow-up. */
+@layer components {
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .title {
+    flex: 1;
+    min-width: 0;
+    font: var(--type-name);
+  }
+  .quiet {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+  }
+  .group + .group {
+    padding-top: 0;
+  }
+  .items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+  }
+  .item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    font: var(--type-body);
+  }
+  .item > svg,
+  .file > svg,
+  .under > svg,
+  .follows > svg {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .item > svg {
+    margin-top: 2px;
+  }
+  .words {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .under {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0 var(--space-1);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+
+  .files {
+    margin: 0;
+  }
+  .files > li + li {
+    border-top: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  }
+  .file {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-width: 0;
+    min-height: 34px;
+    padding: 0 var(--space-4);
+    text-align: left;
+  }
+  button.file {
+    cursor: pointer;
+  }
+  button.file:hover {
+    background: var(--muted);
+  }
+  button.file:focus-visible {
+    outline-offset: -2px;
+  }
+  .name {
+    flex: none;
+    font: var(--type-control);
+  }
+  .folder {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font: var(--type-body);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .counts {
+    padding-left: var(--space-1);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .added {
+    color: var(--diff-add);
+  }
+  .removed {
+    color: var(--diff-remove);
+  }
+
+  .follows {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 40px;
+    padding: var(--space-1-5) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    font: var(--type-body);
+  }
+}
+
+@layer overrides {
+  .card {
+    gap: 0;
+    overflow: hidden;
+  }
+}

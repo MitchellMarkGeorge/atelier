@@ -3,6 +3,7 @@ export {
   PullRequestList,
   type PullRequestCardProps,
   type PullRequestListProps,
+  type PullRequestMerge,
   type PullRequestReviewer,
 } from "./PullRequestCard.tsx";
 export {

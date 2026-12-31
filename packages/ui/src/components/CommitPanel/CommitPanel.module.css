@@ -187,18 +187,10 @@
     color: var(--muted-foreground);
     font: var(--type-caption);
   }
-  @keyframes turn {
-    to {
-      rotate: 360deg;
-    }
-  }
 }
 
 @layer overrides {
   .card {
     overflow: hidden;
-  }
-  .turning {
-    animation: turn 1000ms linear infinite;
   }
 }

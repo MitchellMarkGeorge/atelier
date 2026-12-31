@@ -8,6 +8,7 @@ export {
   HeldApprovalOption,
   HeldApprovalOptions,
   HeldApprovalOrigin,
+  HeldApprovalPromise,
   HeldApprovalReason,
   HeldApprovalReceipt,
   HeldApprovalTitle,
