@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import { Column } from "../../storybook/layout.tsx";
 import { DropdownMenuItem, DropdownMenuSeparator } from "../DropdownMenu/index.ts";
-import { PullRequestCard, PullRequestList } from "./PullRequestCard.tsx";
+import { PullRequestCard, PullRequestList, PullRequestsNext } from "./PullRequestCard.tsx";
 import { PullRequestPill } from "./PullRequestPill.tsx";
 import type { PullRequest } from "./pullRequests.ts";
 
@@ -129,33 +129,86 @@ export const GitHubDisconnected: Story = {
   args: { lastKnown: "GitHub is not connected. This is how it was at 10:52." },
 };
 
+const api: PullRequest = {
+  ...base,
+  id: "117",
+  number: "#117",
+  repository: "acme/payments-api",
+  title: "Return why a card failed",
+  into: "release/2.4",
+  checks: [{ name: "Build, tests and lint", state: "passed" }],
+};
+const storefront: PullRequest = {
+  ...base,
+  id: "482",
+  number: "#482",
+  repository: "acme/storefront",
+  title: "Say when a card is being retried",
+  checks: [{ name: "Build, tests and lint", state: "passed" }],
+};
+
 /** One for each repository, and one of them could not be opened: its card says why. */
 export const OneForEachRepository: Story = {
-  render: () => (
-    <>
-      <PullRequestCard
-        repository="acme/payments-api"
-        pullRequest={{
-          ...base,
-          id: "117",
-          number: "#117",
-          title: "Return why a card failed",
-          checks: [{ name: "Build, tests and lint", state: "passed" }],
-        }}
-      />
-      <PullRequestCard
-        repository="acme/storefront"
-        pullRequest={{ id: "s", title: "Retry failed card payments", state: "not-opened" }}
-        problem="GitHub refused the push. Your account can read acme/storefront but not push to it."
-        onTryAgain={fn()}
-        onShowOutput={fn()}
-      />
-    </>
-  ),
+  render: () => {
+    const missing: PullRequest = {
+      id: "s",
+      repository: "acme/storefront",
+      title: "Retry failed card payments",
+      state: "not-opened",
+    };
+    return (
+      <>
+        <PullRequestCard repository="acme/payments-api" pullRequest={api} />
+        <PullRequestCard
+          repository="acme/storefront"
+          pullRequest={missing}
+          problem="GitHub refused the push. Your account can read acme/storefront but not push to it. The commit is safe on this computer."
+          onTryAgain={fn()}
+          onShowOutput={fn()}
+        />
+        <PullRequestsNext pullRequests={[api, missing]} />
+      </>
+    );
+  },
   play: async ({ canvasElement }) => {
-    const card = within(canvasElement).getByRole("group", { name: "acme/storefront" });
+    const canvas = within(canvasElement);
+    const card = canvas.getByRole("group", { name: "acme/storefront" });
     await expect(within(card).getByText("Not opened")).toBeVisible();
     await expect(within(card).getByRole("button", { name: "Try again" })).toBeVisible();
+    await expect(
+      canvas.getByText("#117 says that another pull request is on its way."),
+    ).toBeVisible();
+  },
+};
+
+/** One of two is merged. Nothing is cleared away until the other is. */
+export const OneOfTwoMerged: Story = {
+  render: () => {
+    const merged: PullRequest = { ...api, state: "merged", checks: [] };
+    const all = [merged, { ...storefront, ready: true }];
+    return (
+      <>
+        <div>
+          <PullRequestPill pullRequests={all} onCopyLinks={fn()} asked="1m ago" />
+        </div>
+        <PullRequestCard
+          repository="acme/payments-api"
+          pullRequest={merged}
+          merge={{ by: { name: "Dev" }, at: "11:20", commit: "6fd3b08", from: 1 }}
+        />
+        <PullRequestCard repository="acme/storefront" pullRequest={storefront} />
+        <PullRequestsNext pullRequests={all} />
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: /^Pull requests/ }));
+    const menu = within(await screen.findByRole("menu"));
+    await expect(menu.getByRole("menuitem", { name: /acme\/storefront/ })).toHaveTextContent(
+      "Ready to merge",
+    );
+    await expect(menu.getByRole("menuitem", { name: "Copy both links" })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
   },
 };
 

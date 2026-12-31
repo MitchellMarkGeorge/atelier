@@ -6,7 +6,7 @@ import {
   DropdownMenuSeparator,
 } from "../DropdownMenu/index.ts";
 import { Icon } from "../Icon/index.ts";
-import { PullRequest as PullRequestIcon, Regenerate, ShareLink } from "../Icon/icons.ts";
+import { Copy, PullRequest as PullRequestIcon, Regenerate, ShareLink } from "../Icon/icons.ts";
 import { StatusDot, type StatusDotState } from "../StatusDot/index.ts";
 import { StatusPill } from "../StatusPill/index.ts";
 import { describePullRequests, summarizeChecks, type PullRequest } from "./pullRequests.ts";
@@ -18,6 +18,7 @@ function stateOf(item: PullRequest): { dot: StatusDotState; words: string } {
   if (item.state === "closed") return { dot: "idle", words: "Closed" };
   if (item.state === "not-opened") return { dot: "waiting", words: "Not opened" };
   const checks = summarizeChecks(item.checks);
+  if (item.ready === true) return { dot: "done", words: "Ready to merge" };
   if (checks?.state === "failed") return { dot: "waiting", words: checks.words };
   if (item.state === "changes-requested") return { dot: "waiting", words: "Changes requested" };
   if (checks) return { dot: checks.state === "running" ? "working" : "done", words: checks.words };
@@ -32,6 +33,8 @@ export interface PullRequestPillProps {
   onOpen?: (id: string) => void;
   /** one that was opened somewhere else */
   onAdd?: () => void;
+  /** copies the link of each */
+  onCopyLinks?: () => void;
   onAskGitHub?: () => void;
   /** when GitHub was last asked: "1m ago" */
   asked?: string;
@@ -45,6 +48,7 @@ export function PullRequestPill({
   pullRequests,
   onOpen,
   onAdd,
+  onCopyLinks,
   onAskGitHub,
   asked,
 }: PullRequestPillProps) {
@@ -84,7 +88,8 @@ export function PullRequestPill({
               <Icon icon={PullRequestIcon} />
               <span className={styles.words}>
                 <span>
-                  {item.title} <span className={styles.quiet}>{item.number}</span>
+                  {item.repository ?? item.title}{" "}
+                  <span className={styles.quiet}>{item.number}</span>
                 </span>
                 <span className={styles.quiet}>{about.join(" · ")}</span>
               </span>
@@ -97,10 +102,18 @@ export function PullRequestPill({
         })}
       </DropdownMenuGroup>
       <DropdownMenuSeparator />
-      <DropdownMenuItem onClick={onAdd}>
-        <Icon icon={ShareLink} />
-        Add one that is missing…
-      </DropdownMenuItem>
+      {onAdd && (
+        <DropdownMenuItem onClick={onAdd}>
+          <Icon icon={ShareLink} />
+          Add one that is missing…
+        </DropdownMenuItem>
+      )}
+      {onCopyLinks && (
+        <DropdownMenuItem onClick={onCopyLinks}>
+          <Icon icon={Copy} />
+          Copy {pullRequests.length === 2 ? "both links" : "the links"}
+        </DropdownMenuItem>
+      )}
       <DropdownMenuItem onClick={onAskGitHub}>
         <Icon icon={Regenerate} />
         Ask GitHub now

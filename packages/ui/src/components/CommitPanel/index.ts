@@ -11,8 +11,20 @@ export {
   RenameBranch,
   type CommitHookFailedProps,
   type CommitIdentityProps,
-  type CommitMessage,
   type CommitPanelProps,
   type CommitRequest,
   type RenameBranchProps,
 } from "./CommitPanel.tsx";
+export { type CommitMessage } from "./MessageFields.tsx";
+export {
+  OpenSeveral,
+  type OpenSeveralProps,
+  type RepositoryChange,
+  type SeveralRequest,
+} from "./OpenSeveral.tsx";
+export {
+  SeveralNotice,
+  type SeveralNoticeAction,
+  type SeveralNoticeKind,
+  type SeveralNoticeProps,
+} from "./SeveralNotice.tsx";
