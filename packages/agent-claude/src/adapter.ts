@@ -331,6 +331,7 @@ function startSession(options: ClaudeAdapterOptions, start: StartOptions): Agent
       emit({
         type: "turn.ended",
         outcome: "failed",
+        died: true,
         reason: `Claude Code stopped. ${failure} ${errors.join(" ")}`.trim(),
       });
     }

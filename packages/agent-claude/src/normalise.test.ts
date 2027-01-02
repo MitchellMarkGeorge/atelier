@@ -26,7 +26,13 @@ describe("normalise", () => {
     expect(events).toEqual([
       { type: "reasoning", messageId: "msg_1", summary: "Working it out." },
       { type: "message", messageId: "msg_1", text: "Done." },
-      { type: "tool.call", toolCallId: "toolu_1", tool: "Bash", input: { command: "ls" } },
+      {
+        type: "tool.call",
+        toolCallId: "toolu_1",
+        tool: "Bash",
+        input: { command: "ls" },
+        action: { kind: "command", target: "ls" },
+      },
     ]);
   });
 
@@ -38,6 +44,21 @@ describe("normalise", () => {
     });
 
     expect(event).toMatchObject({ parentToolCallId: "toolu_parent" });
+  });
+
+  it.each([
+    ["Read", { file_path: "a.ts" }, { kind: "read", target: "a.ts" }],
+    ["Grep", { pattern: "total", path: "src" }, { kind: "read", target: "total" }],
+    ["Write", { file_path: "a.ts", content: "" }, { kind: "change", target: "a.ts" }],
+    ["mcp__tickets__find", { command: 1 }, { kind: "tool" }],
+    ["Bash", undefined, { kind: "command" }],
+  ])("says what %s does in words every agent shares", (name, input, action) => {
+    const [event] = normalise({
+      type: "assistant",
+      message: { id: "msg_1", content: [{ type: "tool_use", id: "toolu_1", name, input }] },
+    });
+
+    expect(event).toMatchObject({ action });
   });
 
   it("reads a failed tool result whose content is a list of blocks", () => {
