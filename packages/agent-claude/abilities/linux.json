@@ -69,6 +69,11 @@
       "works": false,
       "observed": "The helper's command did not run, and it was not saved either: the turn went on without it."
     },
+    "askBeforeChanging": {
+      "declared": true,
+      "works": true,
+      "observed": "With permissions skipped, changing the named file or anything in the named folder asked first, and the answer was followed. Reading them, and changing a file beside them, did not ask."
+    },
     "planMode": {
       "declared": true,
       "works": true,
@@ -103,6 +108,16 @@
       "declared": true,
       "works": true,
       "observed": "The project's command was in the list, and sending it as a prompt ran it."
+    },
+    "untrustedProject": {
+      "declared": true,
+      "works": true,
+      "observed": "Nothing the project brings was run, and its instructions were followed. When trusted, the same project ran its programs."
+    },
+    "projectRuns": {
+      "declared": true,
+      "works": true,
+      "observed": "It listed every program the project would run, without running any, and noticed when one changed."
     },
     "holdServers": {
       "declared": true,

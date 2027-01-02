@@ -17,11 +17,11 @@ const reports = await Promise.all(
 describe("what the adapter declares", () => {
   it.each(reports)("is what was seen on $platform", (report) => {
     expect(mismatches(report)).toEqual([]);
-    expect(Object.keys(report.abilities)).toEqual(Object.keys(CAPABILITIES));
   });
 
   it("was seen for every ability on at least one of them", () => {
-    // Some need a personal sign-in, which the Linux machine does not have.
+    // Some need a personal sign-in, which the Linux machine does not have, and
+    // a new ability is tried on one system before the other.
     const seen = reports.flatMap((report) =>
       Object.entries(report.abilities).flatMap(([ability, line]) =>
         line.works === undefined ? [] : [ability],

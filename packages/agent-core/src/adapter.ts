@@ -21,6 +21,7 @@ export const ABILITIES = {
   guard: "Every action can be checked first, even when permissions are skipped",
   heldApproval: "An approval can wait with nothing running, and be answered after a restart",
   heldApprovalFromSubagent: "The same, when a helper is the one asking",
+  askBeforeChanging: "Asks before its file tools change a named file or folder, always",
   planMode: "Plans without changing anything, and asks before it starts",
   questions: "Asks the person questions and reads the answers",
   subagents: "Starts helpers, reports on each, and says which one is asking",
@@ -28,6 +29,9 @@ export const ABILITIES = {
   skills: "Uses the project's skills",
   projectHooks: "Runs the project's own hooks before a command",
   slashCommands: "Lists the project's commands, and runs one sent as a prompt",
+  untrustedProject:
+    "Runs nothing a project brings until it is trusted, and follows its instructions",
+  projectRuns: "Lists what a project would run, before it starts",
   holdServers: "A project's MCP servers can be held, and started once allowed",
   serverStatus: "Says which MCP servers work or failed, and can turn one off",
   serverLogos: "Passes on the logos an MCP server declares",
@@ -112,8 +116,20 @@ export interface StartOptions {
    * action does not run.
    */
   readonly guard?: (action: Action) => Promise<Verdict>;
+  /**
+   * Files and folders the agent's file tools may not change without asking,
+   * whatever `permissions` and `guard` say. A refusal by `guard` still holds.
+   * Reading them does not ask. Commands are kept out with `closed`.
+   */
+  readonly askBefore?: readonly string[];
   /** Keep the agent out of `folder`, except the folders inside it that are named, and off local ports. */
   readonly closed?: { readonly folder: string; readonly except: readonly string[] };
+  /**
+   * Whether the person trusts this project. Without it nothing the project
+   * brings is run: no hooks, no servers, no other settings, and no skills or
+   * commands, because those can carry hooks. Its instructions are followed.
+   */
+  readonly trustProject?: boolean;
   /** Repositories inside `folder`, each with its own instructions, skills, hooks and servers. */
   readonly repositories?: readonly string[];
   /** MCP servers the app hands over, by name. */
@@ -165,6 +181,30 @@ export interface AgentInfo {
   readonly instructionFile: string;
 }
 
+/** Something a project brings that takes effect once it is trusted. For a person to read. */
+export interface ProjectRun {
+  /** `setting` is anything else the project sets for the agent. It can run a program too. */
+  readonly kind: "server" | "hook" | "setting";
+  readonly name: string;
+  /** The command, address or value, exactly as the project has it. */
+  readonly runs: string;
+  /** The file it is in, from the project's folder. */
+  readonly file: string;
+}
+
+/**
+ * What a person's trust is given to, as text to keep and compare. When it is
+ * not the same any more, the project has changed and the person is asked
+ * again. It covers what is run and not the content of the programs named.
+ */
+export function trustKey(runs: readonly ProjectRun[]): string {
+  return JSON.stringify(
+    runs
+      .map(({ kind, name, runs: what, file }) => JSON.stringify([kind, file, name, what]))
+      .toSorted(),
+  );
+}
+
 /** Who the agent works for. Anything an agent does not say is left out. */
 export interface Account {
   /** Whether a sign-in or a key is set up. It does not say that it works. */
@@ -198,6 +238,8 @@ export type SavedEntry =
 export interface AgentAdapter {
   info(): AgentInfo;
   capabilities(): Capabilities;
+  /** What a project would run if it were trusted. Runs nothing itself. */
+  projectRuns(folder: string): Promise<readonly ProjectRun[]>;
   /** Who would be working if a session started now, with this key when given. */
   account(options?: { readonly apiKey?: string }): Promise<Account>;
   /** The conversations saved for a folder, or all of them. */

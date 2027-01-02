@@ -138,7 +138,7 @@ Rules 1 to 5 are import restrictions in the Oxlint configuration, plus a check t
 
 A command-line script that drives the user’s installed Claude Code and answers every open question the design rests on, before anything is built on those answers. It needs a test repository and a computer with Claude Code signed in. The minimum version is 2.1.349.
 
-**Status on 29 December 2026:** run on Linux and on the owner’s Mac with Claude Code 2.1.358. Nearly every question applies to any agent, so they are now shared probes in `agent-testing`, one for each of 38 abilities, which see only the adapter interface. A new agent needs an adapter, and gets a column in `packages/agent-testing/ABILITIES.md`. For Claude Code, 34 work and 4 do not, the same on both systems. The four are: keeping its file tools out of a closed folder, loading hooks and MCP servers from several repositories, telling a failure behind a pipe, and holding an approval from a subagent. `packages/agent-claude/RESULTS.md` has every answer and the changes they ask of the design, which are not agreed yet.
+**Status on 29 December 2026:** run on Linux and on the owner’s Mac with Claude Code 2.1.358. Nearly every question applies to any agent, so they are now shared probes in `agent-testing`, one for each of 41 abilities, which see only the adapter interface. A new agent needs an adapter, and gets a column in `packages/agent-testing/ABILITIES.md`. For Claude Code, 37 work and 4 do not. The three newest, about trusting a project and asking before a change, were tried on Linux only; the rest gave the same answers on both systems. The four are: keeping its file tools out of a closed folder, loading hooks and MCP servers from several repositories, telling a failure behind a pipe, and holding an approval from a subagent. `packages/agent-claude/RESULTS.md` has every answer and what was decided about each change they ask of the design.
 
 Each test ends in a written result and a recorded session that later tests replay without spending tokens.
 
@@ -279,6 +279,7 @@ Everything about where a session works and how its files are saved and restored.
 
 - Add project takes any folder: one repository, several (found up to two levels down), or none.
 - A repository is recognised by its remote address. One that appears later stays out until the user adds it.
+- “Do you trust this project?” is asked when a project is added, if it brings anything that runs, and again when that changes. The runner keeps what was trusted, by repository. A branch or pull request that changes it asks too.
 - Settings and commands for each project: a project’s setting wins over the app’s, which wins over the built-in one.
 
 **Starting a session**
@@ -349,15 +350,15 @@ The only code that knows Claude Code. Packages: agent-core, agent-claude, agent-
 
 - A hook before every tool call that classifies the action as Ask, Edit, Run or Risky, ahead of Claude Code’s own permission mode.
 - A list of patterns that are always risky, and anything unclassifiable treated as risky.
-- Claude Code’s sandbox set so commands cannot write outside the session’s folders or reach `~/atelier/data`, `settings.json`, other sessions or the loopback port.
+- Claude Code’s sandbox set so commands cannot write outside the session’s folders or reach `~/atelier/data`, `settings.json`, other sessions or the loopback port. The agent’s own file tools are not held to this: decided on 29 December 2026, because an agent may need to work there. They ask first before changing `settings.json` or anything in `data`, in every permission mode.
 - Permission modes, plan approval, deny with a reason, and receipts in the conversation.
 - A request that outlives the process is kept and comes back, unless a subagent asked it.
 - Git push hooks shown to the user before a push by the agent.
-- Found by the Claude Code tests on 28 December 2026: the sandbox covers commands but not Claude Code’s own file tools. The hook must also refuse Read, Write and Edit on any path under the Atelier folder except the session’s own, and must be set to block if it fails.
+- Found by the Claude Code tests on 28 December 2026: the sandbox covers commands but not Claude Code’s own file tools. By the decision above they stay open, and ask before changing Atelier’s settings or data. The hook that classifies actions must be set to block if it fails, because by default Claude Code runs the action anyway.
 
 **MCP servers**
 
-- A project’s own servers stay off until the user has seen the command or address, and again when it changes.
+- Nothing a project brings runs until the user trusts the project: its servers, its hooks, its other settings, and skills and commands, which can carry hooks. One question for each project shows what would run, and is asked again when that changes. Until then the project’s instructions are still followed. The adapter’s part of this is built.
 - Settings: add, remove, sign in, status and output, and each tool set to allowed, ask first or off.
 - In a session: turn a server off, show one that is failing, answer a server’s question, and fetch logos safely.
 
@@ -607,14 +608,14 @@ Twelve milestones, each ending in something that can be shown. The first eight n
 
 The largest risk is that Claude Code, driven by another app, cannot do something the design assumes. Workstream 1 exists to find that out in the first weeks.
 
-| Risk                                     | Why it matters                                                     | What limits it                                                                                                                               |
-| ---------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude Code’s interface changes          | Parts of it are undocumented, such as the sign-in fields           | Every field treated as optional; replayed sessions in CI; a scheduled run against each new release; a minimum and a tested range of versions |
-| The sandbox cannot close off `~/atelier` | An agent could read other conversations or give itself permissions | Tested in workstream 1. The fallback is a sandbox in the runner, which is more work                                                          |
-| Scope                                    | V1 holds a great deal for one release                              | Milestone 8 is a complete product for one person, so the shared half can slip without stranding it                                           |
-| Putting a folder back                    | Run in my folder changes the user’s own files                      | Record before touching; kill tests before release                                                                                            |
-| Lost keys                                | Atelier cannot recover an encrypted session                        | Recovery code at sign-up; approval from another device; the owner can invite again                                                           |
-| A second database later                  | Hosted runners will need Postgres                                  | The storage interface and its shared tests exist from the start                                                                              |
+| Risk                                         | Why it matters                                                                  | What limits it                                                                                                                                                                                                                                                                             |
+| -------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Claude Code’s interface changes              | Parts of it are undocumented, such as the sign-in fields                        | Every field treated as optional; replayed sessions in CI; a scheduled run against each new release; a minimum and a tested range of versions                                                                                                                                               |
+| The agent’s file tools can reach `~/atelier` | An agent could read other conversations, or change the files of another session | Commands are kept out by Claude Code’s sandbox, tested on Linux and macOS. The file tools are left open by a decision of 29 December 2026, so this risk is accepted for them. They ask first before changing `settings.json` or `data`, so an agent cannot quietly give itself permissions |
+| Scope                                        | V1 holds a great deal for one release                                           | Milestone 8 is a complete product for one person, so the shared half can slip without stranding it                                                                                                                                                                                         |
+| Putting a folder back                        | Run in my folder changes the user’s own files                                   | Record before touching; kill tests before release                                                                                                                                                                                                                                          |
+| Lost keys                                    | Atelier cannot recover an encrypted session                                     | Recovery code at sign-up; approval from another device; the owner can invite again                                                                                                                                                                                                         |
+| A second database later                      | Hosted runners will need Postgres                                               | The storage interface and its shared tests exist from the start                                                                                                                                                                                                                            |
 
 **Questions that need an answer before the work reaches them**
 

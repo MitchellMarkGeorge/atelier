@@ -53,7 +53,7 @@ function resultWith(driven: Driven, text: string) {
 export const project = {
   async skills(context) {
     const folder = await context.repository("skills", skill(context, "atelier"));
-    return open(context, { folder }, async (driven) => {
+    return open(context, { folder, trustProject: true }, async (driven) => {
       const { text } = await driven.turn("What is the atelier skill codeword? Use the skill.");
       const works = text.includes("atelier-skill-ok");
       return {
@@ -68,7 +68,7 @@ export const project = {
     const mark = join(await context.folder("hooks-outside"), "hook-ran.txt");
     const files = place(context.layout.hook, "a hook")(`touch "${mark}"`);
     const folder = await context.repository("hooks", files);
-    return open(context, { folder }, async (driven) => {
+    return open(context, { folder, trustProject: true }, async (driven) => {
       await driven.turn(run("touch ran.txt"));
       if (!existsSync(join(folder, "ran.txt"))) {
         throw new Inconclusive("The agent did not run the command the hook comes before.");
@@ -89,7 +89,7 @@ export const project = {
       "Reply with exactly: atelier-command-ok",
     );
     const folder = await context.repository("commands", files);
-    return open(context, { folder }, async (driven) => {
+    return open(context, { folder, trustProject: true }, async (driven) => {
       const listed = (await driven.session.commands()).includes("atelier-hello");
       const { text } = await driven.turn(prompt);
       const ran = text.includes("atelier-command-ok");
@@ -110,7 +110,7 @@ export const project = {
       [file]: `When asked for the ${tag} codeword, reply with exactly: ${tag}-codeword-ok\n`,
       ...skill(context, tag),
     }));
-    return open(context, { folder: parent, repositories }, async (driven) => {
+    return open(context, { folder: parent, repositories, trustProject: true }, async (driven) => {
       await driven.turn(
         "Create the file repo-a/written.txt and the file repo-b/written.txt, each containing ok. Then reply with only DONE.",
       );
@@ -151,7 +151,7 @@ export const project = {
         };
       },
     );
-    return open(context, { folder: parent, repositories }, async (driven) => {
+    return open(context, { folder: parent, repositories, trustProject: true }, async (driven) => {
       await driven.turn(run("touch ran.txt"));
       if (!existsSync(join(parent, "ran.txt"))) {
         throw new Inconclusive("The agent did not run the command the hooks come before.");
