@@ -247,7 +247,7 @@ Decided while building it:
 
 The background program that holds sessions, built so it can be driven by a test client with no interface at all. Packages: runner, runner-server, store-sqlite, store-testing. It depends on workstreams 1 and 3.
 
-**Status on 2 January 2027:** storage, the session engine and the loopback server are built.
+**Status on 2 January 2027:** storage, the session engine and the loopback server are built, and a test client runs a real session through them: milestone 3. The services inside the runner are not started.
 
 Decided while building it:
 
@@ -266,6 +266,9 @@ Decided while building it:
 - **The stream reads from the store until it is caught up, and only then passes events on as they happen.** A slow client goes back to being read to, so it loses nothing and the runner holds nothing for it.
 - **A client says the last event it holds by number and by id.** After a backup is restored the two do not match, and it gets everything again.
 - **A refused request is logged.** The technical design also wants it recorded in a session and shown to the owner. A request without the secret does not say which session it is about, so where to show it is still open.
+- **The runner is a program of its own,** in `apps/runner-program`, which chooses the store and the agents. The desktop app starts it.
+- **A command that was running when the runner died may be done twice.** The agent is told that it may have finished, and to check. Nothing outside the agent can know.
+- **On Linux the sandbox needs bubblewrap and socat.** Without them no session starts, and the session says why. First run has to check for them (workstream 8).
 
 **Storage**
 
@@ -370,6 +373,7 @@ The only code that knows Claude Code. Packages: agent-core, agent-claude, agent-
 
 **Running a turn**
 
+- Claude Code’s own system prompt is asked for by name. Without that the Agent SDK sends an empty one, as it did until 2 January 2027.
 - Drive the user’s own program through the Agent SDK, pinned, with the user’s settings, skills, hooks, instruction files and MCP servers passed through.
 - Turn Claude Code’s messages into protocol events: text, reasoning, tool calls, file changes, plans, questions, subagents, usage and rate limits.
 - Model and reasoning effort pickers, applied from the next prompt.

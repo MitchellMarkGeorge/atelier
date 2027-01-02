@@ -37,6 +37,7 @@ const IDLE_MS = 10 * 60_000;
 
 const CARRY_ON =
   "You were cut off while you worked on my last message, and have just been started again. " +
+  "A command that was running may have finished, or may still be running. " +
   "Check what is already done, then carry on from there.";
 
 /** Something that happened in a session, for whoever is looking. */
@@ -683,7 +684,7 @@ export class SessionWorker {
         if (event.died === true) {
           this.#live = undefined;
           clearTimeout(live.stop);
-          await this.#pickUp("crash");
+          await this.#pickUp("crash", event.reason);
           return;
         }
         const { type: _, ...body } = event;
@@ -772,7 +773,7 @@ export class SessionWorker {
   }
 
   /** Decides what happens to a turn whose agent is gone. */
-  async #pickUp(reason: "crash" | "restart" | "answered"): Promise<void> {
+  async #pickUp(reason: "crash" | "restart" | "answered", why?: string): Promise<void> {
     const { turn, asks } = this.#session;
     if (turn === undefined || turn.phase === "paused") return;
     if (turn.phase === "stopping") {
@@ -786,6 +787,11 @@ export class SessionWorker {
     const over = asks.filter((ask) => tooMany || ask.fromHelper);
     const waiting = asks.filter((ask) => !over.includes(ask));
     const drafts: Draft[] = over.map((ask) => closed(ask, "agent-stopped"));
+    if (why !== undefined) {
+      // What the agent's program said as it died is often the only clue.
+      const problem = new RequestError("agent-failed", why, { retry: true });
+      drafts.unshift({ type: "error", body: { error: problem.info() }, author: ATELIER });
+    }
     if (tooMany) {
       await this.#save(
         [...drafts, { type: "turn.paused", body: { reason: "crashes", crashes }, author: ATELIER }],

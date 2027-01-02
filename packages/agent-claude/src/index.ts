@@ -6,3 +6,4 @@ export { MINIMUM_VERSION, compareVersions, findProgram, parseVersion } from "./p
 export type { Program } from "./program.ts";
 export { Recording, readRecording, writeRecording } from "./recording.ts";
 export { scrubber } from "./scrub.ts";
+export { forgetSessions } from "./sessions.ts";
