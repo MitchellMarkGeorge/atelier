@@ -226,9 +226,16 @@ function startSession(options: ClaudeAdapterOptions, start: StartOptions): Agent
   let running = 0;
   let interrupted = false;
   let stopping = false;
+  /** Why the program is not there any more, once it is not. */
+  let over: string | undefined;
 
   const emit = (event: AgentEvent): void => {
     for (const listener of listeners) listener(event);
+  };
+
+  const died = (reason: string): void => {
+    running = 0;
+    if (!stopping) emit({ type: "turn.ended", outcome: "failed", died: true, reason });
   };
 
   const canUseTool: CanUseTool = (tool, input, details) =>
@@ -326,15 +333,9 @@ function startSession(options: ClaudeAdapterOptions, start: StartOptions): Agent
     } catch (error) {
       failure = error instanceof Error ? error.message : "The program failed.";
     }
+    over = `Claude Code stopped. ${failure} ${errors.join(" ")}`.trim();
     // A program that stops in the middle of a turn still has to end the turn.
-    if (!stopping && running > 0) {
-      emit({
-        type: "turn.ended",
-        outcome: "failed",
-        died: true,
-        reason: `Claude Code stopped. ${failure} ${errors.join(" ")}`.trim(),
-      });
-    }
+    if (running > 0) died(over);
   })();
 
   const take = (requestId: string) => {
@@ -345,6 +346,14 @@ function startSession(options: ClaudeAdapterOptions, start: StartOptions): Agent
 
   return {
     prompt(text) {
+      // It can also stop between two turns, when nobody was told.
+      const reason = over;
+      if (reason !== undefined) {
+        queueMicrotask(() => {
+          died(reason);
+        });
+        return;
+      }
       running += 1;
       prompts.push({
         type: "user",

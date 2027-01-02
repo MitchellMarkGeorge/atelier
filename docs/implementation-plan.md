@@ -247,7 +247,7 @@ Decided while building it:
 
 The background program that holds sessions, built so it can be driven by a test client with no interface at all. Packages: runner, runner-server, store-sqlite, store-testing. It depends on workstreams 1 and 3.
 
-**Status on 2 January 2027:** storage is built.
+**Status on 2 January 2027:** storage and the session engine are built.
 
 Decided while building it:
 
@@ -255,6 +255,14 @@ Decided while building it:
 - **A change names the event it was worked out from,** and is refused when the session has moved on. With one runner per data folder that is enough, so claiming a session waits until runners are hosted.
 - **The lock is one the operating system holds,** so it goes with the runner however it ends. A file with a process id in it would stay behind after a crash and have to be guessed about.
 - **Going back after a failed update uses a copy of the database,** made before it is changed. Work done since the copy is set aside and not deleted. A database changed by a newer version is never opened by an older one.
+- **A request id is kept with a fingerprint of the request.** The same id with other contents is refused. A request that failed is not kept, so it can be sent again.
+- **A question outlives a crash.** It stays open, and once a person answers, the agent is started again. The answer is used once, and only if the agent asks exactly the same thing. A helper’s question is closed instead.
+- **A turn that fails holds the queue,** because the prompts behind it would most likely fail too. It goes on when the person says so or sends another prompt. After Stop, the next prompt starts at once.
+- **An agent that cannot be started pauses the turn,** so the prompt is not lost.
+- **Archiving stops the turn and keeps the queue.** Restoring does not start anything by itself.
+- **An agent with nothing to do is ended after ten minutes,** and its conversation is carried on in a new one.
+- **The engine’s tests have a package of their own,** runner-testing, with an agent that does what a test says. They run on every store.
+- **Live command output:** the runner passes it to whoever has the step open, but the Claude Code adapter does not report any yet.
 
 **Storage**
 
