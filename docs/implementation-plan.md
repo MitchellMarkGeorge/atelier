@@ -228,6 +228,8 @@ Decided while building it:
 
 - **The header also has an id, a time and a turn.** A service needs the id to drop duplicates, and a turn's events have to be found without opening them. None of them says anything about the content.
 - **Private things stay out of events altogether.** The session's folder and the agent's own id for its conversation are kept with the session, because people a session is shared with get every event.
+- **What is only the owner’s business is in no event:** plan limits, what a turn cost, and what a program said as it failed. An event can say that a turn stopped at a limit, and no more.
+- **The four permission modes are saved as the person chose them:** ask, allow edits, allow edits and commands, and plan. What an agent is told is worked out from that.
 - **A step says what it does in words every agent shares:** read, change, command or tool, and what it acts on. Without that, screens would need the names of Claude Code’s tools.
 - **A subagent’s progress is live only,** like a running command’s output. Its start and its end are saved.
 - **Types that nothing writes yet** (file changes, checkpoints, rollbacks, the Summary, pull requests) have first shapes for the screens, and can change until a workstream writes them.

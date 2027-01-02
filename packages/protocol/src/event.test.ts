@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { AgentEvent } from "./agent-event.ts";
 import { EVENT_TYPES, EventRecord, bodySize, readEvent } from "./event.ts";
+import { currentShape } from "./history.ts";
 import { EXAMPLES, STORY } from "./fixtures/index.ts";
 
 describe("readEvent", () => {
@@ -33,12 +34,23 @@ describe("the events an agent reports", () => {
     "session.started": "agent.started",
     "tool.output": undefined,
     "subagent.progress": undefined,
+    "rate-limit": undefined,
   };
 
   it("each have a saved event of the same name", () => {
     for (const option of AgentEvent.options) {
       const type = option.shape.type.value;
       if (!Object.hasOwn(ELSEWHERE, type)) expect(EVENT_TYPES).toContain(type);
+    }
+  });
+});
+
+describe("what everyone in a shared session gets", () => {
+  it("has nothing of the owner's plan, costs, folders or accounts", () => {
+    const shape = JSON.stringify(currentShape());
+
+    for (const field of ["costUsd", "resetsAt", "window", "folder", "agentSessionId", "account"]) {
+      expect(shape).not.toContain(`"${field}"`);
     }
   });
 });

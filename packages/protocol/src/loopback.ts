@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { RateLimit } from "./agent-event.ts";
+import { ErrorInfo } from "./error.ts";
 import type { ErrorCode } from "./error.ts";
 import { EventRecord, PermissionMode } from "./event.ts";
 import { PersonId, PromptId, RequestId, SessionId } from "./id.ts";
@@ -24,6 +26,11 @@ interface Operation {
 export const MAX_PROMPT_LENGTH = 1_000_000;
 /** The most events one `session.events` gives. */
 export const MAX_EVENTS = 1_000;
+
+/** A limit of the person's plan, and when the agent last spoke of it. Old once `resetsAt` has passed. */
+export const SeenLimit = RateLimit.omit({ type: true }).extend({
+  seenAt: z.number().int().nonnegative(),
+});
 
 const Nothing = z.object({});
 const Text = z
@@ -56,6 +63,8 @@ export const LOOPBACK = {
           version: z.string(),
           /** The names of what it can do, from the list in agent-core. */
           abilities: z.array(z.string()),
+          /** What the agent last said of each limit of the person's plan. Empty until a turn says so. */
+          limits: z.array(SeenLimit),
         }),
       ),
     }),
@@ -206,9 +215,27 @@ export const LOOPBACK = {
   },
 } as const satisfies Record<string, Operation>;
 
+export type SeenLimit = z.infer<typeof SeenLimit>;
 export type LoopbackName = keyof typeof LOOPBACK;
 /** What the caller writes: a field with a default can be left out. */
 export type LoopbackInput<Name extends LoopbackName> = z.input<(typeof LOOPBACK)[Name]["input"]>;
 /** What the runner receives, with the defaults filled in. */
 export type LoopbackRequest<Name extends LoopbackName> = z.output<(typeof LOOPBACK)[Name]["input"]>;
 export type LoopbackOutput<Name extends LoopbackName> = z.output<(typeof LOOPBACK)[Name]["output"]>;
+
+/**
+ * What a runner tells the program that started it, as one line of JSON in the
+ * pipe between them. It is the only place the secret is ever written.
+ */
+export const RunnerStart = z.discriminatedUnion("state", [
+  z.object({
+    state: z.literal("ready"),
+    /** On 127.0.0.1, and another one each time. */
+    port: z.number().int().positive().max(65_535),
+    /** For the `authorization` header of every request, after `Bearer `. */
+    secret: z.string().min(1),
+  }),
+  z.object({ state: z.literal("failed"), error: ErrorInfo }),
+]);
+
+export type RunnerStart = z.infer<typeof RunnerStart>;

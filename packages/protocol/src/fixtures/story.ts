@@ -130,17 +130,10 @@ export const STORY: readonly SessionEvent[] = exampleSession(exampleId("session"
     messageId: "msg_2",
     text: "An empty cart now has a total of **0**. I added a test for it, and all 4 tests pass.",
   }),
-  one(CLAUDE, "rate-limit", {
-    status: "allowed",
-    window: "five_hour",
-    resetsAt: 1_798_902_000,
-    used: 0.42,
-  }),
   one(CLAUDE, "usage", {
     inputTokens: 2300,
     outputTokens: 610,
     cacheReadTokens: 21_400,
-    costUsd: 0.0141,
   }),
   one(CLAUDE, "turn.ended", { outcome: "completed", reason: "end_turn", marker: "marker_1" }),
 
