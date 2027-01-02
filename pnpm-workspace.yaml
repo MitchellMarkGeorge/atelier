@@ -33,6 +33,7 @@ catalog:
   "@tiptap/react": ^3.35.3
   "@tiptap/suggestion": ^3.35.3
   "@turbo/gen": ^2.11.17
+  "@types/better-sqlite3": ^9.6.0
   "@types/markdown-it": ^14.2.0
   "@types/node": ^22.0.0
   "@types/react": ^19.3.4
@@ -42,6 +43,7 @@ catalog:
   "@vitejs/plugin-react": ^6.4.0
   "@vitest/browser": ^5.1.2
   "@vitest/browser-playwright": ^5.1.2
+  better-sqlite3: ^13.2.0
   class-variance-authority: ^0.7.1
   clsx: ^2.1.1
   lucide-react: ^1.96.0
@@ -67,3 +69,8 @@ catalog:
 # user's own installed program, so those copies are never downloaded.
 ignoredOptionalDependencies:
   - "@anthropic-ai/claude-agent-sdk-*"
+
+# The only packages that may run a script when they are installed. better-sqlite3
+# fetches its built program, or builds it.
+onlyBuiltDependencies:
+  - better-sqlite3

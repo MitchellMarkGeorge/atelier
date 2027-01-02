@@ -247,6 +247,15 @@ Decided while building it:
 
 The background program that holds sessions, built so it can be driven by a test client with no interface at all. Packages: runner, runner-server, store-sqlite, store-testing. It depends on workstreams 1 and 3.
 
+**Status on 2 January 2027:** storage is built.
+
+Decided while building it:
+
+- **The work to do next is part of the session’s state, not a list of its own.** A saved turn says what should be running. After a crash the runner compares that with what is running. A list of work can be added when something needs one, such as uploads.
+- **A change names the event it was worked out from,** and is refused when the session has moved on. With one runner per data folder that is enough, so claiming a session waits until runners are hosted.
+- **The lock is one the operating system holds,** so it goes with the runner however it ends. A file with a process id in it would stay behind after a crash and have to be guessed about.
+- **Going back after a failed update uses a copy of the database,** made before it is changed. Work done since the copy is set aside and not deleted. A database changed by a newer version is never opened by an older one.
+
 **Storage**
 
 - A small asynchronous storage interface in the runner’s own terms: commit a change, read events after a number, take the next prompt, claim a session.
