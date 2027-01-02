@@ -105,8 +105,8 @@ export interface StartOptions {
   readonly fork?: boolean;
   /** With `resume`: carry on from this point, dropping what came after. */
   readonly from?: ContextMarker;
-  /** `ask` is the default. `plan` changes nothing until a plan is approved. `skip` never asks. */
-  readonly permissions?: "ask" | "plan" | "skip";
+  /** `ask` is the default. `edits` changes files in the folder without asking. `plan` changes nothing until a plan is approved. `skip` never asks. */
+  readonly permissions?: "ask" | "edits" | "plan" | "skip";
   /**
    * Called before every action, whatever `permissions` says. If it throws, the
    * action does not run.

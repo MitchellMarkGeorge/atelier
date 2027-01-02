@@ -432,6 +432,21 @@ describe("the stream", () => {
     });
   });
 
+  it("tells the app about the person's plan, and saves none of it", async () => {
+    const { until, received } = await talk();
+    const sessionId = await create("Build it.");
+    await vi.waitFor(() => agent.program.begin());
+    agent.program.emit({ type: "rate-limit", status: "warning", window: "weekly", used: 0.9 });
+    await until("agent.limits");
+
+    expect(received.at(-1)?.body).toMatchObject({
+      agent: "scripted",
+      limits: [{ status: "warning", window: "weekly", used: 0.9 }],
+    });
+    const { events } = await client().session.events.query({ sessionId });
+    expect(JSON.stringify(events)).not.toContain("weekly");
+  });
+
   it("loses nothing when a client reads slowly", async () => {
     const sessionId = await create("Build it.");
     await vi.waitFor(() => agent.program.begin());

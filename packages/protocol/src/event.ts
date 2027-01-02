@@ -6,7 +6,6 @@ import {
   PermissionRequest,
   PlanProposed,
   QuestionAsked,
-  RateLimit,
   Reasoning,
   ServerAsked,
   SessionStarted,
@@ -27,6 +26,9 @@ import { CheckpointId, EventId, PersonId, PromptId, RollbackId, SessionId, TurnI
  * Each event is a plain header and a body. In a shared session the body will
  * be locked before it leaves the computer and the header will not, so nothing
  * private belongs in a header: no names, titles, folders or text.
+ *
+ * Everyone in a shared session gets every event. What is only the owner's
+ * business is in no body either: folders, plan limits, costs and accounts.
  *
  * Saved events are never rewritten. A new version of Atelier may add a type,
  * or an optional field to a body, and must keep reading everything older.
@@ -64,7 +66,16 @@ export const EventHeader = z.object({ ...HEADER, type: z.string().min(1) });
 /** An event whose type and body have not been looked at. What is kept and passed on. */
 export const EventRecord = EventHeader.extend({ body: z.unknown() });
 
-export const PermissionMode = z.enum(["ask", "plan", "skip"]);
+/**
+ * How much the agent may do before it asks, as the person chose it. A risky
+ * action asks in every one of them.
+ *
+ * - `ask`: before each edit and each command.
+ * - `edits`: edits are allowed, commands ask.
+ * - `commands`: edits and commands are allowed.
+ * - `plan`: it reads and proposes, and changes nothing until the plan is approved.
+ */
+export const PermissionMode = z.enum(["ask", "edits", "commands", "plan"]);
 
 /** `ready`, `merged` and `archived` are where a session ends up. Only `archived` stops it taking prompts. */
 export const SessionState = z.enum(["active", "ready", "merged", "archived"]);
@@ -103,11 +114,14 @@ export const EVENT_BODIES = {
     reason: z.enum(["crashes", "agent-failed"]),
     crashes: z.number().int().nonnegative(),
   }),
-  "turn.ended": TurnEnded.omit({ type: true }),
+  "turn.ended": TurnEnded.omit({ type: true, died: true }).extend({
+    /** It stopped at a limit of the owner's plan. Which one, and when it resets, stays on their computer. */
+    limited: z.boolean().optional(),
+  }),
 
   // What the agent did. These are the agent's own events as `agent-event.ts` has them.
   /** The agent's id for the conversation and its folder are not here: they stay on the computer. */
-  "agent.started": SessionStarted.omit({ type: true, agentSessionId: true, folder: true }),
+  "agent.started": SessionStarted.pick({ model: true, programVersion: true }),
   message: Message.omit({ type: true }),
   reasoning: Reasoning.omit({ type: true }),
   "tool.call": ToolCall.omit({ type: true }),
@@ -118,8 +132,8 @@ export const EVENT_BODIES = {
   "action.held": ActionHeld.omit({ type: true }),
   "subagent.started": SubagentStarted.omit({ type: true }),
   "subagent.ended": SubagentEnded.omit({ type: true }),
-  usage: Usage.omit({ type: true }),
-  "rate-limit": RateLimit.omit({ type: true }),
+  /** Tokens only. What they cost is between the owner and whoever they pay. */
+  usage: Usage.omit({ type: true, costUsd: true }),
 
   // What the agent asks a person, and the answer. `requestId` joins the two.
   "permission.request": PermissionRequest.omit({ type: true }),
@@ -152,7 +166,11 @@ export const EVENT_BODIES = {
     reason: z.enum(["turn-ended", "agent-stopped"]),
   }),
 
-  /** Something failed that is not the agent's own doing. What follows says whether work goes on. */
+  /**
+   * Something failed that is not the agent's own doing. What follows says whether work goes on.
+   * It has the code and its plain meaning. What a program said as it failed can name folders and
+   * accounts, so that is the session's `problem`, which stays on the computer.
+   */
   error: z.object({ error: ErrorInfo }),
 
   // Nothing writes these yet: see PLANNED.

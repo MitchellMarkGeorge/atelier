@@ -551,6 +551,12 @@ export function runnerTests(name: string, make: () => Promise<Place>): void {
 
         expect(agent.program.options.resume).toBe("conversation-1");
         expect((await types(sessionId)).includes("turn.ended")).toBe(false);
+        // What it said is for the owner, and is gone once the turn is over.
+        expect((await look(sessionId)).session.problem).toBe("It died.");
+        expect(JSON.stringify(await events(sessionId))).not.toContain("It died.");
+        agent.program.end();
+        await becomes(sessionId, "idle");
+        expect((await look(sessionId)).session).not.toHaveProperty("problem");
       });
 
       it("waits for a person after three in one turn, and gives it three more", async () => {
@@ -654,6 +660,8 @@ export function runnerTests(name: string, make: () => Promise<Place>): void {
       agent.failStart = "It is not installed.";
       const sessionId = await create({ prompt: "Build it." });
       await becomes(sessionId, "paused");
+      expect((await look(sessionId)).session.problem).toBe("It is not installed.");
+      expect(JSON.stringify(await events(sessionId))).not.toContain("not installed");
       const [error, paused] = (await events(sessionId)).slice(-2);
 
       expect(error?.body).toMatchObject({ error: { code: "agent-failed" } });
@@ -708,6 +716,40 @@ export function runnerTests(name: string, make: () => Promise<Place>): void {
         guard,
         closed: { folder: "/atelier", except: [folder] },
       });
+    });
+
+    it.each([
+      ["ask", "ask"],
+      ["edits", "edits"],
+      ["commands", "edits"],
+      ["plan", "plan"],
+    ] as const)("keeps the mode %s as it was chosen, and never skips", async (mode, told) => {
+      const sessionId = await create({ prompt: "Build it.", permissions: mode });
+      await prompted(1);
+
+      expect((await look(sessionId)).session.permissions).toBe(mode);
+      expect(agent.program.options.permissions).toBe(told);
+    });
+
+    it("keeps the person's plan and costs out of the session", async () => {
+      const sessionId = await working();
+      const limit = { window: "five_hour", resetsAt: 1_798_902_000, used: 1 };
+      agent.program.emit(
+        { type: "rate-limit", status: "warning", ...limit },
+        { type: "rate-limit", status: "rejected", ...limit },
+        { type: "usage", inputTokens: 1, outputTokens: 2, costUsd: 0.5 },
+      );
+      agent.program.end("failed");
+      await becomes(sessionId, "idle");
+      const saved = (await events(sessionId)).slice(-2);
+
+      expect(saved.map((event) => event.body)).toEqual([
+        { inputTokens: 1, outputTokens: 2 },
+        { outcome: "failed", limited: true },
+      ]);
+      const { agents } = await runner.requests["runner.info"]({});
+      expect(agents[0]?.limits).toMatchObject([{ status: "rejected", ...limit }]);
+      expect(notices.filter((notice) => notice.kind === "limits")).toHaveLength(2);
     });
 
     it("names a session after its first prompt", async () => {

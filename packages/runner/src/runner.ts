@@ -9,6 +9,7 @@ import type {
   LoopbackRequest,
   PersonId,
   RequestId,
+  SeenLimit,
   SessionId,
 } from "@atelier/protocol";
 import type { z } from "zod";
@@ -62,6 +63,10 @@ export async function startRunner(options: RunnerOptions): Promise<Runner> {
   const workers = new Map<SessionId, SessionWorker>();
   const running = new Map<RequestId, { fingerprint: string; reply: Promise<unknown> }>();
 
+  /** The newest word on each limit. Kept in memory: usage will save it, and it is soon out of date. */
+  const limits = new Map<string, Map<string, SeenLimit>>();
+  const limitsOf = (agent: string) => [...(limits.get(agent)?.values() ?? [])];
+
   const around: Surroundings = {
     store,
     person,
@@ -71,6 +76,11 @@ export async function startRunner(options: RunnerOptions): Promise<Runner> {
     rules: async (session) => {
       const agent = agents.get(session.agent);
       return agent === undefined ? {} : ((await options.rules?.(session, agent)) ?? {});
+    },
+    limit: (agent, limit) => {
+      const seen = limits.get(agent) ?? new Map<string, SeenLimit>();
+      limits.set(agent, seen.set(limit.window ?? "", { ...limit, seenAt: now() }));
+      around.notify({ kind: "limits", agent, limits: limitsOf(agent) });
     },
     notify: (notice) => {
       for (const listener of listeners) {
@@ -136,7 +146,7 @@ export async function startRunner(options: RunnerOptions): Promise<Runner> {
           const { id, program, version } = agent.info();
           const can = new Map(Object.entries(agent.capabilities()));
           const abilities = Object.keys(ABILITIES).filter((ability) => can.get(ability) === true);
-          return { id, program, version, abilities };
+          return { id, program, version, abilities, limits: limitsOf(id) };
         }),
       }),
 

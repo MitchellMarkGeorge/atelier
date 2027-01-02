@@ -174,7 +174,10 @@ export const Usage = z.object({
   costUsd: z.number().nonnegative().optional(),
 });
 
-/** Where the person stands against a limit of their plan. Every field may be missing. */
+/**
+ * Where the person stands against a limit of their plan. It is about them and
+ * not about the session, so it is never saved with one.
+ */
 export const RateLimit = z.object({
   type: z.literal("rate-limit"),
   /** `allowed`, `warning` or `rejected`, as the agent reports it. */

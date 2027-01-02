@@ -205,6 +205,12 @@ export class Connection {
   /** Passes on what happened. `row` is set when the session's row in a list changed. */
   notice(notice: Notice, row: boolean): void {
     if (!this.#ready) return;
+    if (notice.kind === "limits") {
+      const { agent, limits } = notice;
+      // A slow client can do without: the next turn says it again.
+      if (!this.#slow) this.#tell({ type: "agent.limits", body: { agent, limits: [...limits] } });
+      return;
+    }
     if (notice.kind === "live") {
       const { sessionId, turnId, event } = notice;
       const wanted =

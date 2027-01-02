@@ -25,6 +25,8 @@ export const Session = z.object({
   /** The folder the agent works in. */
   folder: z.string().min(1),
   permissions: PermissionMode,
+  /** What went wrong, in the failing program's own words. It may name folders and accounts. */
+  problem: z.string().optional(),
   /** The turn that is running, or paused. */
   turnId: TurnId.optional(),
   /** The `seq` of its newest event. */
