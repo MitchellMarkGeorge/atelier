@@ -24,6 +24,13 @@ const BODIES: {
     { title: "Move to one currency", agent: "claude", permissions: "plan" },
   ],
   "session.renamed": [YOU, { title: "Show a total of zero" }],
+  "session.permissions-changed": [
+    YOU,
+    { permissions: "ask" },
+    { permissions: "edits" },
+    { permissions: "commands" },
+    { permissions: "plan" },
+  ],
   "session.state-changed": [
     YOU,
     { state: "active" },

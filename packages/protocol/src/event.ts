@@ -91,6 +91,8 @@ export const EVENT_BODIES = {
     permissions: PermissionMode,
   }),
   "session.renamed": z.object({ title: z.string() }),
+  /** How much the agent may do before it asks. It counts from the agent's next action. */
+  "session.permissions-changed": z.object({ permissions: PermissionMode }),
   "session.state-changed": z.object({ state: SessionState }),
 
   // Prompts. One waits in the queue from `prompt.queued` until `turn.started` names it.
