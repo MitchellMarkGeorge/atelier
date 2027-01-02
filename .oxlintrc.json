@@ -282,6 +282,36 @@
           }
         ]
       }
+    },
+    {
+      "files": ["packages/runner-testing/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@atelier/*",
+                  "!@atelier/protocol",
+                  "!@atelier/protocol/**",
+                  "!@atelier/runner",
+                  "!@atelier/runner/**",
+                  "!@atelier/agent-core",
+                  "!@atelier/agent-core/**",
+                  "!@atelier/store-*",
+                  "!@atelier/store-*/**"
+                ],
+                "message": "runner-testing drives a runner with a scripted agent, so it never depends on a real one. The stores are for its own tests."
+              },
+              {
+                "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/claude-agent-sdk/**"],
+                "message": "Package rule 4: only agent-claude knows Claude Code, so only it imports the Agent SDK."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "ignorePatterns": ["dist", "coverage", "storybook-static", "templates"],

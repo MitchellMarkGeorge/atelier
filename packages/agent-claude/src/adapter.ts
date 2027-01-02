@@ -119,6 +119,9 @@ function mcpServers(servers: Readonly<Record<string, McpServer>>): Record<string
   );
 }
 
+/** Claude Code's own names for how much it may do without asking. */
+const MODES = { ask: "default", edits: "acceptEdits", plan: "plan" } as const;
+
 const STATES = {
   connected: "connected",
   pending: "starting",
@@ -153,7 +156,9 @@ function sdkOptions(start: StartOptions): Partial<Options> {
   };
 
   return {
-    ...(start.permissions === "plan" ? { permissionMode: "plan" as const } : {}),
+    ...(start.permissions === undefined || start.permissions === "skip"
+      ? {}
+      : { permissionMode: MODES[start.permissions] }),
     ...(start.permissions === "skip"
       ? { permissionMode: "bypassPermissions" as const, allowDangerouslySkipPermissions: true }
       : {}),
@@ -226,9 +231,16 @@ function startSession(options: ClaudeAdapterOptions, start: StartOptions): Agent
   let running = 0;
   let interrupted = false;
   let stopping = false;
+  /** Why the program is not there any more, once it is not. */
+  let over: string | undefined;
 
   const emit = (event: AgentEvent): void => {
     for (const listener of listeners) listener(event);
+  };
+
+  const died = (reason: string): void => {
+    running = 0;
+    if (!stopping) emit({ type: "turn.ended", outcome: "failed", died: true, reason });
   };
 
   const canUseTool: CanUseTool = (tool, input, details) =>
@@ -326,15 +338,9 @@ function startSession(options: ClaudeAdapterOptions, start: StartOptions): Agent
     } catch (error) {
       failure = error instanceof Error ? error.message : "The program failed.";
     }
+    over = `Claude Code stopped. ${failure} ${errors.join(" ")}`.trim();
     // A program that stops in the middle of a turn still has to end the turn.
-    if (!stopping && running > 0) {
-      emit({
-        type: "turn.ended",
-        outcome: "failed",
-        died: true,
-        reason: `Claude Code stopped. ${failure} ${errors.join(" ")}`.trim(),
-      });
-    }
+    if (running > 0) died(over);
   })();
 
   const take = (requestId: string) => {
@@ -345,6 +351,14 @@ function startSession(options: ClaudeAdapterOptions, start: StartOptions): Agent
 
   return {
     prompt(text) {
+      // It can also stop between two turns, when nobody was told.
+      const reason = over;
+      if (reason !== undefined) {
+        queueMicrotask(() => {
+          died(reason);
+        });
+        return;
+      }
       running += 1;
       prompts.push({
         type: "user",
@@ -402,6 +416,14 @@ function startSession(options: ClaudeAdapterOptions, start: StartOptions): Agent
     async interrupt() {
       interrupted = true;
       await live.interrupt();
+    },
+    async setPermissions(permissions) {
+      const mode = MODES[permissions];
+      const now = await live.setPermissionMode(mode);
+      // It answers with the mode it is in, which the person's own settings can hold elsewhere.
+      if (now?.mode !== undefined && now.mode !== mode) {
+        throw new Error(`The mode stayed ${now.mode}.`);
+      }
     },
     stopSubagent: (subagentId) => live.stopTask(subagentId),
     async stop() {

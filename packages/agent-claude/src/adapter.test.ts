@@ -1,9 +1,10 @@
 import { readFile, readdir } from "node:fs/promises";
 
 import { Report, mismatches } from "@atelier/agent-testing";
-import { describe, expect, it } from "vitest";
+import type { AgentEvent } from "@atelier/protocol";
+import { describe, expect, it, vi } from "vitest";
 
-import { CAPABILITIES } from "./adapter.ts";
+import { CAPABILITIES, claudeAdapter } from "./adapter.ts";
 
 const folder = new URL("../abilities/", import.meta.url);
 
@@ -28,5 +29,25 @@ describe("what the adapter declares", () => {
       ),
     );
     expect(new Set(seen)).toEqual(new Set(Object.keys(CAPABILITIES)));
+  });
+});
+
+describe("a program that is gone", () => {
+  it("ends each turn it is given, so that none waits for ever", async () => {
+    const adapter = claudeAdapter({
+      program: { path: "/nowhere/claude", version: "2.1.358", supported: true },
+    });
+    const session = await adapter.start({ folder: "/" });
+    const events: AgentEvent[] = [];
+    session.onEvent((event) => events.push(event));
+
+    for (const turns of [1, 2]) {
+      session.prompt("Hello");
+      await vi.waitFor(() => {
+        expect(events).toHaveLength(turns);
+      });
+      expect(events.at(-1)).toMatchObject({ type: "turn.ended", outcome: "failed", died: true });
+    }
+    await session.stop();
   });
 });
