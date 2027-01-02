@@ -9,7 +9,8 @@ import { PromptId, SessionId, TurnId } from "./id.ts";
  * - `idle`: nothing is running and nothing is waiting.
  * - `working`: the agent has a turn.
  * - `asking`: the turn waits for an answer from a person.
- * - `paused`: the turn crashed too often and waits for a person to carry it on or stop it.
+ * - `paused`: nothing runs until a person says so. Either the turn was cut off and waits to be
+ *   carried on or stopped (`turnId` is set), or a turn failed and the prompts behind it wait.
  */
 export const Activity = z.enum(["idle", "working", "asking", "paused"]);
 

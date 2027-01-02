@@ -190,7 +190,7 @@
     "properties": {
       "reason": {
         "type": "string",
-        "enum": ["crashes"]
+        "enum": ["crashes", "agent-failed"]
       },
       "crashes": {
         "type": "integer",

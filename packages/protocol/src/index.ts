@@ -31,6 +31,7 @@ export {
   PLANNED,
   PermissionMode,
   SessionState,
+  asEvent,
   bodySize,
   isEventType,
   readEvent,

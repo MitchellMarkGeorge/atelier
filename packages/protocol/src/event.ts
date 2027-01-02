@@ -99,7 +99,8 @@ export const EVENT_BODIES = {
   }),
   /** The turn was cut off and waits for a person, who can carry it on or stop it. */
   "turn.paused": z.object({
-    reason: z.enum(["crashes"]),
+    /** It crashed too often, or the agent could not be started. */
+    reason: z.enum(["crashes", "agent-failed"]),
     crashes: z.number().int().nonnegative(),
   }),
   "turn.ended": TurnEnded.omit({ type: true }),

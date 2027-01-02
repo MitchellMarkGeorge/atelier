@@ -42,7 +42,11 @@ const BODIES: {
     { reason: "answered", crashes: 1 },
     { reason: "asked", crashes: 3 },
   ],
-  "turn.paused": [ATELIER, { reason: "crashes", crashes: 3 }],
+  "turn.paused": [
+    ATELIER,
+    { reason: "crashes", crashes: 3 },
+    { reason: "agent-failed", crashes: 0 },
+  ],
   "turn.ended": [
     CLAUDE,
     { outcome: "completed" },

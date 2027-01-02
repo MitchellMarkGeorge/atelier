@@ -118,7 +118,7 @@ export const LOOPBACK = {
     output: z.object({ session: Session }),
     errors: ["request-id-reused", "not-found"],
   },
-  /** Puts the session away. A turn that is running is stopped, and the queue is kept. */
+  /** Puts the session away. A turn that is running is stopped, and prompts in the queue are kept. */
   "session.archive": {
     kind: "change",
     input: Change,
@@ -132,7 +132,7 @@ export const LOOPBACK = {
     errors: ["request-id-reused", "not-found"],
   },
 
-  /** Adds a prompt to the queue. It starts at once when nothing is running. */
+  /** Adds a prompt to the queue, and lets a queue that was waiting go on. */
   "prompt.send": {
     kind: "change",
     input: Change.extend({ text: Text }),
@@ -159,7 +159,7 @@ export const LOOPBACK = {
     output: Nothing,
     errors: ["request-id-reused", "not-found", "nothing-running"],
   },
-  /** Carries on a turn that is paused. */
+  /** Carries on a session that is paused: its turn, or the prompts that wait. */
   "turn.resume": {
     kind: "change",
     input: Change,
