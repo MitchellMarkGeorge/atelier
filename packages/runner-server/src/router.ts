@@ -92,6 +92,9 @@ export function loopbackRouter(
       rename: ask
         .input(LOOPBACK["session.rename"].input)
         .mutation(({ input }) => requests["session.rename"](input)),
+      setPermissions: ask
+        .input(LOOPBACK["session.set-permissions"].input)
+        .mutation(({ input }) => requests["session.set-permissions"](input)),
       archive: ask
         .input(LOOPBACK["session.archive"].input)
         .mutation(({ input }) => requests["session.archive"](input)),
