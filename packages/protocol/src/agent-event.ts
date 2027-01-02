@@ -40,12 +40,26 @@ export const Reasoning = z.object({
   parentToolCallId: z.string().optional(),
 });
 
+/**
+ * What a tool call does, in words that are the same for every agent. Tools
+ * have a different name and input in each, so a screen draws a step from this.
+ */
+export const ToolAction = z.object({
+  /** `tool` is anything else, such as a tool of an MCP server. */
+  kind: z.enum(["read", "change", "command", "tool"]),
+  /** What it acts on: a path, a command, a pattern. */
+  target: z.string().optional(),
+});
+
 /** The agent asked to use a tool. */
 export const ToolCall = z.object({
   type: z.literal("tool.call"),
   toolCallId: z.string().min(1),
+  /** The agent's own name for the tool. */
   tool: z.string().min(1),
+  /** As the agent wrote it. Only the adapter knows its shape. */
   input: z.unknown(),
+  action: ToolAction.optional(),
   parentToolCallId: z.string().optional(),
 });
 
@@ -57,6 +71,16 @@ export const ToolResult = z.object({
   /** The text the agent was given. Large output is cut by the runner, not here. */
   output: z.string(),
   parentToolCallId: z.string().optional(),
+});
+
+/**
+ * More output from a command that is still running. It is shown to whoever has
+ * the step open and is never saved: `tool.result` has what is kept.
+ */
+export const ToolOutput = z.object({
+  type: z.literal("tool.output"),
+  toolCallId: z.string().min(1),
+  text: z.string(),
 });
 
 /** The agent is waiting for someone to allow or refuse a tool call. */
@@ -120,7 +144,7 @@ export const SubagentStarted = z.object({
   background: z.boolean().optional(),
 });
 
-/** A helper is still working. */
+/** A helper is still working. Shown as it happens and never saved. */
 export const SubagentProgress = z.object({
   type: z.literal("subagent.progress"),
   subagentId: z.string().min(1),
@@ -150,7 +174,10 @@ export const Usage = z.object({
   costUsd: z.number().nonnegative().optional(),
 });
 
-/** Where the person stands against a limit of their plan. Every field may be missing. */
+/**
+ * Where the person stands against a limit of their plan. It is about them and
+ * not about the session, so it is never saved with one.
+ */
 export const RateLimit = z.object({
   type: z.literal("rate-limit"),
   /** `allowed`, `warning` or `rejected`, as the agent reports it. */
@@ -171,6 +198,8 @@ export const TurnEnded = z.object({
   reason: z.string().optional(),
   /** The agent's id for this point in the conversation, for going back to it. */
   marker: z.string().optional(),
+  /** The agent's program died in the middle of the turn. The turn can be carried on in a new one. */
+  died: z.boolean().optional(),
 });
 
 export const AgentEvent = z.discriminatedUnion("type", [
@@ -179,6 +208,7 @@ export const AgentEvent = z.discriminatedUnion("type", [
   Reasoning,
   ToolCall,
   ToolResult,
+  ToolOutput,
   PermissionRequest,
   PlanProposed,
   QuestionAsked,

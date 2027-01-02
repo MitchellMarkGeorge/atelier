@@ -1,0 +1,603 @@
+{
+  "header": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^evt_[0123456789abcdefghjkmnpqrstvwxyz]{36}$"
+      },
+      "sessionId": {
+        "type": "string",
+        "pattern": "^ses_[0123456789abcdefghjkmnpqrstvwxyz]{36}$"
+      },
+      "seq": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "maximum": 9007199254740991
+      },
+      "time": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "author": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "person"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^per_[0123456789abcdefghjkmnpqrstvwxyz]{36}$"
+              }
+            },
+            "required": ["kind", "id"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "agent"
+              },
+              "agent": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": ["kind", "agent"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "atelier"
+              }
+            },
+            "required": ["kind"]
+          }
+        ]
+      },
+      "turnId": {
+        "type": "string",
+        "pattern": "^trn_[0123456789abcdefghjkmnpqrstvwxyz]{36}$"
+      },
+      "sizes": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["body"]
+      },
+      "type": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": ["id", "sessionId", "seq", "time", "author", "sizes", "type"]
+  },
+  "session.created": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string"
+      },
+      "agent": {
+        "type": "string",
+        "minLength": 1
+      },
+      "permissions": {
+        "type": "string",
+        "enum": ["ask", "edits", "commands", "plan"]
+      }
+    },
+    "required": ["title", "agent", "permissions"]
+  },
+  "session.renamed": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string"
+      }
+    },
+    "required": ["title"]
+  },
+  "session.permissions-changed": {
+    "type": "object",
+    "properties": {
+      "permissions": {
+        "type": "string",
+        "enum": ["ask", "edits", "commands", "plan"]
+      }
+    },
+    "required": ["permissions"]
+  },
+  "session.state-changed": {
+    "type": "object",
+    "properties": {
+      "state": {
+        "type": "string",
+        "enum": ["active", "ready", "merged", "archived"]
+      }
+    },
+    "required": ["state"]
+  },
+  "prompt.queued": {
+    "type": "object",
+    "properties": {
+      "promptId": {
+        "type": "string",
+        "pattern": "^prm_[0123456789abcdefghjkmnpqrstvwxyz]{36}$"
+      },
+      "text": {
+        "type": "string"
+      }
+    },
+    "required": ["promptId", "text"]
+  },
+  "prompt.changed": {
+    "type": "object",
+    "properties": {
+      "promptId": {
+        "type": "string",
+        "pattern": "^prm_[0123456789abcdefghjkmnpqrstvwxyz]{36}$"
+      },
+      "text": {
+        "type": "string"
+      }
+    },
+    "required": ["promptId", "text"]
+  },
+  "prompt.removed": {
+    "type": "object",
+    "properties": {
+      "promptId": {
+        "type": "string",
+        "pattern": "^prm_[0123456789abcdefghjkmnpqrstvwxyz]{36}$"
+      }
+    },
+    "required": ["promptId"]
+  },
+  "turn.started": {
+    "type": "object",
+    "properties": {
+      "promptId": {
+        "type": "string",
+        "pattern": "^prm_[0123456789abcdefghjkmnpqrstvwxyz]{36}$"
+      }
+    },
+    "required": ["promptId"]
+  },
+  "turn.stop-requested": {
+    "type": "object",
+    "properties": {}
+  },
+  "turn.resumed": {
+    "type": "object",
+    "properties": {
+      "reason": {
+        "type": "string",
+        "enum": ["crash", "restart", "answered", "asked"]
+      },
+      "crashes": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": ["reason", "crashes"]
+  },
+  "turn.paused": {
+    "type": "object",
+    "properties": {
+      "reason": {
+        "type": "string",
+        "enum": ["crashes", "agent-failed"]
+      },
+      "crashes": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": ["reason", "crashes"]
+  },
+  "turn.ended": {
+    "type": "object",
+    "properties": {
+      "outcome": {
+        "type": "string",
+        "enum": ["completed", "failed", "interrupted", "held"]
+      },
+      "reason": {
+        "type": "string"
+      },
+      "marker": {
+        "type": "string"
+      },
+      "limited": {
+        "type": "boolean"
+      }
+    },
+    "required": ["outcome"]
+  },
+  "agent.started": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "programVersion": {
+        "type": "string"
+      }
+    }
+  },
+  "message": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "text": {
+        "type": "string"
+      },
+      "parentToolCallId": {
+        "type": "string"
+      }
+    },
+    "required": ["messageId", "text"]
+  },
+  "reasoning": {
+    "type": "object",
+    "properties": {
+      "messageId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "summary": {
+        "type": "string"
+      },
+      "parentToolCallId": {
+        "type": "string"
+      }
+    },
+    "required": ["messageId", "summary"]
+  },
+  "tool.call": {
+    "type": "object",
+    "properties": {
+      "toolCallId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "tool": {
+        "type": "string",
+        "minLength": 1
+      },
+      "input": {},
+      "action": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["read", "change", "command", "tool"]
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "required": ["kind"]
+      },
+      "parentToolCallId": {
+        "type": "string"
+      }
+    },
+    "required": ["toolCallId", "tool", "input"]
+  },
+  "tool.result": {
+    "type": "object",
+    "properties": {
+      "toolCallId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "failed": {
+        "type": "boolean"
+      },
+      "output": {
+        "type": "string"
+      },
+      "parentToolCallId": {
+        "type": "string"
+      },
+      "omitted": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": ["toolCallId", "failed", "output"]
+  },
+  "action.held": {
+    "type": "object",
+    "properties": {
+      "toolCallId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "tool": {
+        "type": "string",
+        "minLength": 1
+      },
+      "input": {}
+    },
+    "required": ["toolCallId", "tool", "input"]
+  },
+  "subagent.started": {
+    "type": "object",
+    "properties": {
+      "subagentId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "toolCallId": {
+        "type": "string"
+      },
+      "description": {
+        "type": "string"
+      },
+      "kind": {
+        "type": "string"
+      },
+      "background": {
+        "type": "boolean"
+      }
+    },
+    "required": ["subagentId", "description"]
+  },
+  "subagent.ended": {
+    "type": "object",
+    "properties": {
+      "subagentId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "outcome": {
+        "type": "string",
+        "enum": ["completed", "failed", "stopped"]
+      },
+      "summary": {
+        "type": "string"
+      }
+    },
+    "required": ["subagentId", "outcome"]
+  },
+  "usage": {
+    "type": "object",
+    "properties": {
+      "inputTokens": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "outputTokens": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "cacheReadTokens": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "cacheWriteTokens": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": ["inputTokens", "outputTokens"]
+  },
+  "permission.request": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "toolCallId": {
+        "type": "string"
+      },
+      "tool": {
+        "type": "string",
+        "minLength": 1
+      },
+      "input": {},
+      "title": {
+        "type": "string"
+      },
+      "subagentId": {
+        "type": "string"
+      }
+    },
+    "required": ["requestId", "tool", "input"]
+  },
+  "permission.answered": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "answer": {
+        "type": "string",
+        "enum": ["allow", "deny"]
+      },
+      "reason": {
+        "type": "string"
+      },
+      "input": {}
+    },
+    "required": ["requestId", "answer"]
+  },
+  "plan.proposed": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "plan": {
+        "type": "string"
+      }
+    },
+    "required": ["requestId", "plan"]
+  },
+  "plan.answered": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "answer": {
+        "type": "string",
+        "enum": ["approve", "deny"]
+      },
+      "reason": {
+        "type": "string"
+      }
+    },
+    "required": ["requestId", "answer"]
+  },
+  "question.asked": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "questions": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "question": {
+              "type": "string"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": ["question", "options"]
+        }
+      }
+    },
+    "required": ["requestId", "questions"]
+  },
+  "question.answered": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "answers": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    },
+    "required": ["requestId", "answers"]
+  },
+  "server.asked": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "server": {
+        "type": "string",
+        "minLength": 1
+      },
+      "message": {
+        "type": "string"
+      },
+      "form": {}
+    },
+    "required": ["requestId", "server", "message"]
+  },
+  "server.answered": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "answers": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    },
+    "required": ["requestId"]
+  },
+  "request.closed": {
+    "type": "object",
+    "properties": {
+      "requestId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "reason": {
+        "type": "string",
+        "enum": ["turn-ended", "agent-stopped"]
+      }
+    },
+    "required": ["requestId", "reason"]
+  },
+  "error": {
+    "type": "object",
+    "properties": {
+      "error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string"
+          },
+          "retry": {
+            "type": "boolean"
+          }
+        },
+        "required": ["code", "message", "retry"]
+      }
+    },
+    "required": ["error"]
+  }
+}

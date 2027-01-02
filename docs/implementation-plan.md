@@ -222,6 +222,18 @@ Build order follows what the first screens need: Tier A, then the conversation (
 
 The protocol package: one definition of every event and every request, in Zod, used by the runner, the backend and the clients. It starts with workstream 1 and grows with each workstream after it.
 
+**Status on 2 January 2027:** what the runner needs is built: ids, saved events, the loopback contract, the socket messages, errors, the test for older events and the examples. Left for later: the hosted contract (workstream 10), the events for sharing and review, and a check that an older client still works, which matters once a client and a runner can be of different versions.
+
+Decided while building it:
+
+- **The header also has an id, a time and a turn.** A service needs the id to drop duplicates, and a turn's events have to be found without opening them. None of them says anything about the content.
+- **Private things stay out of events altogether.** The session's folder and the agent's own id for its conversation are kept with the session, because people a session is shared with get every event.
+- **What is only the owner’s business is in no event:** plan limits, what a turn cost, and what a program said as it failed. An event can say that a turn stopped at a limit, and no more.
+- **The four permission modes are saved as the person chose them:** ask, allow edits, allow edits and commands, and plan. What an agent is told is worked out from that.
+- **A step says what it does in words every agent shares:** read, change, command or tool, and what it acts on. Without that, screens would need the names of Claude Code’s tools.
+- **A subagent’s progress is live only,** like a running command’s output. Its start and its end are saved.
+- **Types that nothing writes yet** (file changes, checkpoints, rollbacks, the Summary, pull requests) have first shapes for the screens, and can change until a workstream writes them.
+
 - **Ids.** Sessions, events, people and devices get ids made on the computer that are globally unique, sortable by time and impossible to guess.
 - **Events.** One schema per event type, each with author, session, turn and sequence number. The first set: session, prompt, message, reasoning, tool call and result, file change, permission request and answer, plan, question, subagent, checkpoint, rollback, usage, error, summary, pull request. Sharing and review add theirs later.
 - **Envelope.** Every socket message carries a protocol version, a message id, a type and a body. The version is agreed when a socket opens.

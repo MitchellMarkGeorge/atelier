@@ -1,4 +1,4 @@
-import type { AgentEvent } from "@atelier/protocol";
+import type { AgentEvent, ToolAction } from "@atelier/protocol";
 import { z } from "zod";
 
 /**
@@ -113,6 +113,41 @@ function parent(id: string | null | undefined): { parentToolCallId?: string } {
   return typeof id === "string" ? { parentToolCallId: id } : {};
 }
 
+const ToolInput = z.looseObject({
+  file_path: z.string().optional(),
+  notebook_path: z.string().optional(),
+  path: z.string().optional(),
+  pattern: z.string().optional(),
+  command: z.string().optional(),
+});
+
+type Action = z.infer<typeof ToolAction>;
+
+function as(kind: Action["kind"], target?: string): Action {
+  return target === undefined ? { kind } : { kind, target };
+}
+
+/** Says what one of Claude Code's tools does, in words every agent shares. */
+function toolAction(tool: string, input: unknown): Action {
+  const found = ToolInput.safeParse(input).data ?? {};
+  switch (tool) {
+    case "Read":
+      return as("read", found.file_path);
+    case "Glob":
+    case "Grep":
+      return as("read", found.pattern ?? found.path);
+    case "Edit":
+    case "Write":
+      return as("change", found.file_path);
+    case "NotebookEdit":
+      return as("change", found.notebook_path);
+    case "Bash":
+      return as("command", found.command);
+    default:
+      return as("tool");
+  }
+}
+
 /**
  * Turns Claude Code's messages into the events Atelier stores, one session at
  * a time. A message this does not know gives no events: new kinds appear with
@@ -211,7 +246,8 @@ export function normalise(message: unknown): AgentEvent[] {
           type: "tool.call",
           toolCallId: block.id,
           tool: block.name,
-          input: block.input,
+          input: block.input ?? {},
+          action: toolAction(block.name, block.input),
           ...from,
         });
       }
@@ -279,7 +315,7 @@ export function normalise(message: unknown): AgentEvent[] {
         type: "action.held",
         toolCallId: held.id,
         tool: held.name,
-        input: held.input,
+        input: held.input ?? {},
       });
     }
     const failed = subtype !== "success" || result.data.is_error === true;
