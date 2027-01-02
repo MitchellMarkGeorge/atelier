@@ -10,6 +10,7 @@ The plan for the first version, by workstream and milestone, is in [docs/impleme
 - `pnpm fmt` formats with Oxfmt. `pnpm lint` lints with Oxlint, with type-aware rules, and warnings fail.
 - `pnpm new:package` creates a package or app with Turborepo's generator, from `turbo/generators/templates/package`. Pass answers to skip the questions: `pnpm new:package --args packages <name>`.
 - Tests are Vitest files named `*.test.ts`, beside the code they test.
+- `pnpm --filter @atelier/agent-claude abilities` tries what an agent can do, with the probes every agent shares. `pnpm --filter @atelier/agent-claude probe` asks about Claude Code alone. Both spend tokens, so neither is part of `pnpm check`. `pnpm abilities:table` rebuilds `packages/agent-testing/ABILITIES.md`.
 - `pnpm storybook` opens the design system. `pnpm test:stories` runs every story as a test in Chromium, in light and in dark, with an accessibility check. It needs `playwright install chromium` once, and CI runs it in its own job.
 
 ## Conventions

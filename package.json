@@ -12,7 +12,8 @@
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "new:package": "turbo gen package",
-    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test"
+    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test",
+    "abilities:table": "pnpm --filter @atelier/agent-testing table && oxfmt packages/agent-testing/ABILITIES.md"
   },
   "devDependencies": {
     "@turbo/gen": "catalog:",
