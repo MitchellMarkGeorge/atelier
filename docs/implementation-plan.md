@@ -264,6 +264,9 @@ Decided while building it:
 - **Archiving stops the turn and keeps the queue.** Restoring does not start anything by itself.
 - **An agent with nothing to do is ended after ten minutes,** and its conversation is carried on in a new one.
 - **The engine’s tests have a package of their own,** runner-testing, with an agent that does what a test says. They run on every store.
+- **Allow edits and commands still asks before commands.** A risky command has to ask in every mode, and nothing can tell a risky one until workstream 6 has the rules for actions. No mode skips permissions.
+- **Allow edits lets simple file commands through as well,** such as `mkdir`, because Claude Code counts them as edits. Other commands ask. Seen live on 2 January 2027.
+- **Plan limits are kept in memory,** the newest for each, until the usage service saves them.
 - **Live command output:** the runner passes it to whoever has the step open, but the Claude Code adapter does not report any yet.
 
 **Storage**

@@ -154,6 +154,7 @@ function sdkOptions(start: StartOptions): Partial<Options> {
 
   return {
     ...(start.permissions === "plan" ? { permissionMode: "plan" as const } : {}),
+    ...(start.permissions === "edits" ? { permissionMode: "acceptEdits" as const } : {}),
     ...(start.permissions === "skip"
       ? { permissionMode: "bypassPermissions" as const, allowDangerouslySkipPermissions: true }
       : {}),
