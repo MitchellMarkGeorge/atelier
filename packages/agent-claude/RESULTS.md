@@ -22,12 +22,14 @@ Of the 40 questions in the first run, 28 were yes, 10 partly, and 2 could not be
 | A project's MCP servers stay off until the owner allows them                                                | Left alone, a project's server is started the moment a session opens, with no question                                                                                                    | Name every project server not yet allowed in `disabledMcpjsonServers`, passed through the SDK's settings. The person's own servers are untouched. Once allowed, hand the server over with `setMcpServers`. Tested both steps  |
 | Claude Code's own file rewind can put files back                                                            | It put back a change made with the Edit tool and left a file made by a shell command                                                                                                      | No change: the design already keeps its own checkpoints for this reason                                                                                                                                                       |
 
-Four smaller things the adapter must know:
+Six smaller things the adapter must know:
 
 - **Do not name Atelier's folder in the sandbox's `denyWrite`.** With the whole folder denied and the session's folder allowed again, the session's own folder became unwritable. For writing, a denied folder is not opened again by an allowed one inside it. For reading it is. The sandbox already refuses writes outside the working folder, so nothing is lost by leaving it out.
 - **A second process can resume a session that is already open.** Claude Code did not refuse. The runner has to check for itself before it resumes a session that came from Claude Code.
 - **A project's own allowed commands are not used until the folder is trusted.** A list committed in `.claude/settings.json` was ignored, and so was a committed `settings.local.json`. The same list in an uncommitted `settings.local.json` was used. The project's hooks run in all three cases.
 - **Requests for tools that change things arrive one at a time.** Three Write calls made in one message asked one after another, each only once the one before was answered. Reads ask at the same time.
+- **The Agent SDK sends an empty system prompt unless Claude Code's own is asked for.** Found on 2 January 2027. The adapter asks for it since then. Every answer on this page is from before, and the probes have not been run again.
+- **With no folder open inside the closed one, `denyWrite` is safe, and it is needed** when the session works in a folder around it, such as the home folder. The adapter adds it then. Tested on Linux on 2 January 2027: a command could not change the closed folder inside its own.
 
 ## Driving a session
 

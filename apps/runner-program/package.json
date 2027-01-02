@@ -1,0 +1,30 @@
+{
+  "name": "@atelier/runner-program",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/launch.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "live": "node src/live.ts"
+  },
+  "dependencies": {
+    "@atelier/agent-claude": "workspace:*",
+    "@atelier/protocol": "workspace:*",
+    "@atelier/runner": "workspace:*",
+    "@atelier/runner-server": "workspace:*",
+    "@atelier/store-sqlite": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@trpc/client": "catalog:",
+    "@types/node": "catalog:",
+    "@types/ws": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "ws": "catalog:"
+  }
+}

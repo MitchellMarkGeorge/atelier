@@ -182,8 +182,13 @@ function sdkOptions(start: StartOptions): Partial<Options> {
             enabled: true,
             failIfUnavailable: true,
             allowUnsandboxedCommands: false,
-            // `denyWrite` is left out on purpose: it would close the folders inside it too.
-            filesystem: { denyRead: [start.closed.folder], allowRead: [...start.closed.except] },
+            filesystem: {
+              denyRead: [start.closed.folder],
+              allowRead: [...start.closed.except],
+              // Commands may write in the folder the agent works in, which can be one around the
+              // closed one. It is left out when a folder inside is open: it would close that too.
+              ...(start.closed.except.length === 0 ? { denyWrite: [start.closed.folder] } : {}),
+            },
           },
         }),
     ...(start.readOnly === true
@@ -296,6 +301,8 @@ function startSession(options: ClaudeAdapterOptions, start: StartOptions): Agent
           : { CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD: "1" }),
       }),
       ...(options.model === undefined ? {} : { model: options.model }),
+      // Without this the Agent SDK sends an empty one, and Claude works without what Claude Code tells it.
+      systemPrompt: { type: "preset", preset: "claude_code" },
       settingSources: ["user", "project", "local"],
       settingsDelivery: "initialize",
       thinking: { type: "adaptive", display: "summarized" },
