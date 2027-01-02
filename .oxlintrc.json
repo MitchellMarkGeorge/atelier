@@ -228,6 +228,60 @@
           }
         ]
       }
+    },
+    {
+      "files": ["packages/store-sqlite/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@atelier/*",
+                  "!@atelier/protocol",
+                  "!@atelier/protocol/**",
+                  "!@atelier/runner",
+                  "!@atelier/runner/**",
+                  "!@atelier/store-testing",
+                  "!@atelier/store-testing/**"
+                ],
+                "message": "A store implements the interface in runner and knows nothing else. store-testing is for its tests."
+              },
+              {
+                "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/claude-agent-sdk/**"],
+                "message": "Package rule 4: only agent-claude knows Claude Code, so only it imports the Agent SDK."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/store-testing/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@atelier/*",
+                  "!@atelier/protocol",
+                  "!@atelier/protocol/**",
+                  "!@atelier/runner",
+                  "!@atelier/runner/**"
+                ],
+                "message": "store-testing tries any store through the interface in runner, so it never depends on one store."
+              },
+              {
+                "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/claude-agent-sdk/**"],
+                "message": "Package rule 4: only agent-claude knows Claude Code, so only it imports the Agent SDK."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "ignorePatterns": ["dist", "coverage", "storybook-static", "templates"],
