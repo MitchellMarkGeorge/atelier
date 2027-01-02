@@ -110,6 +110,16 @@
     },
     "required": ["title"]
   },
+  "session.permissions-changed": {
+    "type": "object",
+    "properties": {
+      "permissions": {
+        "type": "string",
+        "enum": ["ask", "edits", "commands", "plan"]
+      }
+    },
+    "required": ["permissions"]
+  },
   "session.state-changed": {
     "type": "object",
     "properties": {
