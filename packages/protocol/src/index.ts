@@ -20,7 +20,7 @@ export {
   Usage,
 } from "./agent-event.ts";
 export { Envelope, PROTOCOL_VERSION, envelope } from "./envelope.ts";
-export { ERRORS, ErrorInfo, RequestError } from "./error.ts";
+export { ERRORS, ErrorInfo, RequestError, isErrorCode } from "./error.ts";
 export type { ErrorCode } from "./error.ts";
 export {
   Author,
@@ -52,7 +52,7 @@ export {
   newId,
 } from "./id.ts";
 export type { Id, IdKind } from "./id.ts";
-export { LOOPBACK, MAX_EVENTS, MAX_PROMPT_LENGTH } from "./loopback.ts";
+export { LOOPBACK, MAX_EVENTS, MAX_PROMPT_LENGTH, RunnerStart } from "./loopback.ts";
 export type { LoopbackInput, LoopbackName, LoopbackOutput, LoopbackRequest } from "./loopback.ts";
 export { Activity, QueuedPrompt, Session } from "./session.ts";
 export {

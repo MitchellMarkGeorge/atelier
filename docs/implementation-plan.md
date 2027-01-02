@@ -247,7 +247,7 @@ Decided while building it:
 
 The background program that holds sessions, built so it can be driven by a test client with no interface at all. Packages: runner, runner-server, store-sqlite, store-testing. It depends on workstreams 1 and 3.
 
-**Status on 2 January 2027:** storage and the session engine are built.
+**Status on 2 January 2027:** storage, the session engine and the loopback server are built.
 
 Decided while building it:
 
@@ -263,6 +263,9 @@ Decided while building it:
 - **An agent with nothing to do is ended after ten minutes,** and its conversation is carried on in a new one.
 - **The engine’s tests have a package of their own,** runner-testing, with an agent that does what a test says. They run on every store.
 - **Live command output:** the runner passes it to whoever has the step open, but the Claude Code adapter does not report any yet.
+- **The stream reads from the store until it is caught up, and only then passes events on as they happen.** A slow client goes back to being read to, so it loses nothing and the runner holds nothing for it.
+- **A client says the last event it holds by number and by id.** After a backup is restored the two do not match, and it gets everything again.
+- **A refused request is counted and logged.** The technical design also wants it recorded in a session and shown to the owner. A request without the secret does not say which session it is about, so where to show it is still open.
 
 **Storage**
 

@@ -284,6 +284,36 @@
       }
     },
     {
+      "files": ["packages/runner-server/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@atelier/*",
+                  "!@atelier/protocol",
+                  "!@atelier/protocol/**",
+                  "!@atelier/runner",
+                  "!@atelier/runner/**",
+                  "!@atelier/runner-testing",
+                  "!@atelier/runner-testing/**",
+                  "!@atelier/store-testing",
+                  "!@atelier/store-testing/**"
+                ],
+                "message": "runner-server stands in front of a runner and knows no store and no agent. The testing packages are for its tests."
+              },
+              {
+                "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/claude-agent-sdk/**"],
+                "message": "Package rule 4: only agent-claude knows Claude Code, so only it imports the Agent SDK."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["packages/runner-testing/**"],
       "rules": {
         "no-restricted-imports": [

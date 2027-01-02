@@ -1,0 +1,30 @@
+{
+  "name": "@atelier/runner-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@atelier/protocol": "workspace:*",
+    "@atelier/runner": "workspace:*",
+    "@trpc/server": "catalog:",
+    "fastify": "catalog:",
+    "ws": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@atelier/runner-testing": "workspace:*",
+    "@atelier/store-testing": "workspace:*",
+    "@trpc/client": "catalog:",
+    "@types/node": "catalog:",
+    "@types/ws": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

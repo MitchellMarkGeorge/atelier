@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ErrorInfo } from "./error.ts";
 import type { ErrorCode } from "./error.ts";
 import { EventRecord, PermissionMode } from "./event.ts";
 import { PersonId, PromptId, RequestId, SessionId } from "./id.ts";
@@ -212,3 +213,20 @@ export type LoopbackInput<Name extends LoopbackName> = z.input<(typeof LOOPBACK)
 /** What the runner receives, with the defaults filled in. */
 export type LoopbackRequest<Name extends LoopbackName> = z.output<(typeof LOOPBACK)[Name]["input"]>;
 export type LoopbackOutput<Name extends LoopbackName> = z.output<(typeof LOOPBACK)[Name]["output"]>;
+
+/**
+ * What a runner tells the program that started it, as one line of JSON in the
+ * pipe between them. It is the only place the secret is ever written.
+ */
+export const RunnerStart = z.discriminatedUnion("state", [
+  z.object({
+    state: z.literal("ready"),
+    /** On 127.0.0.1, and another one each time. */
+    port: z.number().int().positive().max(65_535),
+    /** For the `authorization` header of every request, after `Bearer `. */
+    secret: z.string().min(1),
+  }),
+  z.object({ state: z.literal("failed"), error: ErrorInfo }),
+]);
+
+export type RunnerStart = z.infer<typeof RunnerStart>;
