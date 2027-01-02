@@ -265,7 +265,7 @@ Decided while building it:
 - **Live command output:** the runner passes it to whoever has the step open, but the Claude Code adapter does not report any yet.
 - **The stream reads from the store until it is caught up, and only then passes events on as they happen.** A slow client goes back to being read to, so it loses nothing and the runner holds nothing for it.
 - **A client says the last event it holds by number and by id.** After a backup is restored the two do not match, and it gets everything again.
-- **A refused request is counted and logged.** The technical design also wants it recorded in a session and shown to the owner. A request without the secret does not say which session it is about, so where to show it is still open.
+- **A refused request is logged.** The technical design also wants it recorded in a session and shown to the owner. A request without the secret does not say which session it is about, so where to show it is still open.
 
 **Storage**
 
