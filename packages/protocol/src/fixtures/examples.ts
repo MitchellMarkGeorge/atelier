@@ -19,8 +19,9 @@ const BODIES: {
   "session.created": [
     YOU,
     { title: "", agent: "claude", permissions: "ask" },
-    { title: "Fix the empty cart total", agent: "claude", permissions: "plan" },
-    { title: "Tidy the notes", agent: "claude", permissions: "skip" },
+    { title: "Fix the empty cart total", agent: "claude", permissions: "edits" },
+    { title: "Tidy the notes", agent: "claude", permissions: "commands" },
+    { title: "Move to one currency", agent: "claude", permissions: "plan" },
   ],
   "session.renamed": [YOU, { title: "Show a total of zero" }],
   "session.state-changed": [
@@ -51,15 +52,12 @@ const BODIES: {
     CLAUDE,
     { outcome: "completed" },
     { outcome: "completed", reason: "end_turn", marker: "marker_1" },
-    { outcome: "failed", reason: "The program stopped.", died: true },
+    { outcome: "failed", reason: "error" },
+    { outcome: "failed", reason: "error", limited: true },
     { outcome: "interrupted" },
     { outcome: "held" },
   ],
-  "agent.started": [
-    CLAUDE,
-    {},
-    { model: "example-small", programVersion: "2.1.358", permissionMode: "default" },
-  ],
+  "agent.started": [CLAUDE, {}, { model: "example-small", programVersion: "2.1.358" }],
   message: [
     CLAUDE,
     { messageId: "msg_1", text: "The total is now 0 for an empty cart." },
@@ -131,14 +129,7 @@ const BODIES: {
       outputTokens: 340,
       cacheReadTokens: 18_000,
       cacheWriteTokens: 900,
-      costUsd: 0.0132,
     },
-  ],
-  "rate-limit": [
-    CLAUDE,
-    { status: "allowed" },
-    { status: "warning", window: "five_hour", resetsAt: 1_798_902_000, used: 0.91 },
-    { status: "rejected", window: "seven_day", resetsAt: 1_799_300_000, used: 1 },
   ],
   "permission.request": [
     CLAUDE,
