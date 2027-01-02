@@ -127,6 +127,16 @@ export const LOOPBACK = {
     output: z.object({ session: Session }),
     errors: ["request-id-reused", "not-found"],
   },
+  /**
+   * Changes how much the agent may do before it asks. It counts from the agent's next action, also
+   * in a turn that is running. What it is asking already still waits for an answer.
+   */
+  "session.set-permissions": {
+    kind: "change",
+    input: Change.extend({ permissions: PermissionMode }),
+    output: z.object({ session: Session }),
+    errors: ["request-id-reused", "not-found"],
+  },
   /** Puts the session away. A turn that is running is stopped, and prompts in the queue are kept. */
   "session.archive": {
     kind: "change",
@@ -193,6 +203,7 @@ export const LOOPBACK = {
     output: Nothing,
     errors: ["request-id-reused", ...ANSWER_ERRORS],
   },
+  /** Approving a plan also changes the session from `plan` to `ask`, with an event that says so. */
   "plan.answer": {
     kind: "change",
     input: Answer.extend({ answer: z.enum(["approve", "deny"]), reason: z.string().optional() }),

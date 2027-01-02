@@ -18,6 +18,10 @@ export interface Program {
   interrupts: number;
   stopped: boolean;
   readonly helpersStopped: string[];
+  /** Each change of how much it may do. */
+  readonly permissions: string[];
+  /** Makes it refuse the next change. */
+  refusePermissions?: boolean;
   /** Reports something, as a real adapter would. */
   emit(...events: AgentEvent[]): void;
   /** Reports the start of a turn, as an agent does for each prompt. */
@@ -106,6 +110,7 @@ function start(
     interrupts: 0,
     stopped: false,
     helpersStopped: [],
+    permissions: [],
     emit: (...events) => {
       for (const event of events) for (const listener of listeners) listener(event);
     },
@@ -139,6 +144,11 @@ function start(
     setServer: () => Promise.resolve(),
     interrupt: () => {
       program.interrupts += 1;
+      return Promise.resolve();
+    },
+    setPermissions: (permissions) => {
+      if (program.refusePermissions === true) return Promise.reject(new Error("No."));
+      program.permissions.push(permissions);
       return Promise.resolve();
     },
     stopSubagent: (subagentId) => {

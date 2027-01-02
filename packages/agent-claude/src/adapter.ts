@@ -119,6 +119,9 @@ function mcpServers(servers: Readonly<Record<string, McpServer>>): Record<string
   );
 }
 
+/** Claude Code's own names for how much it may do without asking. */
+const MODES = { ask: "default", edits: "acceptEdits", plan: "plan" } as const;
+
 const STATES = {
   connected: "connected",
   pending: "starting",
@@ -153,8 +156,9 @@ function sdkOptions(start: StartOptions): Partial<Options> {
   };
 
   return {
-    ...(start.permissions === "plan" ? { permissionMode: "plan" as const } : {}),
-    ...(start.permissions === "edits" ? { permissionMode: "acceptEdits" as const } : {}),
+    ...(start.permissions === undefined || start.permissions === "skip"
+      ? {}
+      : { permissionMode: MODES[start.permissions] }),
     ...(start.permissions === "skip"
       ? { permissionMode: "bypassPermissions" as const, allowDangerouslySkipPermissions: true }
       : {}),
@@ -412,6 +416,14 @@ function startSession(options: ClaudeAdapterOptions, start: StartOptions): Agent
     async interrupt() {
       interrupted = true;
       await live.interrupt();
+    },
+    async setPermissions(permissions) {
+      const mode = MODES[permissions];
+      const now = await live.setPermissionMode(mode);
+      // It answers with the mode it is in, which the person's own settings can hold elsewhere.
+      if (now?.mode !== undefined && now.mode !== mode) {
+        throw new Error(`The mode stayed ${now.mode}.`);
+      }
     },
     stopSubagent: (subagentId) => live.stopTask(subagentId),
     async stop() {
