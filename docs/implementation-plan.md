@@ -138,7 +138,7 @@ Rules 1 to 5 are import restrictions in the Oxlint configuration, plus a check t
 
 A command-line script that drives the user’s installed Claude Code and answers every open question the design rests on, before anything is built on those answers. It needs a test repository and a computer with Claude Code signed in. The minimum version is 2.1.349.
 
-**Status on 28 December 2026:** run on Linux with Claude Code 2.1.358, in three pull requests awaiting review. Of 40 tests, 28 are yes, 10 partly, 2 need the owner’s computer, and none is a plain no. Five results change the design; the technical design lists them under “Results of the Claude Code tests”. Still to run on the owner’s computer, with one command that takes about two minutes: account details on a paid plan, the macOS sandbox, older saved sessions, and a session open in a terminal.
+**Status on 29 December 2026:** run on Linux and on the owner’s Mac with Claude Code 2.1.358. Nearly every question applies to any agent, so they are now shared probes in `agent-testing`, one for each of 38 abilities, which see only the adapter interface. A new agent needs an adapter, and gets a column in `packages/agent-testing/ABILITIES.md`. For Claude Code, 34 work and 4 do not, the same on both systems. The four are: keeping its file tools out of a closed folder, loading hooks and MCP servers from several repositories, telling a failure behind a pipe, and holding an approval from a subagent. `packages/agent-claude/RESULTS.md` has every answer and the changes they ask of the design, which are not agreed yet.
 
 Each test ends in a written result and a recorded session that later tests replay without spending tokens.
 
@@ -368,7 +368,7 @@ The only code that knows Claude Code. Packages: agent-core, agent-claude, agent-
 **Testing (agent-testing)**
 
 - Recorded sessions replayed through the whole runner in CI, with no tokens spent.
-- One set of tests every adapter must pass, ready for Codex after v1.
+- One set of tests every adapter must pass, ready for Codex after v1. The set exists since workstream 1; the adapter is a first version with what the set needs.
 - A scheduled job that runs a few real prompts against the newest Claude Code release and reports any change in its messages.
 
 **Done when** the replayed sessions pass, a risky command is held in every permission mode, and a command that tries to read `~/atelier/data` fails.

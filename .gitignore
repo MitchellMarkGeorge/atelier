@@ -8,3 +8,4 @@ coverage/
 .env.*
 !.env.example
 storybook-static/
+owner-results.json
