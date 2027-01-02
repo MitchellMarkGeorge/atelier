@@ -36,7 +36,7 @@ The plan for the first version, by workstream and milestone, is in [docs/impleme
 5. `app` reaches the computer only through `client-runtime`, which is how the same code runs in a browser.
 6. Nothing outside `ui` restyles a shared component or uses a colour, size or corner that is not a design token. A new look becomes a variant in `ui`.
 
-Rules 1, 2, 3 and 5 are import restrictions in `.oxlintrc.json`, checked by `pnpm lint`: one `overrides` entry per package, using `no-restricted-imports`. A new package that needs a rule gets an entry there. Rules 4 and 6 need their own lint rules, which arrive with `agent-claude` and `ui`.
+Rules 1, 2, 3 and 5 are import restrictions in `.oxlintrc.json`, checked by `pnpm lint`: one `overrides` entry per package, using `no-restricted-imports`. A new package that needs a rule gets an entry there. The first half of rule 4 is there too: only `agent-claude` may import the Agent SDK. An override replaces the rule above it, so each entry repeats that restriction. The rest of rule 4, and rule 6, need their own lint rules.
 
 ## Words
 
