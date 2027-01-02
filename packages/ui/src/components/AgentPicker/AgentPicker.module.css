@@ -54,6 +54,53 @@
     border-radius: var(--space-1);
     font-size: 8px;
   }
+  /* around a square that works, or that has its owner on the corner */
+  .frame {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+  }
+  .stack {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .stacked {
+    display: inline-flex;
+  }
+  .rest {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  /* the one motion in the app that loops: a quarter turn and a breath in each pulse */
+  .working::after {
+    position: absolute;
+    inset: -4px;
+    border: 1px solid var(--muted-foreground);
+    border-radius: 9px;
+    opacity: 0.45;
+    animation: work var(--duration-pulse) var(--ease-in-out) infinite;
+    content: "";
+    pointer-events: none;
+  }
+  @keyframes work {
+    0% {
+      opacity: 0.3;
+      rotate: 0deg;
+    }
+    50% {
+      opacity: 0.8;
+      scale: 1.06;
+    }
+    100% {
+      opacity: 0.3;
+      rotate: 90deg;
+    }
+  }
   /* the maker's mark fills two thirds of the tile */
   .mark :is(svg, img) {
     width: 66%;
@@ -75,5 +122,15 @@
   }
   .agent .account:last-child {
     margin-right: calc(var(--space-4) + var(--space-2));
+  }
+  /* a 14px picture on the lower right, cut out of what is behind it */
+  .owner {
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+    width: 14px;
+    height: 14px;
+    box-shadow: 0 0 0 1.5px var(--stack-surface, var(--background));
+    font-size: 6px;
   }
 }

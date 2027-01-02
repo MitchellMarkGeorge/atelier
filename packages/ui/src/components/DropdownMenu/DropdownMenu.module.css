@@ -4,6 +4,7 @@
     z-index: 50;
   }
   .content {
+    composes: popup from "../../styles/popup.module.css";
     display: flex;
     flex-direction: column;
     gap: 1px;
@@ -19,12 +20,6 @@
       var(--shadow-overlay);
     color: var(--popover-foreground);
     outline: none;
-    transform-origin: var(--transform-origin);
-    transition: opacity var(--duration-quick) var(--ease-out);
-  }
-  .content[data-starting-style],
-  .content[data-ending-style] {
-    opacity: 0;
   }
   .group {
     display: flex;

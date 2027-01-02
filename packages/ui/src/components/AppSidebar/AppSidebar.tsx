@@ -5,6 +5,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../Collapsi
 import { Icon } from "../Icon/index.ts";
 import { Add, Back, Forward, Inbox, NewSession, Search, Settings } from "../Icon/icons.ts";
 import { Kbd } from "../Kbd/index.ts";
+import { Mark } from "../Mark/index.ts";
 import { SessionListItem, type SessionListItemProps } from "../SessionListItem/index.ts";
 import {
   Sidebar,
@@ -65,13 +66,15 @@ export interface AppSidebarProps {
   /** Back and Forward. Left out, that arrow cannot be pressed */
   onBack?: () => void;
   onForward?: () => void;
-  /** in a browser there are no arrows: the browser has its own */
+  /** in a browser there are no arrows, since it has its own. The mark and the name are there instead */
   arrows?: boolean;
   /** another session waits for the viewer: a dot on the toggle while the sidebar is hidden */
   needsYou?: boolean;
-  /** who is signed in. Left out, the foot offers Sign in */
+  /** who is signed in. Left out, it says You, and offers Sign in when `onSignIn` is given */
   account?: { name: string; presence?: AvatarProps["presence"] } | undefined;
   onSettings?: () => void;
+  /** an `UpdateRow` over the account, while there is something to say about an update */
+  update?: ReactNode;
   onSignIn?: () => void;
 }
 
@@ -102,6 +105,7 @@ export function AppSidebar({
   needsYou = false,
   account,
   onSettings,
+  update,
   onSignIn,
 }: AppSidebarProps) {
   const row = (session: SidebarSession) => {
@@ -125,6 +129,12 @@ export function AppSidebar({
     <Sidebar aria-label="Sessions">
       <SidebarHeader>
         <SidebarTrigger needsYou={needsYou} />
+        {!arrows && (
+          <span className={styles.wordmark}>
+            <Mark size={16} />
+            Atelier
+          </span>
+        )}
         {arrows && (
           <>
             <IconButton icon={Back} label="Back" size="sm" disabled={!onBack} onClick={onBack} />
@@ -160,7 +170,7 @@ export function AppSidebar({
               <Icon icon={Inbox} />
               <span className={styles.grow}>Inbox</span>
               {inboxCount > 0 && (
-                <SidebarMenuBadge>
+                <SidebarMenuBadge className={styles.unread}>
                   {inboxCount}
                   <span className={styles.srOnly}> unread</span>
                 </SidebarMenuBadge>
@@ -222,21 +232,21 @@ export function AppSidebar({
       </SidebarContent>
 
       <SidebarFooter>
-        {account ? (
-          <div className={styles.account}>
-            <Avatar
-              name={account.name}
-              decorative
-              {...(account.presence === undefined ? {} : { presence: account.presence })}
-            />
-            <span className={styles.grow}>{account.name}</span>
-            <IconButton icon={Settings} label="Settings" size="sm" onClick={onSettings} />
-          </div>
-        ) : (
-          <Button variant="outline" className={styles.signIn} onClick={onSignIn}>
-            Sign in
-          </Button>
-        )}
+        {update}
+        <div className={styles.account}>
+          <Avatar
+            name={account?.name ?? "You"}
+            decorative
+            {...(account?.presence === undefined ? {} : { presence: account.presence })}
+          />
+          <span className={styles.grow}>{account?.name ?? "You"}</span>
+          {!account && onSignIn && (
+            <Button variant="ghost" size="sm" onClick={onSignIn}>
+              Sign in
+            </Button>
+          )}
+          <IconButton icon={Settings} label="Settings" size="sm" onClick={onSettings} />
+        </div>
       </SidebarFooter>
     </Sidebar>
   );

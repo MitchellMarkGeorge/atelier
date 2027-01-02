@@ -70,6 +70,8 @@ export function SessionListItem({
 }: SessionListItemProps) {
   const { dot, word } = STATE[state];
   const second = note ?? owner?.name;
+  // your own session waits for you: what for matters, and since when does not
+  const asks = state === "waiting" && note !== undefined && !owner;
   // the row's name is its text: title, whose it is, its state, the second line, the time
   const whose = owner ? `${owner.name}’s session` : agent?.name;
   const content = (
@@ -98,10 +100,12 @@ export function SessionListItem({
         </span>
         {second !== undefined && <span className={styles.note}>{second}</span>}
       </span>
-      <span className={styles.time} title={timestamp}>
-        <span className={styles.srOnly}>, </span>
-        {time}
-      </span>
+      {!asks && (
+        <span className={styles.time} title={timestamp}>
+          <span className={styles.srOnly}>, </span>
+          {time}
+        </span>
+      )}
     </>
   );
   const link = useRender({
@@ -119,6 +123,7 @@ export function SessionListItem({
     <div
       data-slot="session-list-item"
       data-kind={owner ? "shared" : "own"}
+      data-asks={asks || undefined}
       data-unread={unread || undefined}
       data-current={current || undefined}
       data-actions={actions === undefined ? undefined : true}

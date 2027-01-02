@@ -24,6 +24,15 @@ import { PlatformProvider, TooltipProvider } from "@atelier/ui";
 - **A pane is a surface; a `Sheet` is a component.** The conversation and the panel are panes: `background`, a `border` outline and `radius-xl`, lying on the window `size-pane-gap` apart. `Sheet` is only what slides over the page from an edge.
 - **A number that is not a token is the exception.** Where a spec gives one (a badge is 20px tall), it is written once with a comment saying why.
 
+## Motion
+
+Still unless something is happening. A thing moves when that shows where it came from, where it went, or that the agent is at work. Nothing else does: a number that changes just changes, and what other people and the agent write simply appears.
+
+- **Lengths and curves are tokens,** so reduced motion, from the system or pinned, stops all of it. An animation made in JavaScript has to check for that itself.
+- **What is on screen when a page opens is just there.** Only a change that happens afterwards moves.
+- **CSS first,** on Base UI's own states: `popup.module.css` is how every menu and popover arrives, and a `Fold` is what something that comes and goes by itself is put in. A list whose rows change places uses `useMovingList`, on `@formkit/auto-animate`, because CSS cannot move a row to a new place. `usePresence` keeps something on the page while it leaves. A box that is on two screens is in `PromptComposerTravel` on both.
+- **The agent's working outline is the one thing that loops** in a session. In setup, the dashes flow while Atelier looks for an agent.
+
 ## A component's folder
 
 ```

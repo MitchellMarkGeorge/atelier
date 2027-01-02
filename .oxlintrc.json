@@ -9,10 +9,26 @@
     "no-console": "error",
     "eqeqeq": "error",
     "import/no-cycle": "error",
-    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": ["**/*.css"]
+      }
+    ],
     "typescript/no-explicit-any": "error",
     "typescript/no-floating-promises": "error",
-    "typescript/consistent-type-imports": "error"
+    "typescript/consistent-type-imports": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/claude-agent-sdk/**"],
+            "message": "Package rule 4: only agent-claude knows Claude Code, so only it imports the Agent SDK."
+          }
+        ]
+      }
+    ]
   },
   "overrides": [
     {
@@ -25,6 +41,10 @@
               {
                 "group": ["@atelier/*"],
                 "message": "Package rule 1: protocol depends on no other Atelier package."
+              },
+              {
+                "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/claude-agent-sdk/**"],
+                "message": "Package rule 4: only agent-claude knows Claude Code, so only it imports the Agent SDK."
               }
             ]
           }
@@ -41,6 +61,10 @@
               {
                 "group": ["@atelier/*", "!@atelier/protocol", "!@atelier/protocol/**"],
                 "message": "agent-core is shared by the runner and every agent package, so it depends only on protocol."
+              },
+              {
+                "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/claude-agent-sdk/**"],
+                "message": "Package rule 4: only agent-claude knows Claude Code, so only it imports the Agent SDK."
               }
             ]
           }
@@ -63,6 +87,10 @@
                   "!@atelier/agent-core/**"
                 ],
                 "message": "Package rule 2: runner depends only on protocol and agent-core. The desktop app hands it the store, the agents and the rest."
+              },
+              {
+                "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/claude-agent-sdk/**"],
+                "message": "Package rule 4: only agent-claude knows Claude Code, so only it imports the Agent SDK."
               }
             ]
           }
@@ -88,6 +116,10 @@
                   "@atelier/crypto-unlock/**"
                 ],
                 "message": "Package rule 3: the backend never depends on the runner, an agent package, or the part of crypto that unlocks sessions. This backs the promise that Atelier cannot read a session."
+              },
+              {
+                "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/claude-agent-sdk/**"],
+                "message": "Package rule 4: only agent-claude knows Claude Code, so only it imports the Agent SDK."
               }
             ]
           }
@@ -117,6 +149,10 @@
                   "@atelier/agent-*/**"
                 ],
                 "message": "Package rule 5: the interface reaches the computer only through client-runtime, so the same code runs in a browser."
+              },
+              {
+                "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/claude-agent-sdk/**"],
+                "message": "Package rule 4: only agent-claude knows Claude Code, so only it imports the Agent SDK."
               }
             ]
           }
@@ -133,6 +169,60 @@
               {
                 "group": ["@atelier/*"],
                 "message": "Components take plain data and know nothing of the runner, so ui depends on no other Atelier package."
+              },
+              {
+                "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/claude-agent-sdk/**"],
+                "message": "Package rule 4: only agent-claude knows Claude Code, so only it imports the Agent SDK."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/agent-claude/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@atelier/*",
+                  "!@atelier/protocol",
+                  "!@atelier/protocol/**",
+                  "!@atelier/agent-core",
+                  "!@atelier/agent-core/**",
+                  "!@atelier/agent-testing",
+                  "!@atelier/agent-testing/**"
+                ],
+                "message": "agent-claude is handed to the runner by the desktop app, so it depends only on protocol and agent-core. agent-testing is for its probes and tests."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/agent-testing/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@atelier/*",
+                  "!@atelier/protocol",
+                  "!@atelier/protocol/**",
+                  "!@atelier/agent-core",
+                  "!@atelier/agent-core/**"
+                ],
+                "message": "agent-testing tries any agent through the adapter interface, so it never depends on one agent."
+              },
+              {
+                "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/claude-agent-sdk/**"],
+                "message": "Package rule 4: only agent-claude knows Claude Code, so only it imports the Agent SDK."
               }
             ]
           }

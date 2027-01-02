@@ -1,6 +1,15 @@
-import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  ViewTransition,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { cn } from "../../lib/cn.ts";
+import { useMovingList } from "../../lib/useMovingList.ts";
 import { IconButton } from "../Button/index.ts";
 import { Icon } from "../Icon/index.ts";
 import { AddToQueue, Close, MoveUp, Rename, Send, Stop } from "../Icon/icons.ts";
@@ -43,7 +52,8 @@ export interface PromptComposerQueueProps extends Omit<ComponentProps<"ol">, "ch
 
 /**
  * The owner's pending prompts in run order. Nobody else has a queue. Each can be edited, moved
- * up and removed. A new one is announced politely: "Prompt queued, position 2".
+ * up and removed. A new one is announced politely: "Prompt queued, position 2". When the order
+ * changes the rows go to their new places, so it is plain which one moved.
  */
 export function PromptComposerQueue({
   items,
@@ -53,6 +63,7 @@ export function PromptComposerQueue({
   className,
   ...props
 }: PromptComposerQueueProps) {
+  const list = useMovingList<HTMLOListElement>();
   const [announcement, setAnnouncement] = useState("");
   const previous = useRef(items.length);
   useEffect(() => {
@@ -63,6 +74,7 @@ export function PromptComposerQueue({
   return (
     <>
       <ol
+        ref={list}
         data-slot="prompt-composer-queue"
         aria-label="Queued prompts"
         className={cn(styles.queue, className)}
@@ -154,7 +166,7 @@ export interface PromptComposerProps extends Omit<
  * Where anyone writes: the owner to their agent, everyone to each other. A `card` surface with
  * an `input` outline, `radius-xl` and `shadow-lifted`; focus turns the outline `ring`. Enter
  * sends, or queues while the agent works. Shift+Enter adds a line. Esc stops the owner's agent.
- * The one round button is Send, Stop or Add to queue, by what the agent is doing and whether
+ * The one button at the end is Send, Stop or Add to queue, by what the agent is doing and whether
  * there is text.
  *
  * The input is a Tiptap editor, so code, lists, links and mentions show as they will in the
@@ -205,6 +217,7 @@ export function PromptComposer({
   });
   names.current = mentions;
 
+  const content = useRef<HTMLDivElement>(null);
   const editor = useEditor({
     extensions: composerExtensions(keys, menu),
     content: toDocument(text, mentions).toJSON(),
@@ -267,7 +280,9 @@ export function PromptComposer({
   };
   const activeId = active === undefined ? undefined : menuItemId(menuId, active.id);
   useEffect(() => {
-    const field = editor.view.dom;
+    // when a screen changes in a transition this can run before the editor is on the page
+    const field = content.current?.querySelector('[role="textbox"]');
+    if (!field) return;
     if (activeId === undefined) {
       field.removeAttribute("aria-controls");
       field.removeAttribute("aria-activedescendant");
@@ -275,11 +290,12 @@ export function PromptComposer({
       field.setAttribute("aria-controls", menuId);
       field.setAttribute("aria-activedescendant", activeId);
     }
-  }, [editor, activeId, menuId]);
+  }, [activeId, menuId]);
 
   const submit = () => {
-    if (!hasText) return;
-    onSubmit?.(text);
+    // what the editor last said, which may be a letter ahead of what was last drawn
+    if (written.current.trim() === "") return;
+    onSubmit?.(written.current);
     editor.commands.clearContent(true);
   };
   const busy = agentState !== undefined && agentState !== "idle";
@@ -361,11 +377,11 @@ export function PromptComposer({
         )}
         {queue}
         {above !== undefined && <div className={styles.above}>{above}</div>}
-        <EditorContent editor={editor} className={styles.editor} />
+        <EditorContent innerRef={content} editor={editor} className={styles.editor} />
         <div className={styles.bar}>
           <div className={styles.start}>{start}</div>
           {note !== undefined && <span className={styles.note}>{note}</span>}
-          <span className={styles.submit}>{button}</span>
+          <span className={cn(styles.submit, stops && styles.stops)}>{button}</span>
         </div>
       </form>
       {below !== undefined && <div className={styles.below}>{below}</div>}
@@ -390,6 +406,19 @@ export function PromptComposerTray({
       {children}
       <div className={styles.where}>{where}</div>
     </div>
+  );
+}
+
+/**
+ * Put it round the message box on Home and round the one in a session: when a session starts
+ * from Home, the box goes from the middle of the page to the bottom, because it is the same box.
+ * The change of screen has to be inside React's `startTransition`. One on a screen at most.
+ */
+export function PromptComposerTravel({ children }: { children: ReactNode }) {
+  return (
+    <ViewTransition name="atelier-message-box" default="none" share="auto">
+      {children}
+    </ViewTransition>
   );
 }
 

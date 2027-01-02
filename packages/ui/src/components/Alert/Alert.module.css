@@ -12,16 +12,17 @@
     font: var(--type-body);
   }
   /* with an icon, everything else is in the second column */
-  .alert:has(> svg) {
+  .alert:has(> :where(svg, [data-slot="status-dot"])) {
     grid-template-columns: auto minmax(0, 1fr);
   }
-  .alert > svg {
+  .alert > :where(svg, [data-slot="status-dot"]) {
     grid-row: 1 / span 3;
     /* centres the 16px icon on the title's 20px line */
     margin-top: var(--space-0-5);
     color: var(--muted-foreground);
   }
-  .alert:has(> svg) > :not(svg) {
+  .alert:has(> :where(svg, [data-slot="status-dot"]))
+    > :not(:where(svg, [data-slot="status-dot"])) {
     grid-column: 2;
   }
   .title {
@@ -34,6 +35,18 @@
     display: flex;
     margin-top: var(--space-1-5);
   }
+  .alert:has(> :where(svg, [data-slot="status-dot"])):has(> .beside) {
+    grid-template-columns: auto minmax(0, 1fr) fit-content(60%);
+  }
+  .alert:has(> :where(svg, [data-slot="status-dot"])) > .beside {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: var(--space-0-5) 0 0 var(--space-2);
+  }
   .warning > svg,
   .warning .title {
     color: var(--warning);
@@ -41,5 +54,15 @@
   .destructive > svg,
   .destructive .title {
     color: var(--destructive);
+  }
+}
+
+@layer overrides {
+  .good {
+    color: var(--success);
+  }
+  /* on the title's line, as wide as an icon */
+  .dot {
+    margin: 6px var(--space-1);
   }
 }

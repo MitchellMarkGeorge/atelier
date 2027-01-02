@@ -1,8 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { Row, Stage } from "../../storybook/layout.tsx";
-import { AgentMark, AgentPicker, type AgentOption, type ModelOption } from "./AgentPicker.tsx";
+import {
+  AgentMark,
+  AgentPicker,
+  AgentStack,
+  type AgentOption,
+  type ModelOption,
+} from "./AgentPicker.tsx";
 
+const sam = { name: "Sam Okafor", presence: 1 } as const;
+const maya = { name: "Maya Lindqvist", presence: 2 } as const;
+const jonas = { name: "Jonas Weber", presence: 4 } as const;
 const meta = {
   title: "Conversation/AgentPicker",
   component: AgentPicker,
@@ -144,4 +153,39 @@ export const Mark: Story = {
       />
     </Row>
   ),
+};
+
+/** Whose agent it is, as their picture on the corner, and the outline while it works. */
+export const MarkWithOwner: Story = {
+  args,
+  render: () => (
+    <Row>
+      <AgentMark name="Claude" owner={sam} />
+      <AgentMark name="Design review" owner={maya} />
+      <AgentMark name="Claude" owner={sam} working />
+      <AgentMark name="Claude" working />
+    </Row>
+  ),
+};
+
+/** The agents in a shared session. A screen reader hears whose each one is. */
+export const InASharedSession: Story = {
+  args,
+  render: () => (
+    <AgentStack
+      agents={[
+        { name: "Claude", owner: sam },
+        { name: "Design review", owner: maya },
+        { name: "Codex", owner: jonas },
+        { name: "Claude", owner: jonas },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole("img", { name: "Design review, belongs to Maya Lindqvist" }),
+    ).toBeVisible();
+    await expect(canvas.getByRole("img", { name: /^and Claude, belongs to Jonas/ })).toBeVisible();
+  },
 };

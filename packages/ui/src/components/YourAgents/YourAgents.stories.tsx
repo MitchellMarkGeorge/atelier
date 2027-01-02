@@ -452,12 +452,23 @@ function MovingOn() {
       heading={done ? "Your agents" : "Finish in your browser"}
       lead={done ? "Claude is ready. It runs on your Claude Max plan." : "It moves on by itself."}
       actions={<Button onClick={() => setDone(true)}>Finish</Button>}
-      picture={picture(true, done ? "working" : "none")}
+      picture={
+        <AgentConnection
+          agent={claude}
+          installed
+          account={done ? "working" : "none"}
+          looking={!done}
+          next={next}
+        />
+      }
     />
   );
 }
 
-/** A screen that changes by itself has its new heading read out. */
+/**
+ * A screen that changes by itself has its new heading read out. The dashes flow while Atelier
+ * waits, then the line is drawn and the tick settles.
+ */
 export const ChangingByItself: Story = {
   render: () => <MovingOn />,
   play: async ({ canvasElement }) => {

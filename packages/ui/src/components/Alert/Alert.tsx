@@ -49,7 +49,18 @@ export function AlertDescription({ className, ...props }: ComponentProps<"div">)
   );
 }
 
+export interface AlertActionProps extends ComponentProps<"div"> {
+  /** at the right of the words, for a short button in a wide alert */
+  beside?: boolean;
+}
+
 /** The one thing that can be done about it, under the words. */
-export function AlertAction({ className, ...props }: ComponentProps<"div">) {
-  return <div data-slot="alert-action" className={cn(styles.action, className)} {...props} />;
+export function AlertAction({ beside = false, className, ...props }: AlertActionProps) {
+  return (
+    <div
+      data-slot="alert-action"
+      className={cn(styles.action, beside && styles.beside, className)}
+      {...props}
+    />
+  );
 }

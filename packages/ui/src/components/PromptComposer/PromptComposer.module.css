@@ -53,6 +53,8 @@
     min-height: var(--size-tab);
     padding-left: var(--space-2);
     border-radius: var(--radius-sm);
+    /* two rows that change places pass over each other */
+    background: var(--card);
     font: var(--type-body);
   }
   .position {
@@ -179,9 +181,9 @@
     color: var(--muted-foreground);
     font: var(--type-caption);
   }
-  /* Send and Stop are round */
-  .submit :is(button, [data-slot="button"]) {
-    border-radius: var(--radius-full);
+  /* a solid square, since an outlined one reads as a checkbox */
+  .stops svg {
+    fill: currentColor;
   }
   .below {
     display: flex;

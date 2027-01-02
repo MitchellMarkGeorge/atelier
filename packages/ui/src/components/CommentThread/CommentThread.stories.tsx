@@ -14,6 +14,7 @@ import {
   SendToAgent,
   type Comment,
   type CommentAnchor,
+  type CommentThreadProps,
 } from "./CommentThread.tsx";
 
 const anchor: CommentAnchor = {
@@ -169,8 +170,28 @@ export const Resolved: Story = {
     const line = canvas.getByRole("button", { name: /Resolved by Maya/ });
     await expect(canvas.queryByText("Yes, good catch.")).toBeNull();
     await userEvent.click(line);
-    await expect(canvas.getByText("Yes, good catch.")).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("Yes, good catch.")).toBeVisible());
     await userEvent.click(line);
+  },
+};
+
+function Resolving(args: CommentThreadProps) {
+  const [resolved, setResolved] = useState(false);
+  return (
+    <CommentThread {...args} {...(resolved ? { resolvedBy: "Sam" } : {})}>
+      <CommentActions replied onResolve={() => setResolved(true)} />
+    </CommentThread>
+  );
+}
+
+/** Being resolved: it folds, so what is under it closes up. */
+export const BeingResolved: Story = {
+  render: (args) => <Resolving {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Resolve" }));
+    await expect(canvas.getByRole("button", { name: /Resolved by Sam/ })).toBeVisible();
+    await waitFor(() => expect(canvas.queryByText("Yes, good catch.")).toBeNull());
   },
 };
 
@@ -257,15 +278,19 @@ const lines: CodeLines = {
  * has focus: it is on the page a moment before its caret is, and what is typed then is lost.
  */
 const code = (canvasElement: HTMLElement) =>
-  waitFor(() => {
-    const found = canvasElement
-      .querySelector('[data-slot="suggest-editor"] diffs-container')
-      ?.shadowRoot?.querySelector<HTMLElement>('[role="textbox"]');
-    if (!found || found.getRootNode() !== found.ownerDocument.activeElement?.shadowRoot) {
-      throw new Error("the editor is not ready");
-    }
-    return found;
-  });
+  waitFor(
+    () => {
+      const found = canvasElement
+        .querySelector('[data-slot="suggest-editor"] diffs-container')
+        ?.shadowRoot?.querySelector<HTMLElement>('[role="textbox"]');
+      if (!found || found.getRootNode() !== found.ownerDocument.activeElement?.shadowRoot) {
+        throw new Error("the editor is not ready");
+      }
+      return found;
+    },
+    // it loads its highlighter first, which a busy computer can take a while over
+    { timeout: 5000 },
+  );
 
 /** Types as a browser does. The editor listens for this, which simulated keys do not send. */
 function typeInto(editor: HTMLElement, data: string) {

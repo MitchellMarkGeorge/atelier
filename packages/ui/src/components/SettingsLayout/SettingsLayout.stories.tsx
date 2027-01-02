@@ -23,21 +23,21 @@ import {
 } from "./SettingsLayout.tsx";
 
 const sections: SettingsSection[] = [
-  { id: "account", label: "Account", icon: Account },
-  { id: "agent", label: "Agent and account", icon: Agent },
-  { id: "runners", label: "Runners", icon: Desktop },
-  { id: "trust", label: "Trust defaults", icon: Trust },
-  { id: "mcp", label: "MCP servers", icon: Tool },
-  { id: "integrations", label: "Integrations", icon: Integrations },
-  { id: "notifications", label: "Notifications", icon: Notifications },
-  { id: "appearance", label: "Appearance", icon: Appearance },
+  { id: "account", label: "Account", icon: Account, group: "You" },
+  { id: "appearance", label: "Appearance", icon: Appearance, group: "You" },
+  { id: "notifications", label: "Notifications", icon: Notifications, group: "You" },
+  { id: "agent", label: "Agent and account", icon: Agent, group: "This Mac" },
+  { id: "runners", label: "Runners", icon: Desktop, group: "This Mac" },
+  { id: "trust", label: "Trust defaults", icon: Trust, group: "This Mac" },
+  { id: "mcp", label: "MCP servers", icon: Tool, group: "This Mac" },
+  { id: "integrations", label: "Integrations", icon: Integrations, group: "This Mac" },
 ];
 
-const roles = { ask: "Ask", edit: "Edit", run: "Run" };
+const roles = { draft: "A draft", ready: "Ready for review" };
 function Role() {
   return (
-    <Select items={roles} defaultValue="edit">
-      <SelectTrigger style={{ width: 140 }}>
+    <Select items={roles} defaultValue="draft">
+      <SelectTrigger style={{ width: 170 }}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -54,10 +54,10 @@ function Role() {
 const trust = (
   <SettingsPage
     title="Trust defaults"
-    description="What people you invite can let the agent do. You can change it per session and per person."
+    description="What other people’s agents may do in your sessions, and what always waits for you."
   >
     <SettingsGroup>
-      <SettingsRow label="New people join with" description="Applies to invites and links.">
+      <SettingsRow label="A pushed branch starts as" description="On the first push of a session.">
         <Role />
       </SettingsRow>
       <SettingsRow
@@ -85,7 +85,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The frame for everything configured outside a session. The sections are a list on the window; the page is one pane with its name in the strip, a sentence saying what it controls, then rows: a label and description on the left and exactly one control on the right. There is no Save button: a change applies at once. Esc goes back to the app.",
+          "The frame for everything configured outside a session. The sections are a list on the window, in two groups: what is yours, and what is this computer’s; the page is one pane with its name in the strip, a sentence saying what it controls, then cards of rows: a label and description on the left and exactly one control on the right. There is no Save button: a change applies at once. Esc goes back to the app.",
       },
     },
   },
@@ -120,7 +120,7 @@ export const Saved: Story = {
     await userEvent.click(within(nav).getByRole("button", { name: "Runners" }));
     await expect(args.onSectionChange).toHaveBeenCalledWith("runners");
     // Esc closes a menu first, and then goes back
-    await userEvent.click(canvas.getByRole("combobox", { name: "New people join with" }));
+    await userEvent.click(canvas.getByRole("combobox", { name: "A pushed branch starts as" }));
     await within(document.body).findByRole("listbox");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(within(document.body).queryByRole("listbox")).toBeNull());

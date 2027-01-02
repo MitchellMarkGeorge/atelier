@@ -13,6 +13,7 @@
     flex-direction: column;
     gap: var(--space-2);
     min-width: 0;
+    --fold-gap: var(--space-2);
   }
   .summary {
     display: flex;
@@ -53,6 +54,23 @@
     gap: var(--space-1);
     min-width: 0;
     border-radius: var(--radius-sm);
+  }
+  /* a step that has just begun. Where a height cannot be animated to auto, it only fades in */
+  .step[data-arrives] {
+    interpolate-size: allow-keywords;
+    flex: none;
+    min-height: 0;
+    animation: arrive var(--duration-quick) var(--ease-out) backwards;
+  }
+  @keyframes arrive {
+    from {
+      height: 0;
+      opacity: 0;
+      overflow: clip;
+    }
+    to {
+      overflow: clip;
+    }
   }
   .row {
     display: flex;

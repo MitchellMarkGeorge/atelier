@@ -1,0 +1,22 @@
+/* A select with a search field in its list. */
+@layer components {
+  .value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@layer overrides {
+  /* as a `Select`'s trigger reads */
+  .trigger {
+    font: var(--type-body);
+    min-width: 0;
+    max-width: 200px;
+  }
+  .popover {
+    width: 280px;
+    padding: 0;
+    overflow: hidden;
+  }
+}

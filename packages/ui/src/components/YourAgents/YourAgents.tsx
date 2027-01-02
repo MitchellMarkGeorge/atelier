@@ -5,7 +5,16 @@ import { Button } from "../Button/index.ts";
 import { Card } from "../Card/index.ts";
 import { Field, FieldDescription, FieldError, FieldLabel } from "../Field/index.ts";
 import { Icon } from "../Icon/index.ts";
-import { Busy, Check, Close, Hide, Problem, Reveal, type IconComponent } from "../Icon/icons.ts";
+import {
+  Busy,
+  Check,
+  Close,
+  Hide,
+  OnlyYou,
+  Problem,
+  Reveal,
+  type IconComponent,
+} from "../Icon/icons.ts";
 import {
   InputGroup,
   InputGroupAddon,
@@ -70,7 +79,12 @@ export function SetupLayout({
             <span className={styles.spacer} />
             {actions}
           </div>
-          {footnote !== undefined && <p className={styles.footnote}>{footnote}</p>}
+          {footnote !== undefined && (
+            <p className={styles.footnote}>
+              <Icon icon={OnlyYou} size={14} />
+              <span>{footnote}</span>
+            </p>
+          )}
         </main>
         {picture !== undefined && <div className={styles.picture}>{picture}</div>}
       </div>
@@ -108,7 +122,11 @@ export interface SetupRowProps {
   /** the program's path and version, or who pays */
   detail?: ReactNode;
   /** its state: an icon and a word. "Installed", "Signed in", "Coming next" */
-  state?: { tone: SetupTone; label: string };
+  state?: {
+    tone: SetupTone;
+    label: string;
+    /** in place of the tone's own */ icon?: IconComponent;
+  };
   /** Change, Install, Stop */
   action?: ReactNode;
   /** under the row: what the agent reports about its account */
@@ -118,6 +136,7 @@ export interface SetupRowProps {
 /** One thing on this computer: the agent's program, its account, or an agent that comes next. */
 export function SetupRow({ mark, name, detail, state, action, children }: SetupRowProps) {
   const tone = state && TONE[state.tone];
+  const icon = state?.icon ?? tone?.icon;
   return (
     <div data-slot="setup-row" className={styles.row}>
       <span className={styles.tile}>{mark}</span>
@@ -128,7 +147,7 @@ export function SetupRow({ mark, name, detail, state, action, children }: SetupR
       <span className={styles.end}>
         {state && tone && (
           <Badge variant={tone.variant} data-tone={state.tone} className={styles.state}>
-            {tone.icon && <Icon icon={tone.icon} />}
+            {icon && <Icon icon={icon} />}
             {state.label}
           </Badge>
         )}

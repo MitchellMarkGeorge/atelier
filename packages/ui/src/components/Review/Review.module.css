@@ -1,0 +1,271 @@
+/* A review: asking for one, saying a verdict, and what it leaves behind. */
+@layer components {
+  .form,
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+  .group {
+    gap: var(--space-1);
+  }
+  .words {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .label {
+    font: var(--type-control);
+  }
+  .quiet {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+
+  /* the owner's card: who was asked, and what they said */
+  .cardHeading {
+    margin: 0;
+    padding: var(--space-1-5) var(--space-2) var(--space-1);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .reviewers {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .reviewer {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-1-5) var(--space-2);
+    padding: var(--space-1-5) var(--space-2);
+  }
+  .askedNote {
+    grid-column: 2 / -1;
+    color: var(--muted-foreground);
+    font: var(--type-body);
+  }
+  .cardRows {
+    padding: var(--space-1) 0;
+    border-top: 1px solid var(--border);
+  }
+  .cardRow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: var(--size-control);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-sm);
+    font: var(--type-control);
+    text-align: left;
+    cursor: pointer;
+  }
+  .cardRow:hover {
+    background: var(--muted);
+  }
+  .cardRow > svg,
+  .promise > svg {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .promise {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-2);
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .error {
+    margin: 0;
+    color: var(--danger);
+    font: var(--type-caption);
+  }
+
+  /* who to ask */
+  .people,
+  .list {
+    display: flex;
+    flex-direction: column;
+    max-height: 220px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+  }
+  .person {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1-5) var(--space-2);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .person:hover {
+    background: var(--muted);
+  }
+  .none {
+    margin: 0;
+    padding: var(--space-2);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  /* rules across the whole dialog */
+  .rows {
+    margin: 0 calc(-1 * var(--space-4));
+    border-bottom: 1px solid var(--border);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+  .row > svg {
+    flex: none;
+    align-self: flex-start;
+    margin-top: 2px;
+    color: var(--muted-foreground);
+  }
+
+  /* the verdict */
+  .actions {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: var(--space-2);
+  }
+  .drafts {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    white-space: nowrap;
+  }
+  .verdict {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+  .verdict > [role="radio"] {
+    margin-top: 3px;
+  }
+  .verdict:has([data-checked]) {
+    border-color: var(--primary);
+  }
+  .draft {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-width: 0;
+    height: var(--size-tab);
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-sm);
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .draft:hover {
+    background: var(--muted);
+  }
+  .draft > svg {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font: var(--type-caption);
+    text-overflow: ellipsis;
+  }
+  .open {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    font: var(--type-caption);
+  }
+  .open > svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--muted-foreground);
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  /* in the conversation */
+  .record {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    font: var(--type-body);
+    text-align: left;
+  }
+  button.record {
+    cursor: pointer;
+  }
+  button.record:hover {
+    background: var(--muted);
+  }
+  .recordWords {
+    flex: 1;
+    min-width: 0;
+  }
+  .recordWords > strong {
+    font: var(--type-name);
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@layer overrides {
+  .again {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+  .dialog {
+    width: 480px;
+  }
+  /* wide enough for a verdict's second line */
+  .popover {
+    width: 380px;
+    max-width: var(--available-width);
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+  .popover .form {
+    gap: var(--space-3);
+  }
+  .verdicts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+  }
+}

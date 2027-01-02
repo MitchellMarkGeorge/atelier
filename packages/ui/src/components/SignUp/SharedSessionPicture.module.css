@@ -1,0 +1,110 @@
+/* A shared session, drawn small beside the account's words. */
+@layer components {
+  .window {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    /* the drawing's own width, with air around it in a smaller half */
+    width: min(512px, 100% - 2 * var(--space-6));
+    border-radius: var(--radius-xl);
+    background: var(--background);
+    box-shadow:
+      0 0 0 1px var(--border),
+      var(--shadow-lifted);
+    font: var(--type-body);
+    overflow: hidden;
+  }
+  .window p {
+    margin: 0;
+  }
+  .strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--size-topbar);
+    padding: 0 var(--space-4);
+    border-bottom: 1px solid var(--border);
+    font: var(--type-name);
+  }
+  .people {
+    display: flex;
+  }
+  .people > * + * {
+    margin-left: calc(-1 * var(--space-1));
+  }
+  .thread {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+  /* who, beside what they said */
+  .said {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+  }
+  .said > :nth-child(n + 3) {
+    grid-column: 2;
+  }
+  .who {
+    font: var(--type-name);
+  }
+  .quiet {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .bubble {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-lg);
+    background: var(--muted);
+  }
+  .worked {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--muted-foreground);
+  }
+  .added {
+    color: var(--diff-add);
+  }
+  .removed {
+    color: var(--diff-remove);
+  }
+  .file {
+    margin-left: var(--space-8);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .path,
+  .fixed {
+    padding: var(--space-1-5) var(--space-3);
+    background: var(--muted);
+    font: var(--type-caption);
+  }
+  .code {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    background: var(--diff-add-bg);
+    font: var(--type-code-sm);
+  }
+  .code > span {
+    padding: 0 var(--space-3);
+    white-space: pre;
+  }
+  .comment {
+    padding: var(--space-2) var(--space-3);
+  }
+  .fixed {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1-5);
+  }
+  .fixed > svg {
+    margin-left: auto;
+    color: var(--success);
+  }
+}

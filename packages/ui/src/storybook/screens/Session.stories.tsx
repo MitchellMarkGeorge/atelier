@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { ChangedFiles } from "../../components/ChangedFiles/index.ts";
+import { AgentStatus } from "../../components/AgentStatus/index.ts";
 import { AgentMark } from "../../components/AgentPicker/index.ts";
 import { Avatar } from "../../components/Avatar/index.ts";
 import { Badge } from "../../components/Badge/index.ts";
@@ -56,12 +58,8 @@ import {
   projects,
   sharedWithMe,
 } from "./data.tsx";
-import {
-  SessionScreen,
-  StatusLine,
-  type Person,
-  type SessionScreenProps,
-} from "./SessionScreen.tsx";
+import { ReviewPill } from "../../components/Review/index.ts";
+import { SessionScreen, type Person, type SessionScreenProps } from "./SessionScreen.tsx";
 import styles from "./screens.module.css";
 
 const meta = {
@@ -112,21 +110,27 @@ function Theirs({ person, time, children }: { person: Person; time: string; chil
 function FirstTurn({ open: startOpen = false, mark = true }: { open?: boolean; mark?: boolean }) {
   const [open, setOpen] = useState(startOpen);
   return (
-    <Turn {...(mark ? { mark: <AgentMark name="Claude" /> } : {})}>
+    <Turn {...(mark ? { mark: <AgentMark name="Claude" owner={SAM} /> } : {})}>
       <TurnSummary expanded={open} onClick={() => setOpen(!open)}>
         Worked 2m 14s · 9 steps · 3 files {diffCount(86, 4)} · 21k tokens
       </TurnSummary>
-      {open && (
-        <Steps>
-          {firstTurn.steps.map(({ id, ...step }) => (
-            <TimelineStep key={id} {...step} />
-          ))}
-        </Steps>
-      )}
+      <Steps open={open}>
+        {firstTurn.steps.map(({ id, ...step }) => (
+          <TimelineStep key={id} {...step} />
+        ))}
+      </Steps>
       <Markdown>
         I added `EmptyCart` and used it on the cart page and in the mini-cart, so both show the same
         empty state. It reuses the basket illustration from the wishlist.
       </Markdown>
+      <ChangedFiles
+        files={[
+          { path: "src/cart/CartPage.tsx", added: 1, removed: 1 },
+          { path: "src/cart/EmptyCart.tsx", added: 11, removed: 0, kind: "new" },
+          { path: "src/cart/EmptyCart.test.tsx", added: 74, removed: 3 },
+        ]}
+        tests={{ command: "pnpm test cart", passed: true, durationMs: 9000 }}
+      />
     </Turn>
   );
 }
@@ -200,9 +204,7 @@ const alone: SessionScreenProps = {
         ))}
       </Steps>
     </Turn>,
-    <StatusLine key="status" state="working">
-      Claude is working · 12s
-    </StatusLine>,
+    <AgentStatus key="status" agent="Claude" state={{ kind: "working" }} elapsed="12s" />,
   ],
 };
 
@@ -222,6 +224,35 @@ export const Alone: Story = {
   },
 };
 
+/**
+ * The panel and the sidebar close and open again. The conversation is the same one throughout,
+ * the panel comes back as wide as it was left, and the sidebar stays away until it is wanted.
+ */
+export const PanesClosingAndOpening: Story = {
+  render: () => <SessionScreen {...alone} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const conversation = canvas.getByRole("main", { name: "Conversation" });
+    const panel = () => canvas.queryByRole("complementary", { name: "Output" });
+    canvas.getByRole("separator", { name: "Resize the conversation and the panel" }).focus();
+    await userEvent.keyboard("{ArrowRight}");
+    const width = Math.round(panel()?.getBoundingClientRect().width ?? 0);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Close workspace" }));
+    await waitFor(() => expect(panel()).toBeNull());
+    await userEvent.click(canvas.getByRole("button", { name: "Open workspace" }));
+    await waitFor(() =>
+      expect(Math.abs((panel()?.getBoundingClientRect().width ?? 0) - width)).toBeLessThan(3),
+    );
+
+    await userEvent.click(canvas.getByRole("button", { name: /^Hide sidebar/ }));
+    await waitFor(() => expect(canvas.queryByRole("navigation", { name: "Sessions" })).toBeNull());
+    await expect(canvas.getByRole("main", { name: "Conversation" })).toBe(conversation);
+    await userEvent.click(canvas.getByRole("button", { name: /^Show sidebar/ }));
+    await waitFor(() => expect(canvas.getByRole("navigation", { name: "Sessions" })).toBeVisible());
+  },
+};
+
 /** The first prompt has just been sent, and nothing has changed yet. */
 export const JustStarted: Story = {
   render: () => (
@@ -237,9 +268,7 @@ export const JustStarted: Story = {
             <TimelineStep kind="read" verb="Reading" target="src/cart" state="live" meta="2s" />
           </Steps>
         </Turn>,
-        <StatusLine key="status" state="working">
-          Claude is working · 2s
-        </StatusLine>,
+        <AgentStatus key="status" agent="Claude" state={{ kind: "working" }} elapsed="2s" />,
       ]}
     />
   ),
@@ -301,6 +330,10 @@ const thirdTurn = {
 const together: SessionScreenProps = {
   viewer: SAM,
   people: [SAM, MAYA, NOOR],
+  agents: [
+    { name: "Claude", owner: SAM },
+    { name: "Design review", owner: MAYA },
+  ],
   sidebar: { inbox: 1 },
   files: withComment,
   turns: [firstTurn, thirdTurn],
@@ -341,7 +374,7 @@ const together: SessionScreenProps = {
     >
       Make the empty-cart button secondary and change its label, as Maya’s comment says.
     </Mine>,
-    <Turn key="live" mark={<AgentMark name="Claude" />}>
+    <Turn key="live" mark={<AgentMark name="Claude" owner={SAM} />}>
       <Steps>
         <TimelineStep
           kind="change"
@@ -352,9 +385,7 @@ const together: SessionScreenProps = {
         />
       </Steps>
     </Turn>,
-    <StatusLine key="status" state="working">
-      Claude is working · 4s
-    </StatusLine>,
+    <AgentStatus key="status" agent="Claude" state={{ kind: "working" }} elapsed="4s" />,
   ],
 };
 
@@ -417,7 +448,7 @@ function Waiting() {
         <Mine key="push" meta={<CheckpointMarker number={4} time="10:31" onRollBack={() => {}} />}>
           Commit this and push it.
         </Mine>,
-        <Turn key="live" mark={<AgentMark name="Claude" />}>
+        <Turn key="live" mark={<AgentMark name="Claude" owner={SAM} />}>
           <Steps>
             <TimelineStep kind="command" verb="Ran" target="git status" meta="1s" />
             <TimelineStep
@@ -439,9 +470,12 @@ function Waiting() {
               />,
             ]
           : []),
-        <StatusLine key="status" state={answered ? "working" : "waiting"}>
-          {answered ? "Claude is working · 1s" : "Claude is waiting for you · 40s"}
-        </StatusLine>,
+        <AgentStatus
+          key="status"
+          agent="Claude"
+          state={{ kind: answered ? "working" : "waiting" }}
+          elapsed={answered ? "1s" : "40s"}
+        />,
       ]}
     />
   );
@@ -455,7 +489,7 @@ export const WaitingForYou: Story = {
     await expect(
       canvas.getByRole("group", { name: "Waiting for you: push to origin" }),
     ).toBeVisible();
-    await expect(canvas.getByText("Claude is waiting for you · 40s")).toBeVisible();
+    await expect(canvas.getByText("Claude is waiting for you")).toBeVisible();
   },
 };
 
@@ -465,8 +499,10 @@ export const Answered: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Approve once" }));
-    await expect(canvas.queryByRole("group", { name: /^Waiting for you/ })).toBeNull();
-    await expect(canvas.getByText("Claude is working · 1s")).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.queryByRole("group", { name: /^Waiting for you/ })).toBeNull(),
+    );
+    await expect(canvas.getByText("Claude is working")).toBeVisible();
   },
 };
 
@@ -515,9 +551,7 @@ function Joining() {
         <Theirs key="sam" person={SAM} time="10:09">
           <Mention>@Maya</Mention> does this empty state match the design?
         </Theirs>,
-        <StatusLine key="status" state="idle">
-          Claude is ready
-        </StatusLine>,
+        <AgentStatus key="status" agent="Claude" state={{ kind: "idle" }} />,
       ]}
     />
   );
@@ -559,9 +593,11 @@ export const ComputerOffline: Story = {
         <Mine key="maya" meta="10:12">
           Close. The button should be the secondary style, and say “Browse the shop”.
         </Mine>,
-        <StatusLine key="status" state="idle">
-          Claude is paused until Sam’s MacBook is back
-        </StatusLine>,
+        <AgentStatus
+          key="status"
+          agent="Claude"
+          state={{ kind: "paused", until: "Sam’s MacBook is back" }}
+        />,
       ]}
     />
   ),
@@ -624,9 +660,7 @@ function RollingBack() {
         >
           Add tests for both places.
         </Mine>,
-        <StatusLine key="status" state="done">
-          Claude is done
-        </StatusLine>,
+        <AgentStatus key="status" agent="Claude" state={{ kind: "done" }} />,
       ]}
     >
       <RollbackConfirm
@@ -679,6 +713,14 @@ export const ReadyForReview: Story = {
     <SessionScreen
       {...together}
       ready
+      review={
+        <ReviewPill
+          reviewers={[
+            { ...MAYA, verdict: "approved" },
+            { ...NOOR, verdict: "out-of-date", since: 1 },
+          ]}
+        />
+      }
       sidebar={{ projects: projects({ state: "done", time: "2m" }) }}
       tab="summary"
       composer={{ agentState: "idle" }}
@@ -735,9 +777,7 @@ export const ReadyForReview: Story = {
           </MarkerIcon>
           <MarkerContent>Sam marked this ready · 10:52</MarkerContent>
         </Marker>,
-        <StatusLine key="status" state="done">
-          Claude is done
-        </StatusLine>,
+        <AgentStatus key="status" agent="Claude" state={{ kind: "done" }} />,
       ]}
     />
   ),

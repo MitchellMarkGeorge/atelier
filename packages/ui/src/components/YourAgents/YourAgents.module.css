@@ -16,10 +16,10 @@
     display: flex;
     flex: none;
     flex-direction: column;
-    /* the spec's 456px column, and its place from the top */
-    width: 528px;
+    /* the spec's 456px column, and its place from the top, which gives way in a short window */
+    width: 600px;
     max-width: 100%;
-    padding: 72px 36px 40px;
+    padding: clamp(40px, 14vh, 140px) 72px 40px;
     overflow-y: auto;
   }
   .words > svg {
@@ -49,9 +49,15 @@
     flex: 1;
   }
   .footnote {
+    display: flex;
+    gap: var(--space-1-5);
     margin: 20px 0 0;
     color: var(--muted-foreground);
     font: var(--type-caption);
+  }
+  .footnote > svg {
+    flex: none;
+    margin-top: 2px;
   }
   .picture {
     display: grid;
@@ -59,7 +65,8 @@
     flex: 1;
     min-width: 0;
     border-left: 1px solid var(--border);
-    background: var(--sidebar);
+    background: radial-gradient(circle, var(--border) 1px, transparent 1px) 0 0 / 20px 20px
+      var(--sidebar);
     overflow: hidden;
   }
   /* in a narrow window the picture goes, and the words take the middle */
@@ -68,7 +75,9 @@
       display: none;
     }
     .words {
+      width: 528px;
       margin: 0 auto;
+      padding-inline: 36px;
     }
   }
 

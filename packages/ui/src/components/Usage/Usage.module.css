@@ -1,0 +1,148 @@
+/* What has been used: a plan's limits, the totals, and a bar for each day. */
+@layer components {
+  .meter {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .track {
+    /* in a narrow window the bar gives way before the words */
+    width: min(180px, 26cqi);
+    height: 5px;
+    border-radius: var(--radius-full);
+    background: var(--muted);
+    overflow: hidden;
+  }
+  .bar {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--foreground);
+  }
+  .meter[data-level="near"] .bar {
+    background: var(--warning);
+  }
+  .meter[data-level="reached"] .bar {
+    background: var(--danger);
+  }
+  .percent {
+    min-width: 76px;
+    font: var(--type-control);
+    font-size: var(--text-caption);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: var(--space-4);
+  }
+  .figure > dt,
+  .about {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .figure > dd {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+  .number {
+    font: var(--type-display-md);
+  }
+
+  .chart {
+    position: relative;
+    margin: 0;
+    padding: var(--space-6) var(--space-4) var(--space-3);
+  }
+  .figures + .chart {
+    border-top: 1px solid var(--border);
+  }
+  .plot {
+    position: relative;
+    border-radius: var(--radius-xs);
+  }
+  .plot:focus-visible {
+    outline-offset: 2px;
+  }
+  .tick {
+    position: absolute;
+    inset-inline: 0;
+    border-top: 1px solid var(--border);
+    pointer-events: none;
+  }
+  .tick > span {
+    position: absolute;
+    bottom: 1px;
+    color: var(--muted-foreground);
+    font: var(--type-label);
+  }
+  .bars {
+    position: absolute;
+    inset: 0;
+    display: flex;
+  }
+  /* the whole height of a day picks it, so a short bar is as easy to point at as a tall one */
+  .slot {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    justify-content: center;
+    min-width: 0;
+    height: 100%;
+  }
+  .day {
+    width: min(14px, 100% - 2px);
+    border-radius: 4px 4px 0 0;
+    /* ink that stands out from the page in both themes, which the chart tokens do not in dark */
+    background: var(--muted-foreground);
+  }
+  .slot[data-picked] > .day {
+    background: var(--foreground);
+  }
+  .card {
+    position: absolute;
+    top: calc(-1 * var(--space-3));
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    margin-inline-start: var(--space-3);
+    padding: var(--space-1-5) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--popover);
+    box-shadow:
+      0 0 0 1px var(--border),
+      var(--shadow-overlay);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .card[data-side="left"] {
+    margin-inline-start: calc(-1 * var(--space-3));
+    translate: -100%;
+  }
+  .card > strong {
+    color: var(--foreground);
+    font: var(--type-control);
+    font-size: var(--text-caption);
+  }
+  .ends {
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--space-1-5);
+    color: var(--muted-foreground);
+    font: var(--type-label);
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

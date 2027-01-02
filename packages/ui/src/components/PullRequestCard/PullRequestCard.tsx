@@ -7,6 +7,7 @@ import { Card } from "../Card/index.ts";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "../DropdownMenu/index.ts";
 import { Icon } from "../Icon/index.ts";
 import {
+  AskAgent,
   Busy,
   Failed,
   Link,
@@ -17,6 +18,7 @@ import {
   PullRequestClosed,
   PullRequestDraft,
   Ready,
+  Regenerate,
   Submenu,
   type IconComponent,
 } from "../Icon/icons.ts";
@@ -37,7 +39,7 @@ const STATE: Record<
   draft: { word: "Draft", variant: "outline", icon: PullRequestDraft },
   open: { word: "Open", variant: "success", icon: PullRequestIcon },
   "changes-requested": { word: "Changes requested", variant: "warning", icon: PullRequestIcon },
-  merged: { word: "Merged", variant: "agent", icon: Merged },
+  merged: { word: "Merged", variant: "success", icon: Merged },
   closed: { word: "Closed", variant: "secondary", icon: PullRequestClosed },
   "not-opened": { word: "Not opened", variant: "warning", icon: Problem },
 };
@@ -91,8 +93,20 @@ export interface PullRequestReviewer {
   words: string;
 }
 
+export interface PullRequestMerge {
+  by: { name: string; presence?: AvatarProps["presence"] };
+  /** "11:20" */
+  at: string;
+  /** "b81f6c3" */
+  commit: string;
+  /** how many commits it was made from */
+  from: number;
+}
+
 export interface PullRequestCardProps {
   pullRequest: PullRequest;
+  /** who merged it, when and as what, once it is */
+  merge?: PullRequestMerge;
   /** with several repositories, the card is titled with its own */
   repository?: string;
   reviewers?: readonly PullRequestReviewer[];
@@ -110,11 +124,12 @@ export interface PullRequestCardProps {
 
 /**
  * A pull request that came out of a session, and whether it is moving: its state, branches,
- * checks and reviewers in words, a link to it, and "Ask Claude to fix the checks" when one
+ * checks and reviewers in words, a link to it, and "Fix it with Claude" when one
  * fails. With several repositories there is one card for each, titled with its repository.
  */
 export function PullRequestCard({
   pullRequest,
+  merge,
   repository,
   reviewers = [],
   onFixChecks,
@@ -134,7 +149,7 @@ export function PullRequestCard({
       className={cn(styles.card, className)}
     >
       <div className={styles.head}>
-        <Icon icon={PullRequestIcon} />
+        <Icon icon={pullRequest.state === "merged" ? Merged : PullRequestIcon} />
         <span id={titleId} className={styles.title}>
           {repository ?? pullRequest.title}
         </span>
@@ -153,6 +168,24 @@ export function PullRequestCard({
             </span>
           )}
         </div>
+        {merge && (
+          <dl className={styles.facts}>
+            <dt>Merged by</dt>
+            <dd className={styles.line}>
+              {merge.by.presence !== undefined && (
+                <Avatar name={merge.by.name} presence={merge.by.presence} size="sm" decorative />
+              )}
+              {merge.by.name.split(" ")[0]}, on GitHub at {merge.at}
+            </dd>
+            <dt>As</dt>
+            <dd className={styles.line}>
+              <code className={styles.number}>{merge.commit}</code>
+              {merge.from === 1
+                ? `One commit on ${pullRequest.into ?? "its branch"}`
+                : `One commit on ${pullRequest.into ?? "its branch"}, made from ${merge.from}`}
+            </dd>
+          </dl>
+        )}
         {lastKnown !== undefined && (
           <p role="status" className={cn(styles.line, styles.quiet)}>
             <Icon icon={Problem} />
@@ -195,12 +228,44 @@ export function PullRequestCard({
         )}
         <OnGitHub pullRequest={pullRequest} />
         {failed && onFixChecks && (
-          <Button variant="ghost" size="sm" onClick={onFixChecks}>
-            Ask Claude to fix the checks
+          <Button variant="outline" size="sm" onClick={onFixChecks}>
+            Fix it with Claude
           </Button>
         )}
       </div>
     </Card>
+  );
+}
+
+export interface PullRequestsNextProps {
+  pullRequests: readonly PullRequest[];
+}
+
+/** Under the cards, with one in each repository: what waits for the others, and what prompting does now. */
+export function PullRequestsNext({ pullRequests }: PullRequestsNextProps) {
+  const opened = pullRequests.filter((item) => item.state !== "not-opened");
+  const merged = pullRequests.filter((item) => item.state === "merged");
+  if (merged.length === pullRequests.length) return null;
+  const missing = opened.length < pullRequests.length;
+  return (
+    <div className={styles.next}>
+      {missing && opened[0]?.number !== undefined && (
+        <p className={styles.nextLine}>
+          <Icon icon={Regenerate} />
+          {opened[0].number} says that another pull request is on its way.
+        </p>
+      )}
+      {!missing && merged.length > 0 && (
+        <p className={styles.nextLine}>
+          <Icon icon={Regenerate} />
+          Nothing is cleared away until {pullRequests.length === 2 ? "both are" : "all are"} merged.
+        </p>
+      )}
+      <p className={styles.nextLine}>
+        <Icon icon={AskAgent} />
+        Keep prompting here. What you change goes to the same branch when you push it.
+      </p>
+    </div>
   );
 }
 

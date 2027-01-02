@@ -1,0 +1,206 @@
+/* From the changes to a pull request: the message, what goes in, and where. */
+@layer components {
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .heading {
+    margin: 0;
+    font: var(--type-title);
+  }
+  .message {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+  }
+  .head,
+  .row,
+  .foot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .head {
+    min-height: var(--size-row);
+  }
+  /* as a field's label */
+  .label {
+    font: var(--font-weight-medium) var(--text-caption) / var(--text-caption-leading)
+      var(--font-display);
+  }
+  .repository {
+    font: var(--type-control);
+  }
+  .quiet {
+    margin: 0;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .spacer {
+    flex: 1;
+  }
+
+  /* one outline around the title and the description, as a commit is one thing */
+  .fields {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    background: var(--background);
+    overflow: hidden;
+  }
+  .fields:focus-within {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 1px var(--ring);
+  }
+  .fields[data-long] {
+    border-color: var(--warning);
+  }
+  .title,
+  .body {
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: none;
+    background: none;
+    color: var(--foreground);
+  }
+  .title {
+    border-bottom: 1px solid var(--border);
+    font: var(--type-name);
+  }
+  .title,
+  .body {
+    /* as tall as what is written */
+    field-sizing: content;
+    resize: none;
+  }
+  .body {
+    max-height: 240px;
+    font: var(--type-body);
+  }
+  /* the outline around both says which has focus is one of them, and the caret says which */
+  .title:focus-visible,
+  .body:focus-visible {
+    outline: none;
+  }
+  .writing {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    padding: var(--space-2) var(--space-3);
+    pointer-events: none;
+  }
+  .credit {
+    margin: 0;
+    padding: 0 var(--space-3) var(--space-2);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .under {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    margin: 0;
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .long {
+    display: inline-flex;
+    margin: 0;
+    font: var(--type-caption);
+    align-items: center;
+    gap: var(--space-1-5);
+    color: var(--warning);
+  }
+
+  .rows {
+    display: flex;
+    flex-direction: column;
+    font: var(--type-body);
+  }
+  .row {
+    min-height: 34px;
+  }
+  .row > svg {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .link {
+    cursor: pointer;
+  }
+  .link:hover {
+    text-decoration: underline;
+  }
+  .counts {
+    font: var(--type-caption);
+    font-variant-numeric: tabular-nums;
+  }
+  .added {
+    color: var(--diff-add);
+  }
+  .removed {
+    color: var(--diff-remove);
+  }
+  .foot {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+  }
+
+  /* what is asked, or went wrong, before it can go on */
+  .ask {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+  .question {
+    margin: 0;
+    font: var(--type-name);
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--space-3);
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .output {
+    max-height: 160px;
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    font: var(--type-code-sm);
+    white-space: pre-wrap;
+    overflow: auto;
+    overflow-wrap: anywhere;
+  }
+  .promise {
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    border-top: 1px solid var(--border);
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+}
+
+@layer overrides {
+  /* as wide as what is chosen, at the end of its row */
+  .order {
+    flex: none;
+    width: auto;
+  }
+  .card {
+    overflow: hidden;
+  }
+}

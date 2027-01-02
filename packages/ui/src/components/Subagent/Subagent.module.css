@@ -81,6 +81,12 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  li[data-state="waiting"] .detail {
+    color: var(--warning);
+  }
+  li[data-state="failed"] .detail {
+    color: var(--danger);
+  }
   .time,
   .open {
     flex: none;

@@ -1,0 +1,46 @@
+/* One project's page in Settings. The rows are `SettingsRow`s; these are the parts inside them. */
+@layer components {
+  .words {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .label {
+    font: var(--type-control);
+  }
+  .summary {
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font: var(--type-code-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @keyframes turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+}
+
+@layer overrides {
+  .name {
+    width: 190px;
+  }
+  .command {
+    font: var(--type-code);
+  }
+  .repository + .repository {
+    border-top: 1px solid var(--border);
+  }
+  .trigger {
+    height: auto;
+    gap: var(--space-2);
+    border-radius: var(--radius-lg);
+    padding: var(--space-3) var(--space-4);
+    text-align: left;
+  }
+  .busy {
+    animation: turn 1000ms linear infinite;
+  }
+}

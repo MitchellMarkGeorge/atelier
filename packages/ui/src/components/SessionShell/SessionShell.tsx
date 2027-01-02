@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
@@ -7,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../../lib/cn.ts";
+import { usePresence } from "../../lib/usePresence.ts";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "../Resizable/index.ts";
 import { Sheet, SheetContent, SheetTitle } from "../Sheet/index.ts";
 import { SidebarProvider, useSidebar } from "../Sidebar/index.ts";
@@ -58,7 +60,8 @@ export interface SessionShellProps {
  * conversation is always on the left and the panel on the right. Every participant gets this
  * same frame. The gap between the two panes drags, and the panel never goes below
  * `size-output-min`. Below 1280px of its own width the sidebar hides, and below 900px the panel
- * becomes a sheet over the conversation. F6 moves between the sidebar, the conversation and the
+ * becomes a sheet over the conversation. The sidebar and the panel take `duration-settle` to open
+ * and close; dragging the gap is immediate, and so is expanding the panel. F6 moves between the sidebar, the conversation and the
  * panel.
  */
 export function SessionShell({
@@ -107,10 +110,10 @@ function Frame({
 }: Omit<SessionShellProps, "sidebarOpen" | "defaultSidebarOpen" | "onSidebarOpenChange">) {
   const root = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<ShellSize>("wide");
-  const { setOpen } = useSidebar();
+  const { setOpen, still } = useSidebar();
   // the latest, for an observer that is made once
-  const hideSidebar = useRef(() => {});
-  hideSidebar.current = () => setOpen(false);
+  const hideSidebar = useRef((_still: boolean) => {});
+  hideSidebar.current = (isStill) => setOpen(false, isStill);
 
   // the frame answers to its own width, so half a window behaves like a small one
   useEffect(() => {
@@ -123,7 +126,9 @@ function Frame({
         width < NARROW_BELOW ? "narrow" : width < MEDIUM_BELOW ? "medium" : "wide";
       if (next === previous) return;
       // the sidebar hides when the frame stops being wide. It can still be brought back
-      if (next !== "wide" && (previous === "wide" || previous === undefined)) hideSidebar.current();
+      if (next !== "wide" && (previous === "wide" || previous === undefined)) {
+        hideSidebar.current(previous === undefined);
+      }
       previous = next;
       setSize(next);
     });
@@ -134,6 +139,17 @@ function Frame({
   const hasPanel = panel !== undefined && panelState !== "hidden";
   const expanded = hasPanel && panelState === "expanded" && size !== "narrow";
   const beside = hasPanel && !expanded && size !== "narrow";
+  // it opens and closes beside the conversation. To and from the other two places it just goes
+  const elsewhere = expanded || size === "narrow";
+  const wasElsewhere = useRef(elsewhere);
+  useLayoutEffect(() => {
+    wasElsewhere.current = elsewhere;
+  });
+  const side = useRef<HTMLDivElement>(null);
+  const { present, phase } = usePresence(beside, side, elsewhere || wasElsewhere.current);
+  // how wide it was left, for when it comes back
+  const [panelSize, setPanelSize] = useState(defaultPanelSize);
+  const share: Record<string, string> = { "--panel-share": String(panelSize / 100) };
   const output = (
     <aside data-slot="session-output" aria-label="Output" className={styles.output}>
       {panel}
@@ -151,40 +167,57 @@ function Frame({
       onKeyDown={moveBetweenRegions}
     >
       {sidebar}
-      <div className={styles.panes}>
-        {beside ? (
+      <div className={styles.panes} data-still={still || undefined} style={share}>
+        {/* the conversation stays where it was, out of sight, while the panel is expanded */}
+        <div className={styles.whole} hidden={expanded}>
           <ResizablePanelGroup
             orientation="horizontal"
             defaultLayout={{ thread: 100 - defaultPanelSize, output: defaultPanelSize }}
             onLayoutChanged={(layout) => {
-              if (layout.output !== undefined) onPanelSizeChange?.(layout.output);
+              if (layout.output === undefined || !beside) return;
+              setPanelSize(layout.output);
+              onPanelSizeChange?.(layout.output);
             }}
           >
-            <ResizablePanel id="thread" minSize={THREAD_MIN}>
+            <ResizablePanel
+              id="thread"
+              minSize={THREAD_MIN}
+              data-slot="session-main"
+              data-phase={phase}
+            >
               {thread}
             </ResizablePanel>
-            <ResizableHandle aria-label="Resize the conversation and the panel" />
-            <ResizablePanel id="output" minSize={OUTPUT_MIN}>
-              {output}
-            </ResizablePanel>
-          </ResizablePanelGroup>
-        ) : (
-          <>
-            {/* the conversation stays where it was, out of sight, while the panel is expanded */}
-            <div className={styles.whole} hidden={expanded}>
-              {thread}
-            </div>
-            {expanded && (
-              <div className={styles.whole}>
+            {present && (
+              <ResizableHandle
+                aria-label="Resize the conversation and the panel"
+                data-phase={phase}
+                className={cn(styles.gap)}
+              />
+            )}
+            {present && (
+              <ResizablePanel
+                id="output"
+                minSize={OUTPUT_MIN}
+                defaultSize={`${panelSize}%`}
+                elementRef={side}
+                data-slot="session-side"
+                data-phase={phase}
+                inert={phase === "leaving"}
+              >
                 {output}
-                {expandedFooter !== undefined && (
-                  <div className={styles.expandedFooter}>
-                    <div className={styles.column}>{expandedFooter}</div>
-                  </div>
-                )}
+              </ResizablePanel>
+            )}
+          </ResizablePanelGroup>
+        </div>
+        {expanded && (
+          <div className={styles.whole}>
+            {output}
+            {expandedFooter !== undefined && (
+              <div className={styles.expandedFooter}>
+                <div className={styles.column}>{expandedFooter}</div>
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
       {size === "narrow" && panel !== undefined && (
@@ -213,7 +246,7 @@ export interface SessionThreadProps extends Omit<ComponentProps<"main">, "childr
   children: ReactNode;
   /**
    * Pinned to the bottom, in one column capped at `size-thread-max`: a banner, the folded plan,
-   * anything the agent is asking, the composer, and for the owner the row beneath it.
+   * anything the agent is asking in a `Fold`, the composer, and for the owner the row beneath it.
    */
   footer?: ReactNode;
 }

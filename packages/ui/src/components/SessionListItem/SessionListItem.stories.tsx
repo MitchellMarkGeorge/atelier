@@ -53,7 +53,7 @@ export const WaitingOnYou: Story = {
   play: async ({ canvasElement }) => {
     await expect(
       within(canvasElement).getByRole("button", {
-        name: /Checkout: retry failed payment\s*, Claude, Waiting for you\s*,\s*Approve push to origin · from Jonas\s*, 4m/,
+        name: /Checkout: retry failed payment\s*, Claude, Waiting for you\s*,\s*Approve push to origin · from Jonas$/,
       }),
     ).toBeVisible();
   },

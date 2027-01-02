@@ -106,13 +106,12 @@
   .foot:empty {
     display: none;
   }
-  /* what it does outside the session sits at the end, after Write it again */
+  /* what it does outside the session, after Write it again. In a narrow pane it is the line under them */
   .risk {
     display: inline-flex;
     align-items: center;
     order: 1;
     gap: var(--space-2);
-    margin-left: auto;
   }
   .srOnly {
     position: absolute;

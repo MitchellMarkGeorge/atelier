@@ -10,6 +10,7 @@ The plan for the first version, by workstream and milestone, is in [docs/impleme
 - `pnpm fmt` formats with Oxfmt. `pnpm lint` lints with Oxlint, with type-aware rules, and warnings fail.
 - `pnpm new:package` creates a package or app with Turborepo's generator, from `turbo/generators/templates/package`. Pass answers to skip the questions: `pnpm new:package --args packages <name>`.
 - Tests are Vitest files named `*.test.ts`, beside the code they test.
+- `pnpm --filter @atelier/agent-claude abilities` tries what an agent can do, with the probes every agent shares. `pnpm --filter @atelier/agent-claude probe` asks about Claude Code alone. Both spend tokens, so neither is part of `pnpm check`. `pnpm abilities:table` rebuilds `packages/agent-testing/ABILITIES.md`.
 - `pnpm storybook` opens the design system. `pnpm test:stories` runs every story as a test in Chromium, in light and in dark, with an accessibility check. It needs `playwright install chromium` once, and CI runs it in its own job.
 
 ## Conventions
@@ -36,7 +37,7 @@ The plan for the first version, by workstream and milestone, is in [docs/impleme
 5. `app` reaches the computer only through `client-runtime`, which is how the same code runs in a browser.
 6. Nothing outside `ui` restyles a shared component or uses a colour, size or corner that is not a design token. A new look becomes a variant in `ui`.
 
-Rules 1, 2, 3 and 5 are import restrictions in `.oxlintrc.json`, checked by `pnpm lint`: one `overrides` entry per package, using `no-restricted-imports`. A new package that needs a rule gets an entry there. Rules 4 and 6 need their own lint rules, which arrive with `agent-claude` and `ui`.
+Rules 1, 2, 3 and 5 are import restrictions in `.oxlintrc.json`, checked by `pnpm lint`: one `overrides` entry per package, using `no-restricted-imports`. A new package that needs a rule gets an entry there. The first half of rule 4 is there too: only `agent-claude` may import the Agent SDK. An override replaces the rule above it, so each entry repeats that restriction. The rest of rule 4, and rule 6, need their own lint rules.
 
 ## Words
 

@@ -12,14 +12,57 @@
     width: 100%;
     height: 100%;
     fill: none;
-    stroke: var(--muted-foreground);
+    stroke: var(--primary);
     stroke-width: 1.5;
     stroke-linecap: round;
     stroke-dasharray: 3 5;
   }
-  .lines [data-on] {
+  /* over the dashes, and drawn along them when that side connects */
+  .joined {
     stroke: var(--foreground);
-    stroke-dasharray: none;
+    stroke-linecap: butt;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset calc(2 * var(--duration-settle)) var(--ease-out);
+  }
+  [data-on] > .joined {
+    stroke-dashoffset: 0;
+  }
+  /* the dashes go once the line is over them, or their colour shows at its edge */
+  [data-on] > .way {
+    opacity: 0;
+    transition: opacity 0s calc(2 * var(--duration-settle));
+  }
+  .way[data-looking] {
+    animation: flow calc(var(--duration-pulse) / 2) linear infinite;
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -8;
+    }
+  }
+  :is(.knot, .found)[data-new] {
+    animation: settle var(--duration-settle) var(--ease-out) backwards;
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+  /* the agent's program is here */
+  .found {
+    position: absolute;
+    top: 56px;
+    left: 382px;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--success);
+    border-radius: var(--radius-full);
+    background: var(--background);
+    color: var(--success);
   }
   .app,
   .knot {
@@ -42,7 +85,7 @@
     left: 246px;
     width: 28px;
     height: 28px;
-    border: 1px dashed var(--muted-foreground);
+    border: 1px dashed var(--primary);
     border-radius: var(--radius-full);
     background: var(--background);
     color: var(--muted-foreground);
@@ -70,12 +113,20 @@
       var(--shadow-lifted);
     font-size: var(--text-title);
   }
+  /* not here yet: a place for it */
+  .absent {
+    border: 1px dashed var(--primary);
+    box-shadow: none;
+  }
+  .absent > * {
+    opacity: 0.4;
+  }
   .next {
     position: absolute;
     left: 348px;
     width: 32px;
     height: 32px;
-    border: 1px dashed var(--muted-foreground);
+    border: 1px dashed var(--primary);
     border-radius: var(--radius-md);
     box-shadow: none;
   }

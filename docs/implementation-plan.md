@@ -91,8 +91,14 @@ Three choices change from the technical design: tRPC replaces oRPC, Oxlint and O
 - **Screenshot tests:** dropped for now. The lint rule for design tokens waits until a package outside ui has styles to check.
 - **Code, files and diffs:** drawn with @pierre/diffs, and the file tree with @pierre/trees. Markdown uses react-markdown. A sanitizer for HTML in agent output is still to add before real sessions are shown.
 - **The message box:** a Tiptap editor whose value stays a plain Markdown string.
-- **First versions with parts still to add,** each waiting on a component that does not exist yet: DiffView (history, several pull requests and repositories, conflicts, comment threads, keyboard moves, the too-large state); FileViewer (line comments); Message (grouping and folding, source chips); TimelineStep (the held state, the Worklog’s detail control); Avatar (presence); PromptComposer (mentions and commands, permission mode, the context ring, running processes, the subagents menu, banners, the Home variant with its pickers, the comment composer).
-- **Not yet built from the onboarding and settings group,** as of 28 December: the “Sign up or log in” screen, ImportSessions, ProviderKeys (agent accounts, API keys and text generators), RunnerCard, and a project’s settings page. Also still to add to the panel: dragging a tab to split or reorder, tabs that shorten when they do not fit, and the sidebar over the page on narrow windows.
+- **First versions with parts still to add,** each waiting on a component that does not exist yet: DiffView (history, several pull requests and repositories, the places a review needs, conflicts, comment threads, keyboard moves, the too-large state); FileViewer (line comments); Message (grouping and folding, source chips); TimelineStep (the held state, the Worklog’s detail control); Avatar (presence); PromptComposer (mentions and commands, permission mode, the context ring, running processes, the subagents menu, banners, the Home variant with its pickers, the comment composer).
+- **Setup and accounts:** the screens follow their Figma pages. An account can come from GitHub, Google or a code by email, where the design draws GitHub alone. Computers are rows on the Account page. A card for each (RunnerCard), and pairing one with a code, wait until after v1 with cloud and shared computers.
+- **Still to add to the panel:** dragging a tab to split or reorder, and the sidebar over the page on narrow windows.
+- **Motion:** still unless something is happening. Menus, tabs, the panes, a turn's steps, what the agent asks, resolved comments, the queue, a sent prompt, the agent connecting, and the message box going from Home into a session all move, for 150 to 200 ms (400 for the line to an agent). Numbers do not roll. It is CSS on Base UI's states, React's ViewTransition for the message box, and @formkit/auto-animate for the queue. The app has to change from Home to a session inside `startTransition`.
+- **Compared with Figma** on 29 December. Colours and type match. What had strayed was put back: the diff tints, the agent's working outline, the status line, the setup drawing, the unread count, and the sidebar's foot without an account. **Drawn and needed for v1:**
+  - _New components:_ all built, each with its stories. The last were what is left after a merge, a running process and Run in my folder, the panel that opens a pull request in each repository, the checked Summary, and the first pass.
+  - _Pages made of parts that exist, built with the app in workstream 8 or 12 and with no stories of their own:_ the Inbox beside a preview, in groups; search and archived sessions; the Reviews settings; making and editing an agent; theme cards; notifications; the shortcut list; the Add project dialog; the pages an invitation opens, their dead ends, the recovery code and approving a browser.
+  - _New states of what exists:_ notices for a rate limit, a plan's limit and a nearly full context; finding in a session; recovery and reports after a crash; asking before archiving or deleting.
 
 ## Workstream 0: Repository, tooling and CI
 
@@ -132,7 +138,7 @@ Rules 1 to 5 are import restrictions in the Oxlint configuration, plus a check t
 
 A command-line script that drives the user’s installed Claude Code and answers every open question the design rests on, before anything is built on those answers. It needs a test repository and a computer with Claude Code signed in. The minimum version is 2.1.349.
 
-**Status on 28 December 2026:** run on Linux with Claude Code 2.1.358, in three pull requests awaiting review. Of 40 tests, 28 are yes, 10 partly, 2 need the owner’s computer, and none is a plain no. Five results change the design; the technical design lists them under “Results of the Claude Code tests”. Still to run on the owner’s computer, with one command that takes about two minutes: plan limits and account details on a paid plan, the macOS sandbox, older saved sessions, and a session open in a terminal.
+**Status on 29 December 2026:** run on Linux and on the owner’s Mac with Claude Code 2.1.358. Nearly every question applies to any agent, so they are now shared probes in `agent-testing`, one for each of 38 abilities, which see only the adapter interface. A new agent needs an adapter, and gets a column in `packages/agent-testing/ABILITIES.md`. For Claude Code, 34 work and 4 do not, the same on both systems. The four are: keeping its file tools out of a closed folder, loading hooks and MCP servers from several repositories, telling a failure behind a pipe, and holding an approval from a subagent. `packages/agent-claude/RESULTS.md` has every answer and the changes they ask of the design, which are not agreed yet.
 
 Each test ends in a written result and a recorded session that later tests replay without spending tokens.
 
@@ -152,7 +158,7 @@ Each test ends in a written result and a recorded session that later tests repla
 **Accounts and limits**
 
 - `claude auth status`, `claude auth login`, and the account fields in the initialize reply.
-- Plan limits through `get_usage`, and rate limit events during a turn.
+- Rate limit events during a turn. The Usage page and the limit notices show the last limits Claude Code reported and when. Asking for plan limits outside a turn is left out, because the Agent SDK marks that request as experimental.
 - An API key in the environment overriding a subscription.
 
 **Folders and safety**
@@ -170,7 +176,7 @@ Each test ends in a written result and a recorded session that later tests repla
 
 ## Workstream 2: Design system and Storybook
 
-The ui package, built and reviewed in Storybook before any screen is wired to a runner. It depends only on workstream 0. Its source is the design system artifact: the tokens, the guidelines, and a spec and preview for each component. Styling is CSS Modules on CSS variables, with Base UI for behaviour and shadcn/ui as the reference for structure. **Status on 28 December 2026:** the foundations, Storybook, the 27 basic components (Tier A) and the 13 conversation components (Tier B) are merged. Of Tier C, the code views (FileViewer, DiffView) and the thread group (Message, TimelineStep, CheckpointMarker, Avatar, HeldApproval, PromptComposer) are merged as first versions, and so is the shell and panel group (TopBar, AppSidebar, SplitPanel, TerminalTab, SessionShell). The onboarding and settings group is merged too, apart from the parts listed under Tooling decisions. The sharing and review group is merged, and the whole screens are in open pull requests. In the code the surfaces on the window are called panes, not sheets.
+The ui package, built and reviewed in Storybook before any screen is wired to a runner. It depends only on workstream 0. Its source is the design system artifact: the tokens, the guidelines, and a spec and preview for each component. Styling is CSS Modules on CSS variables, with Base UI for behaviour and shadcn/ui as the reference for structure. **Status on 28 December 2026:** the foundations, Storybook, the 27 basic components (Tier A) and the 13 conversation components (Tier B) are merged. Of Tier C, the code views (FileViewer, DiffView) and the thread group (Message, TimelineStep, CheckpointMarker, Avatar, HeldApproval, PromptComposer) are merged as first versions, and so is the shell and panel group (TopBar, AppSidebar, SplitPanel, TerminalTab, SessionShell). The onboarding and settings group, the sharing and review group and the whole screens are merged too. So are the screens for setup and accounts. The screens have been compared with their Figma pages and every new component they need is built. What is left is listed under Tooling decisions. In the code the surfaces on the window are called panes, not sheets.
 
 **Step 1: tokens and theme**
 
@@ -362,7 +368,7 @@ The only code that knows Claude Code. Packages: agent-core, agent-claude, agent-
 **Testing (agent-testing)**
 
 - Recorded sessions replayed through the whole runner in CI, with no tokens spent.
-- One set of tests every adapter must pass, ready for Codex after v1. What Codex can do, and what it asks of the adapter interface, is in [codex-integration.md](codex-integration.md).
+- One set of tests every adapter must pass, ready for Codex after v1. The set exists since workstream 1; the adapter is a first version with what the set needs. What Codex can do, and what it asks of the adapter interface, is in [codex-integration.md](codex-integration.md).
 - A scheduled job that runs a few real prompts against the newest Claude Code release and reports any change in its messages.
 
 **Done when** the replayed sessions pass, a risky command is held in every permission mode, and a command that tries to read `~/atelier/data` fails.
@@ -601,14 +607,14 @@ Twelve milestones, each ending in something that can be shown. The first eight n
 
 The largest risk is that Claude Code, driven by another app, cannot do something the design assumes. Workstream 1 exists to find that out in the first weeks.
 
-| Risk                                     | Why it matters                                                           | What limits it                                                                                                                               |
-| ---------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude Code’s interface changes          | Parts of it are undocumented, such as plan limits and the sign-in fields | Every field treated as optional; replayed sessions in CI; a scheduled run against each new release; a minimum and a tested range of versions |
-| The sandbox cannot close off `~/atelier` | An agent could read other conversations or give itself permissions       | Tested in workstream 1. The fallback is a sandbox in the runner, which is more work                                                          |
-| Scope                                    | V1 holds a great deal for one release                                    | Milestone 8 is a complete product for one person, so the shared half can slip without stranding it                                           |
-| Putting a folder back                    | Run in my folder changes the user’s own files                            | Record before touching; kill tests before release                                                                                            |
-| Lost keys                                | Atelier cannot recover an encrypted session                              | Recovery code at sign-up; approval from another device; the owner can invite again                                                           |
-| A second database later                  | Hosted runners will need Postgres                                        | The storage interface and its shared tests exist from the start                                                                              |
+| Risk                                     | Why it matters                                                     | What limits it                                                                                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code’s interface changes          | Parts of it are undocumented, such as the sign-in fields           | Every field treated as optional; replayed sessions in CI; a scheduled run against each new release; a minimum and a tested range of versions |
+| The sandbox cannot close off `~/atelier` | An agent could read other conversations or give itself permissions | Tested in workstream 1. The fallback is a sandbox in the runner, which is more work                                                          |
+| Scope                                    | V1 holds a great deal for one release                              | Milestone 8 is a complete product for one person, so the shared half can slip without stranding it                                           |
+| Putting a folder back                    | Run in my folder changes the user’s own files                      | Record before touching; kill tests before release                                                                                            |
+| Lost keys                                | Atelier cannot recover an encrypted session                        | Recovery code at sign-up; approval from another device; the owner can invite again                                                           |
+| A second database later                  | Hosted runners will need Postgres                                  | The storage interface and its shared tests exist from the start                                                                              |
 
 **Questions that need an answer before the work reaches them**
 

@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/cn.ts";
+import { Avatar, type AvatarProps } from "../Avatar/index.ts";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,14 +23,29 @@ export interface AgentMarkProps extends Omit<ComponentProps<"span">, "children">
   /** the maker's mark, as supplied and in its own colours. The app provides it */
   mark?: ReactNode;
   size?: "default" | "sm";
+  /** at work: an outline around the square turns and breathes. The word is always beside it */
+  working?: boolean;
+  /**
+   * whose agent it is, as their picture on its corner: in a shared session, and wherever
+   * someone has more than one. The words beside it say whose too
+   */
+  owner?: { name: string; presence?: AvatarProps["presence"] };
 }
 
 /**
  * The agent's square: its maker's mark on a `background` tile with a hairline, or two letters
  * where there is no mark. It is decoration: the agent's name is always written beside it.
  */
-export function AgentMark({ name, mark, size = "default", className, ...props }: AgentMarkProps) {
-  return (
+export function AgentMark({
+  name,
+  mark,
+  size = "default",
+  working = false,
+  owner,
+  className,
+  ...props
+}: AgentMarkProps) {
+  const square = (
     <span
       data-slot="agent-mark"
       data-size={size}
@@ -39,6 +55,74 @@ export function AgentMark({ name, mark, size = "default", className, ...props }:
     >
       {mark ?? name.slice(0, 2)}
     </span>
+  );
+  // the square clips its mark, so the outline and the owner are on a frame around it
+  return working || owner ? (
+    <span
+      aria-hidden
+      data-slot="agent-frame"
+      className={cn(styles.frame, working && styles.working)}
+    >
+      {square}
+      {owner && (
+        <Avatar
+          name={owner.name}
+          size="sm"
+          decorative
+          className={cn(styles.owner)}
+          {...(owner.presence === undefined ? {} : { presence: owner.presence })}
+        />
+      )}
+    </span>
+  ) : (
+    square
+  );
+}
+
+export interface StackedAgent {
+  /** "Claude", "Design review" */
+  name: string;
+  mark?: ReactNode;
+  owner: { name: string; presence?: AvatarProps["presence"] };
+}
+
+export interface AgentStackProps {
+  agents: readonly StackedAgent[];
+  /** how many are drawn before the rest become "+N" */
+  max?: number;
+}
+
+const named = (agent: StackedAgent) => `${agent.name}, belongs to ${agent.owner.name}`;
+
+/** The agents in a shared session, after the people: a square each, with its owner on the corner. */
+export function AgentStack({ agents, max = 3 }: AgentStackProps) {
+  const rest = agents.slice(max);
+  return (
+    <ul data-slot="agent-stack" aria-label="Agents in this session" className={styles.stack}>
+      {agents.slice(0, max).map((agent) => (
+        <li key={named(agent)}>
+          <span
+            role="img"
+            aria-label={named(agent)}
+            title={named(agent)}
+            className={styles.stacked}
+          >
+            <AgentMark
+              name={agent.name}
+              owner={agent.owner}
+              {...(agent.mark === undefined ? {} : { mark: agent.mark })}
+            />
+          </span>
+        </li>
+      ))}
+      {rest.length > 0 && (
+        <li>
+          <span role="img" aria-label={`and ${rest.map(named).join("; ")}`} className={styles.rest}>
+            +{rest.length}
+          </span>
+        </li>
+      )}
+    </ul>
   );
 }
 

@@ -44,8 +44,12 @@
     padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
     font: var(--type-control);
   }
-  .signIn {
-    width: 100%;
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    margin-left: var(--space-1);
+    font: var(--type-title);
   }
   .srOnly {
     position: absolute;
@@ -54,5 +58,17 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+@layer overrides {
+  /* the one count that asks for something, so it is filled */
+  .unread {
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: var(--radius-full);
+    background: var(--unread);
+    color: var(--background);
+    text-align: center;
   }
 }

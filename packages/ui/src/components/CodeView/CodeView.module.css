@@ -16,15 +16,51 @@
     --diffs-light-bg: transparent;
     --diffs-dark-bg: transparent;
     --diffs-fg-number-override: var(--muted-foreground);
-    /* a diff's lines take the diff tokens: the sign, the line's tint, and the changed words */
+    /*
+     * A diff's lines take the diff tokens: the sign, the line's tint, and the changed words.
+     * The library does not paint a tint as it is given: 20% of it shows on a line and 15% on
+     * the line's number. So it is given the colour that comes out as the token. The changed
+     * words lie on the tint, and in dark both are see-through, so the tint's 11% is taken out
+     * of theirs.
+     */
     --diffs-addition-color-override: var(--diff-add);
     --diffs-deletion-color-override: var(--diff-remove);
-    --diffs-bg-addition-override: var(--diff-add-bg);
-    --diffs-bg-addition-number-override: var(--diff-add-bg);
-    --diffs-bg-addition-emphasis-override: var(--diff-add-strong);
-    --diffs-bg-deletion-override: var(--diff-remove-bg);
-    --diffs-bg-deletion-number-override: var(--diff-remove-bg);
-    --diffs-bg-deletion-emphasis-override: var(--diff-remove-strong);
+    --diffs-bg-addition-override: light-dark(
+      rgb(
+        from var(--diff-add-bg) calc(255 - (255 - r) / 0.2) calc(255 - (255 - g) / 0.2)
+          calc(255 - (255 - b) / 0.2)
+      ),
+      rgb(from var(--diff-add-bg) r g b / calc(alpha / 0.2))
+    );
+    --diffs-bg-addition-number-override: light-dark(
+      rgb(
+        from var(--diff-add-bg) calc(255 - (255 - r) / 0.15) calc(255 - (255 - g) / 0.15)
+          calc(255 - (255 - b) / 0.15)
+      ),
+      rgb(from var(--diff-add-bg) r g b / calc(alpha / 0.15))
+    );
+    --diffs-bg-addition-emphasis-override: light-dark(
+      var(--diff-add-strong),
+      rgb(from var(--diff-add-strong) r g b / calc(1 - (1 - alpha) / 0.89))
+    );
+    --diffs-bg-deletion-override: light-dark(
+      rgb(
+        from var(--diff-remove-bg) calc(255 - (255 - r) / 0.2) calc(255 - (255 - g) / 0.2)
+          calc(255 - (255 - b) / 0.2)
+      ),
+      rgb(from var(--diff-remove-bg) r g b / calc(alpha / 0.2))
+    );
+    --diffs-bg-deletion-number-override: light-dark(
+      rgb(
+        from var(--diff-remove-bg) calc(255 - (255 - r) / 0.15) calc(255 - (255 - g) / 0.15)
+          calc(255 - (255 - b) / 0.15)
+      ),
+      rgb(from var(--diff-remove-bg) r g b / calc(alpha / 0.15))
+    );
+    --diffs-bg-deletion-emphasis-override: light-dark(
+      var(--diff-remove-strong),
+      rgb(from var(--diff-remove-strong) r g b / calc(1 - (1 - alpha) / 0.89))
+    );
     --diffs-fg-number-addition-override: var(--diff-add);
     --diffs-fg-number-deletion-override: var(--diff-remove);
     --diffs-bg-separator-override: var(--muted);

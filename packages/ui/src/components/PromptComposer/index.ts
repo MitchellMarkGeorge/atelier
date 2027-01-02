@@ -2,6 +2,7 @@ export {
   PromptComposer,
   PromptComposerPill,
   PromptComposerQueue,
+  PromptComposerTravel,
   PromptComposerTray,
   type ComposerAgentState,
   type PromptComposerPillProps,

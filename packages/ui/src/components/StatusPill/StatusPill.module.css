@@ -1,0 +1,40 @@
+/* A round pill with a dot and where something stands. */
+@layer components {
+  .words,
+  .more {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .more {
+    color: var(--muted-foreground);
+    font: var(--type-caption);
+  }
+  .srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@layer overrides {
+  .pill {
+    flex: 0 1 auto;
+    min-width: 0;
+    border-radius: var(--radius-full);
+    font-size: var(--text-caption);
+  }
+  .card {
+    width: 340px;
+    max-width: var(--available-width);
+    gap: 0;
+    padding: var(--space-1);
+  }
+  .menu {
+    width: max-content;
+    max-width: min(400px, 100vw - 2 * var(--space-4));
+  }
+}
