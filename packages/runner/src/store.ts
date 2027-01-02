@@ -74,6 +74,8 @@ export const SavedSession = z.object({
   /** The agent's own id for its conversation, to carry it on in a new process. */
   agentSessionId: z.string().min(1).optional(),
   turn: Turn.optional(),
+  /** What a program said as it failed. Not in an event, because it may name folders and accounts. */
+  problem: z.string().optional(),
   asks: z.array(OpenAsk),
   /** The prompts in the queue wait for a person, because the last turn failed or the session was put away. */
   queueHeld: z.boolean().optional(),

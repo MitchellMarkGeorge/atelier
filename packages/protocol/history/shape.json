@@ -96,7 +96,7 @@
       },
       "permissions": {
         "type": "string",
-        "enum": ["ask", "plan", "skip"]
+        "enum": ["ask", "edits", "commands", "plan"]
       }
     },
     "required": ["title", "agent", "permissions"]
@@ -213,7 +213,7 @@
       "marker": {
         "type": "string"
       },
-      "died": {
+      "limited": {
         "type": "boolean"
       }
     },
@@ -226,9 +226,6 @@
         "type": "string"
       },
       "programVersion": {
-        "type": "string"
-      },
-      "permissionMode": {
         "type": "string"
       }
     }
@@ -396,32 +393,9 @@
         "type": "integer",
         "minimum": 0,
         "maximum": 9007199254740991
-      },
-      "costUsd": {
-        "type": "number",
-        "minimum": 0
       }
     },
     "required": ["inputTokens", "outputTokens"]
-  },
-  "rate-limit": {
-    "type": "object",
-    "properties": {
-      "status": {
-        "type": "string",
-        "minLength": 1
-      },
-      "window": {
-        "type": "string"
-      },
-      "resetsAt": {
-        "type": "number"
-      },
-      "used": {
-        "type": "number"
-      }
-    },
-    "required": ["status"]
   },
   "permission.request": {
     "type": "object",

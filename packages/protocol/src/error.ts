@@ -17,9 +17,11 @@ export const ERRORS = {
   "not-paused": "The turn is not waiting for someone to carry it on.",
   "already-answered": "Someone answered this, or it is not being asked any more.",
   "agent-missing": "This agent is not set up on this computer.",
-  "agent-failed": "The agent could not be started.",
+  "agent-failed": "The agent could not be started, or stopped in the middle of its work.",
   "not-supported": "This agent cannot do that.",
   "version-not-supported": "The two programs speak no version of the protocol in common.",
+  "already-running": "Another runner has this data folder.",
+  "data-too-new": "A newer Atelier changed the data, and this one cannot read it.",
   "storage-failed": "The change could not be saved, so nothing was done.",
   internal: "Something went wrong that has no code of its own.",
 } as const;
@@ -36,6 +38,10 @@ export const ErrorInfo = z.object({
 });
 
 export type ErrorInfo = z.infer<typeof ErrorInfo>;
+
+export function isErrorCode(code: string): code is ErrorCode {
+  return Object.hasOwn(ERRORS, code);
+}
 
 /** An error with a code, thrown by the code that serves a request. */
 export class RequestError extends Error {

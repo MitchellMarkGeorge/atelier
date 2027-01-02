@@ -4,6 +4,7 @@ import { SubagentProgress, ToolOutput } from "./agent-event.ts";
 import { ErrorInfo } from "./error.ts";
 import { EventRecord } from "./event.ts";
 import { EventId, SessionId, TurnId } from "./id.ts";
+import { SeenLimit } from "./loopback.ts";
 import { Session } from "./session.ts";
 
 /**
@@ -49,6 +50,8 @@ export const RUNNER_MESSAGES = {
   "session.reset": z.object({ sessionId: SessionId }),
   /** A session was made, or its row in a list changed. Sent for every session, followed or not. */
   "session.changed": z.object({ session: Session }),
+  /** An agent spoke of the person's plan. This is every limit it has spoken of since the runner started. */
+  "agent.limits": z.object({ agent: z.string().min(1), limits: z.array(SeenLimit) }),
   /** Something worth showing now and not worth keeping. It may be missed, and is never sent again. */
   "session.live": z.object({
     sessionId: SessionId,

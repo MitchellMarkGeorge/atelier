@@ -19,7 +19,7 @@ A session is a list of events that is only ever added to. What a screen shows is
 
 - **Header and body are apart** because a shared session's body will be locked before it leaves the computer, and its header will not. Keep names, titles, folders and text out of a header.
 - **Read a body with `readEvent`.** It gives nothing for a type it does not know, which a newer version wrote. Leave that event out and carry on.
-- **Some things are not saved.** `tool.output` and `subagent.progress` are sent to whoever is looking, in `session.live`. The folder and the agent's own id for its conversation are kept with the session and not in an event, because people a session is shared with get every event.
+- **Some things are not saved.** `tool.output` and `subagent.progress` are sent to whoever is looking, in `session.live`. The folder and the agent's own id for its conversation are kept with the session and not in an event, because people a session is shared with get every event. For the same reason the owner's plan limits, what a turn cost, and what a program said as it failed are in no event.
 - **`PLANNED` types** are drawn by screens and written by nothing yet. They can still change.
 
 ## Changing an event
