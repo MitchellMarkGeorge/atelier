@@ -340,6 +340,38 @@ export class SessionWorker {
     });
   }
 
+  setPermissions(asked: Asked, permissions: PermissionMode) {
+    return this.#change(async () => {
+      if (permissions === this.#session.permissions) return this.#saveRow(asked, [], this.#session);
+      const reply = await this.#saveRow(asked, [this.#permissionsChanged(permissions, this.#you)], {
+        ...this.#session,
+        permissions,
+      });
+      this.#passPermissions();
+      return reply;
+    });
+  }
+
+  #permissionsChanged(permissions: PermissionMode, author: Author): Draft {
+    return { type: "session.permissions-changed", body: { permissions }, author };
+  }
+
+  /** Tells a running agent what is saved. One that does not take it is started again with it. */
+  #passPermissions(): void {
+    const live = this.#live;
+    if (live === undefined) return;
+    live.agent
+      .setPermissions(AGENT_PERMISSIONS[this.#session.permissions])
+      .catch((error: unknown) => {
+        this.#around.log(`The agent did not take the new permissions: ${message(error)}`);
+        this.#later(async () => {
+          if (this.#live !== live) return;
+          await this.#endAgent();
+          await this.#pickUp("restart");
+        });
+      });
+  }
+
   /** Saves a change whose reply is the session as it is after it. */
   async #saveRow(asked: Asked, drafts: readonly Draft[], next: SavedSession) {
     const session = shown({
@@ -521,19 +553,26 @@ export class SessionWorker {
       if (ask?.type !== type) throw new RequestError("already-answered");
       const asks = this.#session.asks.filter((open) => open !== ask);
       const live = this.#live;
+      const receipt = this.#receipt(asked, {});
+      // An approved plan is there to be carried out, so the agent stops planning and asks.
+      const approved =
+        type === "plan.proposed" && answer.kind === "allow" && this.#session.permissions === "plan";
+      const permissions = approved ? "ask" : this.#session.permissions;
+      const moved = approved ? [this.#permissionsChanged(permissions, ATELIER)] : [];
       if (live === undefined && turn !== undefined) {
         // The agent that asked is gone. The answer is kept for when the next one asks the same.
         const given = [...turn.given, { about: ask.about, answer }];
         await this.#save(
-          [saved],
-          { ...this.#session, asks, turn: { ...turn, given } },
-          this.#receipt(asked, {}),
+          [saved, ...moved],
+          { ...this.#session, asks, permissions, turn: { ...turn, given } },
+          receipt,
         );
         if (asks.length === 0) this.#later(() => this.#pickUp("answered"));
         return {};
       }
-      await this.#save([saved], { ...this.#session, asks }, this.#receipt(asked, {}));
+      await this.#save([saved, ...moved], { ...this.#session, asks, permissions }, receipt);
       if (live !== undefined) this.#tell(live, ask, answer);
+      if (moved.length > 0) this.#passPermissions();
       return {};
     });
   }

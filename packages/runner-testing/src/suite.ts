@@ -731,6 +731,69 @@ export function runnerTests(name: string, make: () => Promise<Place>): void {
       expect(agent.program.options.permissions).toBe(told);
     });
 
+    it("changes the mode of a running agent, from its next action on", async () => {
+      const sessionId = await working();
+      agent.program.emit(ask);
+      await becomes(sessionId, "asking");
+      const { session } = await runner.requests["session.set-permissions"]({
+        ...change(sessionId),
+        permissions: "edits",
+      });
+
+      expect(session).toMatchObject({ permissions: "edits", activity: "asking" });
+      expect(agent.program.permissions).toEqual(["edits"]);
+      expect(await last(sessionId)).toMatchObject({
+        type: "session.permissions-changed",
+        body: { permissions: "edits" },
+        author: { kind: "person" },
+      });
+      await crash();
+      await runner.requests["permission.answer"](allow(sessionId));
+      await prompted(2);
+      expect(agent.program.options.permissions).toBe("edits");
+    });
+
+    it("starts an agent again that does not take a new mode", async () => {
+      const sessionId = await working();
+      agent.program.refusePermissions = true;
+      const before = agent.program;
+      await runner.requests["session.set-permissions"]({
+        ...change(sessionId),
+        permissions: "plan",
+      });
+      await prompted(2);
+
+      expect(before.stopped).toBe(true);
+      expect(agent.program.options).toMatchObject({
+        permissions: "plan",
+        resume: "conversation-1",
+      });
+      expect((await last(sessionId))?.body).toEqual({ reason: "restart", crashes: 0 });
+    });
+
+    it("asks before each action once a plan is approved, and not when it is refused", async () => {
+      const sessionId = await create({ prompt: "Build it.", permissions: "plan" });
+      await prompted(1);
+      const answer = async (requestId: string, decided: "approve" | "deny") => {
+        agent.program.emit({ type: "plan.proposed", requestId, plan: "1. Go" });
+        await becomes(sessionId, "asking");
+        await runner.requests["plan.answer"]({
+          ...change(sessionId),
+          answering: requestId,
+          answer: decided,
+        });
+        return (await look(sessionId)).session.permissions;
+      };
+
+      expect(await answer("plan-1", "deny")).toBe("plan");
+      expect(await answer("plan-2", "approve")).toBe("ask");
+      expect((await types(sessionId)).slice(-2)).toEqual([
+        "plan.answered",
+        "session.permissions-changed",
+      ]);
+      expect(agent.program.permissions).toEqual(["ask"]);
+    });
+
     it("keeps the person's plan and costs out of the session", async () => {
       const sessionId = await working();
       const limit = { window: "five_hour", resetsAt: 1_798_902_000, used: 1 };

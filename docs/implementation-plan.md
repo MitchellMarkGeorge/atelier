@@ -266,6 +266,8 @@ Decided while building it:
 - **The engine’s tests have a package of their own,** runner-testing, with an agent that does what a test says. They run on every store.
 - **Allow edits and commands still asks before commands.** A risky command has to ask in every mode, and nothing can tell a risky one until workstream 6 has the rules for actions. No mode skips permissions.
 - **Allow edits lets simple file commands through as well,** such as `mkdir`, because Claude Code counts them as edits. Other commands ask. Seen live on 2 January 2027.
+- **A change of mode counts from the agent’s next action,** also in a turn that is running. What it is asking already still waits. Seen live on 2 January 2027.
+- **Approving a plan changes the session from plan to ask,** because that is what Claude Code does by itself. The session says so with an event.
 - **Plan limits are kept in memory,** the newest for each, until the usage service saves them.
 - **Live command output:** the runner passes it to whoever has the step open, but the Claude Code adapter does not report any yet.
 
