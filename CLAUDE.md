@@ -33,7 +33,7 @@ The plan for the first version, by workstream and milestone, is in [docs/impleme
 1. `protocol` depends on no other Atelier package.
 2. `runner` depends only on `protocol` and `agent-core`. The desktop app chooses the store, the agents and the rest, and hands them to it.
 3. `server` never depends on `runner`, an agent package, or the part of crypto that unlocks sessions. This backs the promise that Atelier cannot read a shared session.
-4. Only `agent-claude` mentions Claude Code's own commands, files or messages.
+4. Only `agent-claude` mentions Claude Code's own commands, files or messages. The same holds for `agent-codex` and Codex.
 5. `app` reaches the computer only through `client-runtime`, which is how the same code runs in a browser.
 6. Nothing outside `ui` restyles a shared component or uses a colour, size or corner that is not a design token. A new look becomes a variant in `ui`.
 
@@ -42,4 +42,5 @@ Rules 1, 2, 3 and 5 are import restrictions in `.oxlintrc.json`, checked by `pnp
 ## Words
 
 - The agent is Claude. The installed program is Claude Code. Use "Claude Code" only for the program: its version, settings, installer and sign-in.
+- The second agent's program is Codex. In code that any agent shares, say "the agent" and never either name.
 - Archive, never Close, for putting a session away. Summary, never Brief, for what a reviewer reads first.

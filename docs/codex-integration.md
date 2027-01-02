@@ -1,6 +1,6 @@
 # Driving Codex from Atelier
 
-What was found on 29 December 2026 about adding Codex as a second agent, and what it asks of the adapter interface. Codex stays after v1 in the [implementation plan](implementation-plan.md); this is the groundwork.
+What was found on 29 December 2026 about adding Codex as a second agent, and what it asks of the adapter interface. Codex stays after v1 in the [implementation plan](implementation-plan.md); this is the groundwork. A first adapter was written from it on 2 January 2027: `packages/agent-codex`. “The adapter” below says what building it changed.
 
 ## In short
 
@@ -169,24 +169,22 @@ Read on 29 December 2026, the same way: Vibe Kanban, CodexMonitor, Emdash, Paseo
 - Starting a thread in a folder can record that folder as trusted in the person's settings. Turning that off is experimental.
 - The end of a turn carries at most the last message. State is built from the items.
 
-## Staying off the experimental interface
+## The experimental interface
 
-Decided on 29 December 2026: Atelier does not ask Codex for its experimental interface. Codex 0.180.0 was run again with it off.
+Codex marks parts of its protocol experimental. An app asks for them with one field when it connects. With it off, Codex refuses those parts and everything else works.
 
-| Still works                                                                                  | Lost                                                                  |
-| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Threads, turns, items, every request Codex makes of the app, interrupt, adding to a turn     | Plan mode, which is chosen with an experimental field                 |
-| Resume, fork up to a turn, rewind, the list of turns                                         | Questions that wait for an answer, which Codex only asks in plan mode |
-| Closing a folder: the profile is given as settings in `thread/start`, and made the default   | Listing and stopping a command left running after an interrupt        |
-| Read-only for one turn, model, effort, hooks, the settings methods, accounts, models, limits | Naming a profile for one turn. The whole thread has one               |
+**Decided on 2 January 2027:** Atelier asks for it, and uses two experimental parts and no more. An earlier decision, on 29 December 2026, was to stay off it. It was changed for these reasons.
 
-- **Plan mode becomes Atelier's own for Codex, or a no.** A turn can be made read-only and asked for a plan in words, and the next turn carries it out. Codex's own plan item and plan instructions are not used. Until that is built, the adapter declares no.
-- **Questions** arrive only as messages, with the answer as the next prompt.
-- **The hook** works without it: see “Checking every action first”.
-- **Atelier would be alone in this.** Of sixteen tools read, eleven use the app-server for sessions, and all eleven turn the experimental interface on. So does every client of OpenAI's own. Claude Code UI leaves it off, for forks and message edits only.
-- **There is no written promise about the stable side either.** Codex's repository has no policy on versions or breaking changes for the app-server, its help calls the whole command experimental, and `thread/rollback` was removed outright. A tested range of versions is needed whichever side Atelier is on.
-- **Closing a folder without the experimental field** rests on settings passed in `thread/start`. Codex's code allows it and it was seen to work, but it is not a documented use.
 - **Plan mode cannot be reached another way.** There is no setting for it, only the experimental field.
+- **Every other tool is on it.** Of sixteen tools read, eleven use the app-server for sessions, and all eleven turn it on. So does every client of OpenAI's own.
+- **The stable side promises nothing either.** Codex's repository has no policy on versions or breaking changes for the app-server, its help calls the whole command experimental, and `thread/rollback` was removed outright. A tested range of versions is needed either way.
+
+**The two parts used,** each sent only by a session that needs it:
+
+- `collaborationMode` on a turn, for plan mode. Questions that wait come with it.
+- `thread/backgroundTerminals/list` and `/terminate`, to end the commands an interrupt leaves running. If Codex refuses them, the turn is still stopped.
+
+**What was seen with it off,** on Codex 0.180.0, and so does not rest on it: threads, turns, items, every request Codex makes of the app, interrupt, resume, fork up to a turn, rewind, closing a folder through settings passed with the thread, read-only for one turn, model, effort and hooks. Closing a folder this way is allowed by Codex's code and is not a documented use.
 
 ## The Codex SDK
 
@@ -201,6 +199,24 @@ Read twice: `@openai/codex-sdk` 0.180.0 as published, and the version in Codex's
 One other tool uses the SDK for its chat: Claude Code UI. Approvals never reach the person there, and its settings say so. Crystal ran `codex exec` directly, with the same result.
 
 Atelier keeps its own connection to the app-server. The SDK is worth reading again when the rebuilt one is released, as a worked example of the same protocol.
+
+## The adapter
+
+`packages/agent-codex`, a first version, written on 2 January 2027. Its README says how it works and what it declares as no.
+
+**How it was tested.** The package's tests start the real Codex 0.180.0 with a stand-in for the model, as the findings above did, and run the shared probes through the adapter. Every probe that needs no account gives the answer the adapter declares. This shows that the adapter carries each ability. It does not show that a real model uses it.
+
+**What building it found**
+
+- **A hook names a helper in a field of its own.** The thread a hook names is always the conversation's. The helper is in `agent_id`.
+- **The hook that asks for approval does not name the tool call.** The two hooks are matched by what is run.
+- **An interrupt leaves the turn's command running.** This is the quirk other tools reported, and it was seen: a stopped helper's file still appeared. The adapter lists and ends the thread's commands after every interrupt.
+- **A command is handed back unfinished after about ten seconds.** A model has to wait for a long command on purpose. The stand-in does.
+- **A read-only profile could not be used for a plan turn in a closed folder.** Codex failed to load the project's instructions under it, with "Permission denied", in every form of the profile that was tried. The same profile with the folder writable works. So a plan turn there keeps the folder's own profile, and is held to reading by the hooks: Codex asks before anything it does not know to be a plain read, and while a plan is being made every such request and every use of its file tool is refused. This is weaker than a sandbox, because it rests on what Codex counts as a plain read.
+- **A refused file change leaves no step.** Codex refuses a change into a closed folder before there is anything to report. The shared probe for this counts tool results, so it answers "not known" for Codex. The probe needs another way to know the agent tried.
+- **The probe for several requests at once does ask.** Reading three files outside the folder makes three requests that wait together.
+
+**Not in this version:** held approvals, a project's own skills, hooks and commands, several repositories, MCP servers, an API key in place of the sign-in, and choosing a model. None of the changes to `agent-core` below has been made.
 
 ## What changes in `agent-core`
 
@@ -226,17 +242,18 @@ The interface holds up. These are the places where it assumes Claude Code.
 
 ## Still open
 
-- [ ] A computer with Codex signed in, to run the shared probes with a real model.
-- [ ] Whether the hook runs before MCP tools. Codex's source says so; not tried.
-- [ ] Stopping one helper that is still working. Three other tools do it by interrupting the helper's thread, and Codex's code allows it.
-- [ ] Whether a real model asks questions outside plan mode in a form the adapter can hold a turn open for.
+- [ ] A computer with Codex signed in, to run `pnpm --filter @atelier/agent-codex abilities --save`. Until then Codex has no column in the abilities table.
 - [ ] The macOS sandbox. Everything here ran on Linux.
+- [ ] Why a read-only profile in a closed folder cannot load a project's instructions. With an answer, a plan turn there can be read-only to the sandbox too.
+- [ ] Whether a real model asks questions outside plan mode in a form the adapter can hold a turn open for.
+- [ ] Whether the hook runs before MCP tools. Codex's source says so; not tried.
+- [ ] The setting that lets the adapter's hooks run also lets a project's own hooks run without the person's review. The narrower way is to give Codex's hash for each of the adapter's hooks.
 - [ ] The sign-in terms, above.
 
 ## Order of work
 
-1. Add `agent-codex` beside `agent-claude`: the JSON-RPC connection, the adapter, and the turning of Codex's items into agent events. Keep the scripted stand-in model as the package's way to test without spending tokens.
-2. Give it an `abilities` script and run the shared probes on a signed-in computer. This is the first real test of how generic the probes are.
+1. ~~Add `agent-codex`: the connection, the adapter, the hook program, plans and questions, and the stand-in model for tests.~~ Done on 2 January 2027.
+2. Run the shared probes on a signed-in computer, and on macOS. This is the first real test of how generic the probes are.
 3. Make the changes to `agent-core` above, for both agents at once.
-4. Build the hook program and the plan and question handling, and run the probes again.
-5. Accounts, models and limits, when the interface has them.
+4. A project's own skills, hooks, commands and MCP servers, and held approvals.
+5. Accounts, models and limits in full, when the interface has them.

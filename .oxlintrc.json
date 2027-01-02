@@ -204,6 +204,34 @@
       }
     },
     {
+      "files": ["packages/agent-codex/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@atelier/*",
+                  "!@atelier/protocol",
+                  "!@atelier/protocol/**",
+                  "!@atelier/agent-core",
+                  "!@atelier/agent-core/**",
+                  "!@atelier/agent-testing",
+                  "!@atelier/agent-testing/**"
+                ],
+                "message": "agent-codex is handed to the runner by the desktop app, so it depends only on protocol and agent-core. agent-testing is for its probes and tests."
+              },
+              {
+                "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/claude-agent-sdk/**"],
+                "message": "Package rule 4: only agent-claude knows Claude Code, so only it imports the Agent SDK."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["packages/agent-testing/**"],
       "rules": {
         "no-restricted-imports": [

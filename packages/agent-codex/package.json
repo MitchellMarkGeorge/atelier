@@ -1,0 +1,26 @@
+{
+  "name": "@atelier/agent-codex",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "abilities": "node src/probe/abilities.ts"
+  },
+  "dependencies": {
+    "@atelier/agent-core": "workspace:*",
+    "@atelier/protocol": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@atelier/agent-testing": "workspace:*",
+    "@openai/codex": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
