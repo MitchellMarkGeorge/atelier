@@ -138,7 +138,7 @@ Rules 1 to 5 are import restrictions in the Oxlint configuration, plus a check t
 
 A command-line script that drives the user’s installed Claude Code and answers every open question the design rests on, before anything is built on those answers. It needs a test repository and a computer with Claude Code signed in. The minimum version is 2.1.349.
 
-**Status on 28 December 2026:** run on Linux with Claude Code 2.1.358, in three pull requests awaiting review. Of 40 tests, 28 are yes, 10 partly, 2 need the owner’s computer, and none is a plain no. Five results change the design; the technical design lists them under “Results of the Claude Code tests”. Still to run on the owner’s computer, with one command that takes about two minutes: plan limits and account details on a paid plan, the macOS sandbox, older saved sessions, and a session open in a terminal.
+**Status on 28 December 2026:** run on Linux with Claude Code 2.1.358, in three pull requests awaiting review. Of 40 tests, 28 are yes, 10 partly, 2 need the owner’s computer, and none is a plain no. Five results change the design; the technical design lists them under “Results of the Claude Code tests”. Still to run on the owner’s computer, with one command that takes about two minutes: account details on a paid plan, the macOS sandbox, older saved sessions, and a session open in a terminal.
 
 Each test ends in a written result and a recorded session that later tests replay without spending tokens.
 
@@ -158,7 +158,7 @@ Each test ends in a written result and a recorded session that later tests repla
 **Accounts and limits**
 
 - `claude auth status`, `claude auth login`, and the account fields in the initialize reply.
-- Plan limits through `get_usage`, and rate limit events during a turn.
+- Rate limit events during a turn. The Usage page and the limit notices show the last limits Claude Code reported and when. Asking for plan limits outside a turn is left out, because the Agent SDK marks that request as experimental.
 - An API key in the environment overriding a subscription.
 
 **Folders and safety**
@@ -607,14 +607,14 @@ Twelve milestones, each ending in something that can be shown. The first eight n
 
 The largest risk is that Claude Code, driven by another app, cannot do something the design assumes. Workstream 1 exists to find that out in the first weeks.
 
-| Risk                                     | Why it matters                                                           | What limits it                                                                                                                               |
-| ---------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude Code’s interface changes          | Parts of it are undocumented, such as plan limits and the sign-in fields | Every field treated as optional; replayed sessions in CI; a scheduled run against each new release; a minimum and a tested range of versions |
-| The sandbox cannot close off `~/atelier` | An agent could read other conversations or give itself permissions       | Tested in workstream 1. The fallback is a sandbox in the runner, which is more work                                                          |
-| Scope                                    | V1 holds a great deal for one release                                    | Milestone 8 is a complete product for one person, so the shared half can slip without stranding it                                           |
-| Putting a folder back                    | Run in my folder changes the user’s own files                            | Record before touching; kill tests before release                                                                                            |
-| Lost keys                                | Atelier cannot recover an encrypted session                              | Recovery code at sign-up; approval from another device; the owner can invite again                                                           |
-| A second database later                  | Hosted runners will need Postgres                                        | The storage interface and its shared tests exist from the start                                                                              |
+| Risk                                     | Why it matters                                                     | What limits it                                                                                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code’s interface changes          | Parts of it are undocumented, such as the sign-in fields           | Every field treated as optional; replayed sessions in CI; a scheduled run against each new release; a minimum and a tested range of versions |
+| The sandbox cannot close off `~/atelier` | An agent could read other conversations or give itself permissions | Tested in workstream 1. The fallback is a sandbox in the runner, which is more work                                                          |
+| Scope                                    | V1 holds a great deal for one release                              | Milestone 8 is a complete product for one person, so the shared half can slip without stranding it                                           |
+| Putting a folder back                    | Run in my folder changes the user’s own files                      | Record before touching; kill tests before release                                                                                            |
+| Lost keys                                | Atelier cannot recover an encrypted session                        | Recovery code at sign-up; approval from another device; the owner can invite again                                                           |
+| A second database later                  | Hosted runners will need Postgres                                  | The storage interface and its shared tests exist from the start                                                                              |
 
 **Questions that need an answer before the work reaches them**
 

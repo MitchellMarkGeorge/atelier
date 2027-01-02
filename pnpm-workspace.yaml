@@ -5,6 +5,8 @@ packages:
 # One version of each dependency for the whole repository.
 # Packages refer to these with "catalog:".
 catalog:
+  # Pinned exactly: the adapter is tested against one version of the Agent SDK.
+  "@anthropic-ai/claude-agent-sdk": 0.3.358
   "@base-ui/react": ^1.10.0
   "@fontsource-variable/bricolage-grotesque": ^6.0.0
   "@fontsource-variable/geist-mono": ^6.0.0
@@ -60,3 +62,8 @@ catalog:
   vite: ^8.4.6
   vitest: ^5.1.2
   zod: ^4.6.7
+
+# The Agent SDK ships a copy of Claude Code for each platform. Atelier runs the
+# user's own installed program, so those copies are never downloaded.
+ignoredOptionalDependencies:
+  - "@anthropic-ai/claude-agent-sdk-*"
