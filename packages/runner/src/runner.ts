@@ -196,6 +196,10 @@ export async function startRunner(options: RunnerOptions): Promise<Runner> {
       once("session.rename", LOOPBACK["session.rename"].output, input, (asked) =>
         find(input.sessionId).rename(asked, input.title),
       ),
+    "session.set-permissions": (input) =>
+      once("session.set-permissions", LOOPBACK["session.set-permissions"].output, input, (asked) =>
+        find(input.sessionId).setPermissions(asked, input.permissions),
+      ),
     "session.archive": (input) =>
       once("session.archive", LOOPBACK["session.archive"].output, input, (asked) =>
         find(input.sessionId).setState(asked, "archived"),

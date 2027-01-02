@@ -134,6 +134,7 @@ export function fakeAgent(fake: FakeOptions): AgentAdapter {
       addServer: () => Promise.resolve(),
       setServer: () => Promise.resolve(),
       interrupt: () => Promise.resolve(),
+      setPermissions: () => Promise.resolve(),
       stopSubagent: () => Promise.reject(new Unsupported("stopSubagent")),
       stop: () => Promise.resolve(),
     };

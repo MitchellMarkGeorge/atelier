@@ -146,6 +146,8 @@ export interface AgentSession {
   addServer(name: string, server: McpServer): Promise<void>;
   /** Turns a server on or off for this session. */
   setServer(name: string, on: boolean): Promise<void>;
+  /** Changes how much it may do without asking, from its next action on. What it is asking already still waits. */
+  setPermissions(permissions: "ask" | "edits" | "plan"): Promise<void>;
   /** Stops the turn that is running. */
   interrupt(): Promise<void>;
   /** Stops one subagent. */
