@@ -52,7 +52,7 @@ export {
   newId,
 } from "./id.ts";
 export type { Id, IdKind } from "./id.ts";
-export { LOOPBACK, MAX_EVENTS, MAX_PROMPT_LENGTH, RunnerStart } from "./loopback.ts";
+export { LOOPBACK, MAX_EVENTS, MAX_PROMPT_LENGTH, RunnerStart, SeenLimit } from "./loopback.ts";
 export type { LoopbackInput, LoopbackName, LoopbackOutput, LoopbackRequest } from "./loopback.ts";
 export { Activity, QueuedPrompt, Session } from "./session.ts";
 export {

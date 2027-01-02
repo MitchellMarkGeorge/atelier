@@ -1,23 +1,17 @@
 import { stat } from "node:fs/promises";
 
 import type { AgentAdapter, AgentSession, Decision, StartOptions } from "@atelier/agent-core";
-import {
-  AgentEvent,
-  ERRORS,
-  RequestError,
-  asEvent,
-  bodySize,
-  isEventType,
-  newId,
-} from "@atelier/protocol";
+import { AgentEvent, RequestError, asEvent, bodySize, isEventType, newId } from "@atelier/protocol";
 import type {
   Activity,
   Author,
   EventBody,
   EventType,
+  PermissionMode,
   PersonId,
   QueuedPrompt,
   RequestId,
+  SeenLimit,
   Session,
   SessionEvent,
   SessionState,
@@ -37,6 +31,7 @@ const IDLE_MS = 10 * 60_000;
 
 const CARRY_ON =
   "You were cut off while you worked on my last message, and have just been started again. " +
+  "A command that was running may have finished, or may still be running. " +
   "Check what is already done, then carry on from there.";
 
 /** Something that happened in a session, for whoever is looking. */
@@ -45,6 +40,11 @@ export type Notice =
       readonly kind: "saved";
       readonly session: Session;
       readonly events: readonly SessionEvent[];
+    }
+  | {
+      readonly kind: "limits";
+      readonly agent: string;
+      readonly limits: readonly SeenLimit[];
     }
   | {
       readonly kind: "live";
@@ -63,6 +63,8 @@ export interface Surroundings {
   readonly now: () => number;
   readonly agent: (id: string) => AgentAdapter | undefined;
   readonly rules: (session: SavedSession) => Promise<StartRules>;
+  /** Keeps what the agent said of the person's plan. */
+  readonly limit: (agent: string, limit: Omit<SeenLimit, "seenAt">) => void;
   readonly notify: (notice: Notice) => void;
   readonly log: (line: string) => void;
 }
@@ -154,11 +156,28 @@ function message(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/**
+ * What the agent is told of the mode the person chose. `skip` is never used:
+ * a risky action asks in every mode, and an agent that skips never asks.
+ *
+ * Allowing commands needs something that can tell a risky one, which comes
+ * with the rules for actions (workstream 6). Until then everything counts as
+ * one that cannot be told, so commands ask there too.
+ */
+const AGENT_PERMISSIONS = {
+  ask: "ask",
+  edits: "edits",
+  commands: "edits",
+  plan: "plan",
+} as const satisfies Record<PermissionMode, StartOptions["permissions"]>;
+
 /** The agent's program while it runs. */
 interface Live {
   readonly agent: AgentSession;
   /** Helpers that work on after the turn that started them. */
   readonly helpers: Set<string>;
+  /** The plan had no room left, as far as the agent last said. */
+  limited: boolean;
   idle?: NodeJS.Timeout;
   stop?: NodeJS.Timeout;
 }
@@ -334,7 +353,7 @@ export class SessionWorker {
 
   setState(asked: Asked, state: Extract<SessionState, "active" | "archived">) {
     return this.#change(async () => {
-      const { turn, asks, queueHeld: _, ...rest } = this.#session;
+      const { turn, asks, queueHeld: _, problem: __, ...rest } = this.#session;
       if (rest.state === state) return this.#saveRow(asked, [], this.#session);
       // Putting a session away or bringing it back never starts an agent by itself.
       const held = (await this.#queue()).length > 0 ? { queueHeld: true } : {};
@@ -407,7 +426,7 @@ export class SessionWorker {
       const live = this.#live;
       if (live === undefined || turn.phase === "paused") {
         // No agent has it, so there is nothing to wait for.
-        const { turn: _, ...next } = this.#session;
+        const { turn: _, problem: __, ...next } = this.#session;
         await this.#save(
           [
             { type: "turn.stop-requested", body: {}, author: this.#you },
@@ -598,24 +617,22 @@ export class SessionWorker {
     try {
       this.#live ??= await this.#startAgent();
     } catch (error) {
-      const problem =
-        error instanceof RequestError
-          ? error
-          : new RequestError("agent-failed", `${ERRORS["agent-failed"]} ${message(error)}`);
+      const code = error instanceof RequestError ? error.code : "agent-failed";
       await this.#save(
         [
-          { type: "error", body: { error: problem.info() }, author: ATELIER },
+          { type: "error", body: { error: new RequestError(code).info() }, author: ATELIER },
           {
             type: "turn.paused",
             body: { reason: "agent-failed", crashes: turn.crashes },
             author: ATELIER,
           },
         ],
-        { ...this.#session, turn: { ...turn, phase: "paused" } },
+        { ...this.#session, problem: message(error), turn: { ...turn, phase: "paused" } },
       );
       return;
     }
     clearTimeout(this.#live.idle);
+    this.#live.limited = false;
     this.#live.agent.prompt(turn.reached && agentSessionId !== undefined ? CARRY_ON : turn.text);
   }
 
@@ -627,10 +644,10 @@ export class SessionWorker {
     const agent = await adapter.start({
       ...(await this.#around.rules(this.#session)),
       folder,
-      permissions,
+      permissions: AGENT_PERMISSIONS[permissions],
       ...(agentSessionId === undefined ? {} : { resume: agentSessionId }),
     });
-    const live: Live = { agent, helpers: new Set() };
+    const live: Live = { agent, helpers: new Set(), limited: false };
     agent.onEvent((event) => {
       this.#later(async () => {
         // What a program says after it was given up on is no longer part of the session.
@@ -673,8 +690,20 @@ export class SessionWorker {
           this.#around.notify({ kind: "live", sessionId: session.id, turnId: turn.id, event });
         }
         return;
+      case "rate-limit": {
+        // About the person and not the session, so it is not saved with one.
+        const { type: _, ...limit } = event;
+        live.limited = limit.status === "rejected";
+        this.#around.limit(session.agent, limit);
+        return;
+      }
+      case "usage": {
+        const { type, costUsd: _, ...body } = event;
+        await this.#save([{ type, body, author }], session);
+        return;
+      }
       case "session.started": {
-        const { type: _, agentSessionId, folder: __, ...body } = event;
+        const { type: _, agentSessionId, folder: __, permissionMode: ___, ...body } = event;
         await this.#save([{ type: "agent.started", body, author }], { ...session, agentSessionId });
         return;
       }
@@ -683,11 +712,12 @@ export class SessionWorker {
         if (event.died === true) {
           this.#live = undefined;
           clearTimeout(live.stop);
-          await this.#pickUp("crash");
+          await this.#pickUp("crash", event.reason);
           return;
         }
-        const { type: _, ...body } = event;
-        await this.#finish(body);
+        const { type: _, died: __, ...body } = event;
+        const limited = live.limited && body.outcome === "failed";
+        await this.#finish({ ...body, ...(limited ? { limited } : {}) });
         return;
       }
       case "tool.result": {
@@ -753,7 +783,7 @@ export class SessionWorker {
   }
 
   async #finish(body: EventBody<"turn.ended">): Promise<void> {
-    const { turn, asks, ...rest } = this.#session;
+    const { turn, asks, problem: _, ...rest } = this.#session;
     if (turn === undefined) return;
     clearTimeout(this.#live?.stop);
     const over = asks.filter((ask) => !ask.fromHelper || this.#live === undefined);
@@ -772,7 +802,7 @@ export class SessionWorker {
   }
 
   /** Decides what happens to a turn whose agent is gone. */
-  async #pickUp(reason: "crash" | "restart" | "answered"): Promise<void> {
+  async #pickUp(reason: "crash" | "restart" | "answered", why?: string): Promise<void> {
     const { turn, asks } = this.#session;
     if (turn === undefined || turn.phase === "paused") return;
     if (turn.phase === "stopping") {
@@ -786,20 +816,26 @@ export class SessionWorker {
     const over = asks.filter((ask) => tooMany || ask.fromHelper);
     const waiting = asks.filter((ask) => !over.includes(ask));
     const drafts: Draft[] = over.map((ask) => closed(ask, "agent-stopped"));
+    if (why !== undefined) {
+      // What it said as it died is often the only clue, and is kept for the owner alone.
+      const problem = new RequestError("agent-failed");
+      drafts.unshift({ type: "error", body: { error: problem.info() }, author: ATELIER });
+    }
+    const session = why === undefined ? this.#session : { ...this.#session, problem: why };
     if (tooMany) {
       await this.#save(
         [...drafts, { type: "turn.paused", body: { reason: "crashes", crashes }, author: ATELIER }],
-        { ...this.#session, asks: [], turn: { ...next, phase: "paused" } },
+        { ...session, asks: [], turn: { ...next, phase: "paused" } },
       );
       return;
     }
     if (waiting.length > 0) {
-      await this.#save(drafts, { ...this.#session, asks: waiting, turn: next });
+      await this.#save(drafts, { ...session, asks: waiting, turn: next });
       return;
     }
     await this.#save(
       [...drafts, { type: "turn.resumed", body: { reason, crashes }, author: ATELIER }],
-      { ...this.#session, asks: [], turn: next },
+      { ...session, asks: [], turn: next },
     );
     await this.#drive();
   }

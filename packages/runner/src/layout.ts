@@ -10,6 +10,7 @@ export interface Layout {
   readonly settings: string;
   /** The database, conversations and permissions. Nobody else's business. */
   readonly data: string;
+  readonly database: string;
 }
 
 export function layoutOf(root: string): Layout {
@@ -18,6 +19,7 @@ export function layoutOf(root: string): Layout {
     sessions: join(root, "sessions"),
     settings: join(root, "settings.json"),
     data: join(root, "data"),
+    database: join(root, "data", "atelier.db"),
   };
 }
 

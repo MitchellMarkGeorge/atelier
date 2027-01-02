@@ -228,6 +228,8 @@ Decided while building it:
 
 - **The header also has an id, a time and a turn.** A service needs the id to drop duplicates, and a turn's events have to be found without opening them. None of them says anything about the content.
 - **Private things stay out of events altogether.** The session's folder and the agent's own id for its conversation are kept with the session, because people a session is shared with get every event.
+- **What is only the owner’s business is in no event:** plan limits, what a turn cost, and what a program said as it failed. An event can say that a turn stopped at a limit, and no more.
+- **The four permission modes are saved as the person chose them:** ask, allow edits, allow edits and commands, and plan. What an agent is told is worked out from that.
 - **A step says what it does in words every agent shares:** read, change, command or tool, and what it acts on. Without that, screens would need the names of Claude Code’s tools.
 - **A subagent’s progress is live only,** like a running command’s output. Its start and its end are saved.
 - **Types that nothing writes yet** (file changes, checkpoints, rollbacks, the Summary, pull requests) have first shapes for the screens, and can change until a workstream writes them.
@@ -262,6 +264,9 @@ Decided while building it:
 - **Archiving stops the turn and keeps the queue.** Restoring does not start anything by itself.
 - **An agent with nothing to do is ended after ten minutes,** and its conversation is carried on in a new one.
 - **The engine’s tests have a package of their own,** runner-testing, with an agent that does what a test says. They run on every store.
+- **Allow edits and commands still asks before commands.** A risky command has to ask in every mode, and nothing can tell a risky one until workstream 6 has the rules for actions. No mode skips permissions.
+- **Allow edits lets simple file commands through as well,** such as `mkdir`, because Claude Code counts them as edits. Other commands ask. Seen live on 2 January 2027.
+- **Plan limits are kept in memory,** the newest for each, until the usage service saves them.
 - **Live command output:** the runner passes it to whoever has the step open, but the Claude Code adapter does not report any yet.
 - **The stream reads from the store until it is caught up, and only then passes events on as they happen.** A slow client goes back to being read to, so it loses nothing and the runner holds nothing for it.
 - **A client says the last event it holds by number and by id.** After a backup is restored the two do not match, and it gets everything again.
